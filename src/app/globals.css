@@ -1,0 +1,355 @@
+@import "tailwindcss";
+
+/*
+ * Angyza design tokens: brand kit Sunset (docs/brand.md). The only place hex colors are allowed in CSS.
+ * Mirrors src/config/brand.ts (checked by `npm run check:brand`). Identical in all three Angyza repos.
+ */
+:root {
+  --sunset-1: #F97316;
+  --sunset-2: #F43F5E;
+  --sunset-3: #EC4899;
+  --ink: #14141F;
+  --muted: #5B5B6B;
+  --surface: #FFFFFF;
+  --cream: #FFF7ED;
+  --glow-peach: #FED7AA;
+  --glow-apricot: #FDBA74;
+  --glow-pink: #F9A8D4;
+  --glow-blush: #FBCFE8;
+  --success: #16A34A;
+  --success-ink: color-mix(in oklab, var(--success) 62%, var(--ink));
+  --warning: #D97706;
+  --error: #DC2626;
+
+  /* Derived. Never add hex values below this line. */
+  --brand: color-mix(in oklab, var(--sunset-2) 64%, var(--ink));
+  --brand-hover: color-mix(in oklab, var(--sunset-2) 70%, var(--ink));
+  --accent: color-mix(in oklab, var(--sunset-1) 74%, var(--ink));
+  --canvas: color-mix(in oklab, var(--cream) 55%, var(--surface));
+  --border: color-mix(in oklab, var(--sunset-1) 13%, var(--surface));
+  --brand-soft: color-mix(in oklab, var(--sunset-2) 10%, var(--surface));
+  --brand-softer: color-mix(in oklab, var(--sunset-2) 5%, var(--surface));
+  --brand-ring: color-mix(in oklab, var(--sunset-2) 35%, transparent);
+  --accent-soft: color-mix(in oklab, var(--sunset-1) 12%, var(--surface));
+  --success-soft: color-mix(in oklab, var(--success) 12%, var(--surface));
+  --warning-soft: color-mix(in oklab, var(--warning) 12%, var(--surface));
+  --error-soft: color-mix(in oklab, var(--error) 10%, var(--surface));
+  --ink-soft: color-mix(in oklab, var(--ink) 4%, var(--surface));
+  --overlay: color-mix(in oklab, var(--ink) 55%, transparent);
+  --night: var(--ink);
+  --night-raised: color-mix(in oklab, var(--surface) 6%, var(--ink));
+  --night-border: color-mix(in oklab, var(--surface) 12%, var(--ink));
+
+  --sunset: linear-gradient(135deg, var(--sunset-1) 0%, var(--sunset-2) 55%, var(--sunset-3) 100%);
+  --sunset-deep: linear-gradient(
+    135deg,
+    color-mix(in oklab, var(--sunset-1) 86%, var(--ink)) 0%,
+    color-mix(in oklab, var(--sunset-2) 86%, var(--ink)) 55%,
+    color-mix(in oklab, var(--sunset-3) 86%, var(--ink)) 100%
+  );
+}
+
+@theme {
+  --radius-card: 12px;
+  --radius-pill: 9999px;
+}
+
+@theme inline {
+  --color-sunset-1: var(--sunset-1);
+  --color-sunset-2: var(--sunset-2);
+  --color-sunset-3: var(--sunset-3);
+  --color-cream: var(--cream);
+  --color-glow-peach: var(--glow-peach);
+  --color-glow-apricot: var(--glow-apricot);
+  --color-glow-pink: var(--glow-pink);
+  --color-glow-blush: var(--glow-blush);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-softer: var(--brand-softer);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-surface: var(--surface);
+  --color-canvas: var(--canvas);
+  --color-border: var(--border);
+  --color-success: var(--success-ink);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-error: var(--error);
+  --color-error-soft: var(--error-soft);
+  --color-overlay: var(--overlay);
+  --color-night: var(--night);
+  --color-night-raised: var(--night-raised);
+  --color-night-border: var(--night-border);
+
+  --font-sans: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
+  --font-rtl: var(--font-vazirmatn), var(--font-sora), ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-card: 0 1px 2px color-mix(in oklab, var(--sunset-2) 6%, transparent),
+    0 6px 20px -8px color-mix(in oklab, var(--sunset-2) 14%, transparent);
+  --shadow-float: 0 2px 6px color-mix(in oklab, var(--sunset-2) 8%, transparent),
+    0 28px 56px -16px color-mix(in oklab, var(--sunset-2) 26%, transparent);
+  --shadow-brand: 0 10px 28px -10px color-mix(in oklab, var(--sunset-2) 70%, transparent);
+  --shadow-device: 0 40px 80px -24px color-mix(in oklab, var(--ink) 35%, transparent),
+    0 12px 28px -12px color-mix(in oklab, var(--sunset-2) 25%, transparent);
+  --animate-fade-up: fade-up 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-blink: blink 1s steps(2, start) infinite;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes shimmer {
+    from {
+      background-position: -200% 0;
+    }
+    to {
+      background-position: 200% 0;
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+  @keyframes blink {
+    to {
+      visibility: hidden;
+    }
+  }
+}
+
+@layer components {
+  .bg-sunset { background-image: var(--sunset); }
+  .bg-sunset-deep { background-image: var(--sunset-deep); }
+  .text-sunset {
+    background-image: var(--sunset);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  /* Day: cream with soft glows, like the banners. */
+  .sunset-day {
+    background-color: var(--cream);
+    background-image:
+      radial-gradient(45% 60% at 85% 10%, color-mix(in oklab, var(--glow-peach) 80%, transparent), transparent 70%),
+      radial-gradient(40% 55% at 100% 100%, color-mix(in oklab, var(--glow-blush) 85%, transparent), transparent 70%),
+      radial-gradient(35% 45% at 0% 100%, color-mix(in oklab, var(--glow-peach) 45%, transparent), transparent 70%);
+  }
+  /* Night: ink with rose and orange glows. */
+  .sunset-night {
+    background-color: var(--ink);
+    color: var(--surface);
+    background-image:
+      radial-gradient(50% 60% at 90% 0%, color-mix(in oklab, var(--sunset-2) 30%, transparent), transparent 70%),
+      radial-gradient(45% 55% at 0% 100%, color-mix(in oklab, var(--sunset-1) 22%, transparent), transparent 70%),
+      radial-gradient(30% 40% at 60% 60%, color-mix(in oklab, var(--sunset-3) 12%, transparent), transparent 70%);
+  }
+  /* A gradient tile for feature icons; the icon inside is white. */
+  .icon-tile {
+    background-image: var(--sunset);
+    color: var(--surface);
+    box-shadow: var(--shadow-brand);
+  }
+  /* A 1px gradient border (put it on a card with a surface background). */
+  .border-sunset {
+    border: 1px solid transparent;
+    background:
+      linear-gradient(var(--surface), var(--surface)) padding-box,
+      var(--sunset) border-box;
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  [dir="rtl"] body,
+  [dir="rtl"] {
+    font-family: var(--font-rtl);
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  /* Sora's tight tracking clips Arabic letters. Vazirmatn needs normal spacing. */
+  [dir="rtl"] :is(h1, h2, h3, h4) {
+    font-family: var(--font-rtl);
+    letter-spacing: normal;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: var(--brand-soft);
+    color: var(--ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--sunset-2);
+    outline-offset: 2px;
+  }
+  button,
+  [role="button"] {
+    cursor: pointer;
+  }
+  /* Lucide icons: 1.75 stroke everywhere (CSS beats the SVG attribute). */
+  svg.lucide {
+    stroke-width: 1.75;
+    flex-shrink: 0;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+@layer components {
+  /* Shimmer used for loading placeholders */
+  .skeleton {
+    background: linear-gradient(90deg, var(--ink-soft) 0%, var(--canvas) 50%, var(--ink-soft) 100%);
+    background-size: 200% 100%;
+    animation: var(--animate-shimmer);
+  }
+
+  /* Soft brand glow used behind hero visuals */
+  .brand-glow {
+    background:
+      radial-gradient(55% 55% at 30% 30%, color-mix(in oklab, var(--glow-pink) 70%, transparent), transparent 70%),
+      radial-gradient(50% 50% at 75% 60%, color-mix(in oklab, var(--glow-apricot) 70%, transparent), transparent 70%);
+  }
+
+  .grid-dots-night {
+    background-image: radial-gradient(color-mix(in oklab, var(--surface) 14%, transparent) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+  /* Faint gradient ring, echoing the orbit around the mark. Size it with width/height. */
+  .orbit-ring {
+    border-radius: 50%;
+    border: 2px solid transparent;
+    background: var(--sunset) border-box;
+    mask:
+      linear-gradient(#000 0 0) padding-box exclude,
+      linear-gradient(#000 0 0) border-box;
+  }
+  /* Soft blurred colour blob for depth behind visuals. */
+  .glow-blob {
+    background:
+      radial-gradient(closest-side, color-mix(in oklab, var(--glow-pink) 90%, transparent), transparent),
+      radial-gradient(closest-side at 30% 40%, color-mix(in oklab, var(--glow-apricot) 90%, transparent), transparent);
+    filter: blur(40px);
+  }
+  /* Hairline top highlight on dark cards. */
+  .night-card {
+    background: linear-gradient(180deg, color-mix(in oklab, var(--surface) 7%, transparent), color-mix(in oklab, var(--surface) 2%, transparent));
+    border: 1px solid var(--night-border);
+  }
+  .grid-dots {
+    background-image: radial-gradient(color-mix(in oklab, var(--sunset-2) 22%, transparent) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+
+  /* Checkerboard behind transparent images in Cutout */
+  .checkerboard {
+    background-color: var(--surface);
+    background-image:
+      linear-gradient(45deg, var(--border) 25%, transparent 25%),
+      linear-gradient(-45deg, var(--border) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, var(--border) 75%),
+      linear-gradient(-45deg, transparent 75%, var(--border) 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+  }
+
+  /* Markdown output in chat */
+  .prose-chat {
+    line-height: 1.65;
+    font-size: 0.9375rem;
+  }
+  .prose-chat > * + * {
+    margin-top: 0.75em;
+  }
+  .prose-chat h1,
+  .prose-chat h2,
+  .prose-chat h3 {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  .prose-chat ul {
+    list-style: disc;
+    padding-left: 1.25em;
+  }
+  .prose-chat ol {
+    list-style: decimal;
+    padding-left: 1.25em;
+  }
+  .prose-chat li + li {
+    margin-top: 0.25em;
+  }
+  .prose-chat code {
+    background: var(--ink-soft);
+    border-radius: 6px;
+    padding: 0.1em 0.35em;
+    font-size: 0.875em;
+  }
+  .prose-chat table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    display: block;
+    overflow-x: auto;
+  }
+  .prose-chat th,
+  .prose-chat td {
+    border: 1px solid var(--border);
+    padding: 0.4em 0.6em;
+    text-align: left;
+    vertical-align: top;
+  }
+  .prose-chat th {
+    background: var(--canvas);
+    font-weight: 600;
+  }
+  .prose-chat a {
+    color: var(--brand);
+    text-decoration: underline;
+  }
+  .prose-chat hr {
+    border-color: var(--border);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

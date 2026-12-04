@@ -1,0 +1,131 @@
+/**
+ * AngCut analytics. Events go to the shared GTM dataLayer (GA4 property "Angyza"); GTM forwards every `video_*`
+ * event. Only allowlisted parameters with short values pass; file names, text, URLs and personal data never do.
+ * Docs: docs/PRD.md section 8 and angyza docs/analytics.md.
+ */
+
+export type VideoEvent =
+  | "video_page_cta"
+  | "video_editor_opened"
+  | "video_project_created"
+  | "video_project_opened"
+  | "video_project_action"
+  | "video_media_imported"
+  | "video_media_import_failed"
+  | "video_edit"
+  | "video_tool_used"
+  | "video_transition_added"
+  | "video_effect_added"
+  | "video_text_added"
+  | "video_element_added"
+  | "video_aspect_changed"
+  | "video_panel_opened"
+  | "video_export_started"
+  | "video_export_completed"
+  | "video_export_failed"
+  | "video_export_cancelled"
+  | "video_audio_extracted"
+  | "video_shortcuts_opened"
+  | "video_error"
+  | "tool_open";
+
+export type VideoParams = Partial<{
+  page: string;
+  placement: string;
+  entry: string;
+  tool: string;
+  authenticated: boolean;
+  ratio: string;
+  resolution: number;
+  fps: number;
+  source: string;
+  storage: string;
+  kind: string;
+  count: number;
+  duration_bucket: string;
+  format: string;
+  reason: string;
+  action: string;
+  transition: string;
+  effect: string;
+  preset: string;
+  panel: string;
+  engine: string;
+  speed_ratio_bucket: string;
+  size_bucket: string;
+  code: string;
+  area: string;
+  platform: string;
+}>;
+
+const ALLOWED = new Set([
+  "page", "placement", "entry", "tool", "authenticated", "ratio", "resolution", "fps", "source", "storage", "kind", "count",
+  "duration_bucket", "format", "reason", "action", "transition", "effect", "preset", "panel", "engine", "speed_ratio_bucket",
+  "size_bucket", "code", "area", "platform",
+]);
+
+declare global {
+  interface Window {
+    dataLayer?: unknown[];
+  }
+}
+
+const MAX_PER_MINUTE = 60;
+let windowStart = 0;
+let sent = 0;
+
+export function trackVideo(name: VideoEvent, params: VideoParams = {}) {
+  if (typeof window === "undefined") return;
+  const now = Date.now();
+  if (now - windowStart > 60_000) {
+    windowStart = now;
+    sent = 0;
+  }
+  if (++sent > MAX_PER_MINUTE) return;
+  const safe: Record<string, string | number | boolean> = {};
+  for (const [key, value] of Object.entries(params)) {
+    if (!ALLOWED.has(key) || value == null) continue;
+    if (typeof value === "string") {
+      // Ratios like "1.91:1" are allowed; paths, URLs and file names are not.
+      if (value.length > 40 || value.includes("/") || /\.[a-z]{2,4}$/i.test(value) || value.includes("@")) continue;
+      safe[key] = value;
+    } else if (typeof value === "number" && Number.isFinite(value)) safe[key] = value;
+    else if (typeof value === "boolean") safe[key] = value;
+  }
+  window.dataLayer = window.dataLayer ?? [];
+  window.dataLayer.push({ event: name, ...safe });
+}
+
+/** Debounced counter for chatty actions (trim, move): one event per action name per 2 seconds. */
+const lastEdit = new Map<string, number>();
+export function trackEdit(action: string) {
+  const now = Date.now();
+  if (now - (lastEdit.get(action) ?? 0) < 2000) return;
+  lastEdit.set(action, now);
+  trackVideo("video_edit", { action });
+}
+
+export function durationBucket(us: number) {
+  const s = us / 1_000_000;
+  if (s < 15) return "0-15s";
+  if (s < 60) return "15-60s";
+  if (s < 300) return "1-5m";
+  if (s < 1200) return "5-20m";
+  return "20m+";
+}
+
+export function sizeBucket(bytes: number) {
+  const mb = bytes / 1024 / 1024;
+  if (mb < 5) return "0-5mb";
+  if (mb < 25) return "5-25mb";
+  if (mb < 100) return "25-100mb";
+  if (mb < 500) return "100-500mb";
+  return "500mb+";
+}
+
+export function speedBucket(ratio: number) {
+  if (ratio < 0.5) return "<0.5x";
+  if (ratio < 1) return "0.5-1x";
+  if (ratio < 2) return "1-2x";
+  return "2x+";
+}

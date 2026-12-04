@@ -1,0 +1,487 @@
+"use client";
+
+import {
+  ArrowLeftToLine,
+  Copy,
+  Eye,
+  EyeOff,
+  Film,
+  Magnet,
+  Music,
+  Scissors,
+  Shapes,
+  SplitSquareHorizontal,
+  Trash2,
+  Type,
+  Unlink,
+  Volume2,
+  VolumeX,
+  ZoomIn,
+  ZoomOut,
+  Image as ImageIcon,
+  Sparkles,
+  Maximize2,
+} from "lucide-react";
+import { useTranslations } from "next-intl";
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type PointerEvent as RPointerEvent } from "react";
+import { closeAllGaps, detachSelectedAudio, duplicateSelected, removeSelected, seek, split } from "@/editor/actions";
+import { getPlayer } from "@/editor/player-ref";
+import { getRuntime, importFiles } from "@/editor/session";
+import { useEditor } from "@/editor/store";
+import { addMediaToTimeline, clipEnd, getMedia, moveClips, projectDuration, pruneTracks, snap, snapPoints, trimEnd, trimStart } from "@/engine/timeline";
+import type { Clip, MediaItem, Project, Track } from "@/engine/types";
+import { trackEdit } from "@/lib/analytics";
+import { cn } from "@/lib/utils";
+import { IconButton } from "./controls";
+
+const RULER_H = 26;
+const HEAD_W = 116;
+const ROW: Record<Track["kind"], number> = { visual: 58, audio: 46 };
+export const MEDIA_DRAG_TYPE = "application/x-angcut-media";
+
+type Drag =
+  | { mode: "move"; ids: string[]; x0: number; y0: number; base: Project; lead: string; last: { delta: number; shift: number } }
+  | { mode: "trim-start" | "trim-end"; id: string }
+  | { mode: "scrub" }
+  | null;
+
+export function Timeline() {
+  const t = useTranslations("editor");
+  const project = useEditor((s) => s.project);
+  const zoom = useEditor((s) => s.zoom);
+  const snapping = useEditor((s) => s.snapping);
+  const selection = useEditor((s) => s.selection);
+  const playing = useEditor((s) => s.playing);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const drag = useRef<Drag>(null);
+  const [dropHint, setDropHint] = useState<number | null>(null);
+
+  const duration = project ? projectDuration(project) : 0;
+  const width = Math.max(800, ((duration + 30_000_000) / 1_000_000) * zoom);
+
+  const xToTime = useCallback(
+    (clientX: number) => {
+      const el = scrollRef.current;
+      if (!el) return 0;
+      const r = el.getBoundingClientRect();
+      return Math.max(0, ((clientX - r.left - HEAD_W + el.scrollLeft) / zoom) * 1_000_000);
+    },
+    [zoom],
+  );
+
+  const trackAtY = useCallback(
+    (clientY: number) => {
+      const el = scrollRef.current;
+      const p = useEditor.getState().project;
+      if (!el || !p) return -1;
+      const r = el.getBoundingClientRect();
+      let y = clientY - r.top - RULER_H + el.scrollTop;
+      for (let i = 0; i < p.tracks.length; i++) {
+        const h = ROW[p.tracks[i]!.kind];
+        if (y < h) return i;
+        y -= h;
+      }
+      return p.tracks.length - 1;
+    },
+    [],
+  );
+
+  const snapThreshold = (8 / zoom) * 1_000_000;
+
+  const onMove = useCallback(
+    (e: PointerEvent) => {
+      const d = drag.current;
+      const s = useEditor.getState();
+      if (!d || !s.project) return;
+      if (d.mode === "scrub") {
+        seek(xToTime(e.clientX));
+        return;
+      }
+      if (d.mode === "move") {
+        const lead = d.base.clips.find((c) => c.id === d.lead)!;
+        let delta = ((e.clientX - d.x0) / zoom) * 1_000_000;
+        if (s.snapping) {
+          const pts = snapPoints(d.base, new Set(d.ids), s.time);
+          const startSnap = snap(lead.start + delta, pts, snapThreshold);
+          const endSnap = snap(clipEnd(lead) + delta, pts, snapThreshold);
+          if (startSnap !== lead.start + delta) delta = startSnap - lead.start;
+          else if (endSnap !== clipEnd(lead) + delta) delta = endSnap - clipEnd(lead);
+        }
+        const fromIdx = d.base.tracks.findIndex((tr) => tr.id === lead.trackId);
+        const toIdx = trackAtY(e.clientY);
+        const shift = toIdx >= 0 ? toIdx - fromIdx : 0;
+        const attempt = (dl: number, sh: number) => {
+          let ok = false;
+          s.update(
+            (draft) => {
+              // Start from the positions before the drag.
+              for (const id of d.ids) {
+                const orig = d.base.clips.find((c) => c.id === id)!;
+                const c = draft.clips.find((x) => x.id === id)!;
+                c.start = orig.start;
+                c.trackId = orig.trackId;
+              }
+              ok = moveClips(draft as Project, d.ids, Math.round(dl), sh);
+              if (!ok) moveClips(draft as Project, d.ids, Math.round(d.last.delta), d.last.shift);
+            },
+            { history: false },
+          );
+          return ok;
+        };
+        if (attempt(delta, shift)) d.last = { delta, shift };
+        else if (shift !== 0 && attempt(delta, 0)) d.last = { delta, shift: 0 };
+        return;
+      }
+      let tt = xToTime(e.clientX);
+      if (s.snapping) tt = snap(tt, snapPoints(s.project, new Set([d.id]), s.time), snapThreshold);
+      s.update(
+        (draft) => {
+          if (d.mode === "trim-start") trimStart(draft as Project, d.id, tt);
+          else trimEnd(draft as Project, d.id, tt);
+        },
+        { history: false },
+      );
+    },
+    [xToTime, trackAtY, zoom, snapThreshold],
+  );
+
+  const onUp = useCallback(() => {
+    const d = drag.current;
+    drag.current = null;
+    const s = useEditor.getState();
+    if (d && d.mode !== "scrub") {
+      s.update((draft) => pruneTracks(draft as Project), { history: false });
+      s.endGesture();
+      trackEdit(d.mode === "move" ? "move" : "trim");
+    }
+  }, []);
+
+  const beginDrag = (d: NonNullable<Drag>) => {
+    if (d.mode !== "scrub") {
+      getPlayer()?.pause();
+      useEditor.getState().beginGesture();
+    }
+    drag.current = d;
+    const listeners = new AbortController();
+    window.addEventListener("pointermove", onMove, { signal: listeners.signal });
+    window.addEventListener(
+      "pointerup",
+      () => {
+        listeners.abort();
+        onUp();
+      },
+      { signal: listeners.signal },
+    );
+  };
+
+  const onClipDown = (e: RPointerEvent, clip: Clip, edge?: "start" | "end") => {
+    e.stopPropagation();
+    if (e.button !== 0) return;
+    const s = useEditor.getState();
+    let ids = s.selection;
+    if (e.shiftKey || e.metaKey || e.ctrlKey) {
+      ids = ids.includes(clip.id) ? ids.filter((x) => x !== clip.id) : [...ids, clip.id];
+      s.select(ids);
+      return;
+    }
+    if (!ids.includes(clip.id)) {
+      ids = [clip.id];
+      s.select(ids);
+    }
+    if (edge === "start") beginDrag({ mode: "trim-start", id: clip.id });
+    else if (edge === "end") beginDrag({ mode: "trim-end", id: clip.id });
+    else beginDrag({ mode: "move", ids, x0: e.clientX, y0: e.clientY, base: s.project!, lead: clip.id, last: { delta: 0, shift: 0 } });
+  };
+
+  // Keep the playhead in view while playing.
+  const time = useEditor((s) => s.time);
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el || !playing) return;
+    const x = (time / 1_000_000) * zoom;
+    const view = el.clientWidth - HEAD_W;
+    if (x < el.scrollLeft || x > el.scrollLeft + view - 40) el.scrollLeft = Math.max(0, x - view * 0.2);
+  }, [time, playing, zoom]);
+
+  // Ctrl/Cmd + wheel zooms.
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      const z = useEditor.getState().zoom;
+      useEditor.setState({ zoom: Math.min(600, Math.max(4, z * (e.deltaY < 0 ? 1.15 : 1 / 1.15))) });
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, []);
+
+  const fitZoom = () => {
+    const el = scrollRef.current;
+    if (!el || !duration) return;
+    useEditor.setState({ zoom: Math.min(600, Math.max(4, ((el.clientWidth - HEAD_W - 40) / duration) * 1_000_000)) });
+  };
+
+  const onDrop = async (e: DragEvent) => {
+    e.preventDefault();
+    setDropHint(null);
+    const at = { start: xToTime(e.clientX), trackId: project?.tracks[trackAtY(e.clientY)]?.id };
+    const mediaId = e.dataTransfer.getData(MEDIA_DRAG_TYPE);
+    if (mediaId) {
+      useEditor.getState().update((d) => {
+        const m = getMedia(d as Project, mediaId);
+        if (m) addMediaToTimeline(d as Project, m, at);
+      });
+      return;
+    }
+    const files = [...e.dataTransfer.files];
+    if (files.length) await importFiles(files, { at });
+  };
+
+  if (!project) return null;
+  const one = selection.length === 1 ? project.clips.find((c) => c.id === selection[0]) : null;
+  const canDetach = one?.type === "media" && !one.audioMuted && getMedia(project, one.mediaId)?.kind === "video" && getMedia(project, one.mediaId)?.hasAudio;
+
+  return (
+    <div className="flex h-full min-h-0 flex-col border-t border-night-border bg-night">
+      <div className="flex h-10 shrink-0 items-center gap-0.5 border-b border-night-border px-2">
+        <IconButton icon={Scissors} label={t("timeline.split")} onClick={split} size="sm" shortcut="S" />
+        <IconButton icon={Trash2} label={t("timeline.delete")} onClick={() => removeSelected(false)} disabled={!selection.length} size="sm" shortcut="Delete" />
+        <IconButton icon={ArrowLeftToLine} label={t("timeline.rippleDelete")} onClick={() => removeSelected(true)} disabled={!selection.length} size="sm" shortcut="Shift+Delete" />
+        <IconButton icon={Copy} label={t("timeline.duplicate")} onClick={duplicateSelected} disabled={!selection.length} size="sm" shortcut="Ctrl+D" />
+        <IconButton icon={Unlink} label={t("timeline.detachAudio")} onClick={detachSelectedAudio} disabled={!canDetach} size="sm" />
+        <IconButton icon={SplitSquareHorizontal} label={t("timeline.closeGaps")} onClick={closeAllGaps} size="sm" />
+        <span className="mx-1 h-5 w-px bg-night-border" />
+        <IconButton icon={Magnet} label={t("timeline.snapping")} active={snapping} onClick={() => useEditor.setState({ snapping: !snapping })} size="sm" shortcut="N" />
+        <div className="ms-auto flex items-center gap-0.5">
+          <IconButton icon={ZoomOut} label={t("timeline.zoomOut")} onClick={() => useEditor.setState({ zoom: Math.max(4, zoom / 1.4) })} size="sm" shortcut="-" />
+          <input
+            type="range"
+            min={4}
+            max={600}
+            value={zoom}
+            aria-label={t("timeline.zoom")}
+            onChange={(e) => useEditor.setState({ zoom: Number(e.target.value) })}
+            className="w-24 accent-[var(--sunset-2)]"
+          />
+          <IconButton icon={ZoomIn} label={t("timeline.zoomIn")} onClick={() => useEditor.setState({ zoom: Math.min(600, zoom * 1.4) })} size="sm" shortcut="+" />
+          <IconButton icon={Maximize2} label={t("timeline.fit")} onClick={fitZoom} size="sm" />
+        </div>
+      </div>
+      <div
+        ref={scrollRef}
+        className="relative min-h-0 flex-1 overflow-auto"
+        dir="ltr"
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDropHint(xToTime(e.clientX));
+        }}
+        onDragLeave={() => setDropHint(null)}
+        onDrop={onDrop}
+        onPointerDown={() => useEditor.getState().select([])}
+      >
+        <div className="relative" style={{ width: width + HEAD_W, minHeight: "100%" }}>
+          <Ruler zoom={zoom} width={width} fps={project.settings.fps} onDown={(e) => {
+            seek(xToTime(e.clientX));
+            beginDrag({ mode: "scrub" });
+          }} />
+          {project.tracks.map((track, i) => (
+            <TrackRow key={track.id} track={track} index={i} project={project} zoom={zoom} selection={selection} onClipDown={onClipDown} />
+          ))}
+          <Playhead zoom={zoom} />
+          {dropHint != null ? <div className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-sunset-1" style={{ left: HEAD_W + (dropHint / 1_000_000) * zoom }} /> : null}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Ruler({ zoom, width, fps, onDown }: { zoom: number; width: number; fps: number; onDown: (e: RPointerEvent) => void }) {
+  void fps;
+  // Pick a label step that keeps labels ~80 px apart.
+  const steps = [0.1, 0.25, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600];
+  const step = steps.find((s) => s * zoom >= 80) ?? 600;
+  const ticks = [];
+  for (let s = 0; s * zoom < width; s += step) ticks.push(s);
+  return (
+    <div className="sticky top-0 z-20 flex" style={{ height: RULER_H }}>
+      <div className="sticky left-0 z-10 shrink-0 border-e border-b border-night-border bg-night-raised" style={{ width: HEAD_W }} />
+      <div className="relative flex-1 cursor-pointer border-b border-night-border bg-night-raised" onPointerDown={(e) => { e.stopPropagation(); onDown(e); }}>
+        {ticks.map((s) => (
+          <span key={s} className="absolute top-0 h-full border-s border-surface/15 ps-1 pt-1 text-[10px] text-surface/50 tabular-nums" style={{ left: s * zoom }}>
+            {s >= 60 ? `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}` : step < 1 ? `${s.toFixed(step < 0.5 ? 2 : 1)}s` : `${s}s`}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Playhead({ zoom }: { zoom: number }) {
+  const time = useEditor((s) => s.time);
+  return (
+    <div className="pointer-events-none absolute top-0 bottom-0 z-30 w-px bg-sunset-2" style={{ left: HEAD_W + (time / 1_000_000) * zoom }}>
+      <div className="absolute -top-0 -left-[5px] size-[11px] rotate-45 rounded-[2px] bg-sunset-2" />
+    </div>
+  );
+}
+
+function TrackRow({
+  track,
+  index,
+  project,
+  zoom,
+  selection,
+  onClipDown,
+}: {
+  track: Track;
+  index: number;
+  project: Project;
+  zoom: number;
+  selection: string[];
+  onClipDown: (e: RPointerEvent, clip: Clip, edge?: "start" | "end") => void;
+}) {
+  const t = useTranslations("editor");
+  const clips = project.clips.filter((c) => c.trackId === track.id);
+  const h = ROW[track.kind];
+  const visualIndex = project.tracks.filter((x) => x.kind === "visual").findIndex((x) => x.id === track.id);
+  const label = track.kind === "audio" ? t("timeline.audioTrack", { n: index - project.tracks.filter((x) => x.kind === "visual").length + 1 }) : t("timeline.videoTrack", { n: project.tracks.filter((x) => x.kind === "visual").length - visualIndex });
+  const setTrack = (patch: Partial<Track>) =>
+    useEditor.getState().update((d) => {
+      const tr = d.tracks.find((x) => x.id === track.id);
+      if (tr) Object.assign(tr, patch);
+    });
+  return (
+    <div className="relative flex border-b border-night-border" style={{ height: h }}>
+      <div className="sticky left-0 z-10 flex shrink-0 items-center gap-1 border-e border-night-border bg-night-raised px-2" style={{ width: HEAD_W }}>
+        <span className="min-w-0 flex-1 truncate text-[11px] text-surface/60">{label}</span>
+        <IconButton icon={track.muted ? VolumeX : Volume2} label={track.muted ? t("timeline.unmuteTrack") : t("timeline.muteTrack")} active={track.muted} onClick={() => setTrack({ muted: !track.muted })} size="sm" className="size-6" />
+        {track.kind === "visual" ? (
+          <IconButton icon={track.hidden ? EyeOff : Eye} label={track.hidden ? t("timeline.showTrack") : t("timeline.hideTrack")} active={track.hidden} onClick={() => setTrack({ hidden: !track.hidden })} size="sm" className="size-6" />
+        ) : null}
+      </div>
+      <div className={cn("relative flex-1", track.hidden && "opacity-40")}>
+        {clips.map((c) => (
+          <ClipBlock key={c.id} clip={c} media={c.type === "media" ? getMedia(project, c.mediaId) : undefined} zoom={zoom} height={h} selected={selection.includes(c.id)} onDown={onClipDown} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const ClipBlock = memo(function ClipBlock({
+  clip,
+  media,
+  zoom,
+  height,
+  selected,
+  onDown,
+}: {
+  clip: Clip;
+  media?: MediaItem;
+  zoom: number;
+  height: number;
+  selected: boolean;
+  onDown: (e: RPointerEvent, clip: Clip, edge?: "start" | "end") => void;
+}) {
+  const t = useTranslations("editor");
+  const left = (clip.start / 1_000_000) * zoom;
+  const w = Math.max(4, (clip.duration / 1_000_000) * zoom);
+  const isAudio = media?.kind === "audio";
+  const name =
+    clip.type === "media" ? (media?.name ?? t("timeline.missing")) : clip.type === "text" ? clip.text || t("panels.text") : clip.type === "shape" ? t(`shapes.${clip.shape}`) : clip.element.kind === "emoji" ? clip.element.char : clip.element.name;
+  const Icon = clip.type === "text" ? Type : clip.type === "shape" ? Shapes : clip.type === "element" ? Sparkles : isAudio ? Music : media?.kind === "image" ? ImageIcon : Film;
+  const tone =
+    clip.type === "text" ? "bg-sunset-3/35" : clip.type === "shape" || clip.type === "element" ? "bg-sunset-1/35" : isAudio ? "bg-success/30" : "bg-sunset-2/25";
+  return (
+    <div
+      role="button"
+      tabIndex={-1}
+      aria-label={name}
+      aria-pressed={selected}
+      onPointerDown={(e) => onDown(e, clip)}
+      className={cn(
+        "group absolute top-1 bottom-1 cursor-grab overflow-hidden rounded-[8px] border text-surface select-none active:cursor-grabbing",
+        tone,
+        selected ? "border-surface ring-2 ring-sunset-2" : "border-surface/15 hover:border-surface/40",
+      )}
+      style={{ left, width: w }}
+    >
+      {clip.type === "media" && media && !isAudio ? <Filmstrip clip={clip} media={media} width={w} height={height - 8} zoom={zoom} /> : null}
+      {clip.type === "media" && media && (isAudio || (media.hasAudio && !clip.audioMuted)) ? <Waveform clip={clip} media={media} width={w} height={isAudio ? height - 8 : 16} /> : null}
+      <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center gap-1 bg-gradient-to-b from-ink/70 to-transparent px-1.5 py-0.5 text-[10px] font-medium">
+        <Icon className="size-3 shrink-0" aria-hidden="true" />
+        <span className="truncate">{name}</span>
+        {clip.type === "media" && clip.speed !== 1 ? <span className="ms-auto shrink-0 rounded bg-ink/60 px-1">{clip.speed}x</span> : null}
+      </div>
+      {clip.transitionIn ? <span className="pointer-events-none absolute inset-y-0 start-0 w-2 bg-surface/60" title={t(`transitions.${clip.transitionIn.type}`)} /> : null}
+      <span aria-hidden="true" onPointerDown={(e) => onDown(e, clip, "start")} className="absolute inset-y-0 start-0 w-2 cursor-ew-resize bg-surface/0 group-hover:bg-surface/40" />
+      <span aria-hidden="true" onPointerDown={(e) => onDown(e, clip, "end")} className="absolute inset-y-0 end-0 w-2 cursor-ew-resize bg-surface/0 group-hover:bg-surface/40" />
+    </div>
+  );
+});
+
+function Filmstrip({ clip, media, width, height, zoom }: { clip: Extract<Clip, { type: "media" }>; media: MediaItem; width: number; height: number; zoom: number }) {
+  const [thumbs, setThumbs] = useState<string[]>([]);
+  useEffect(() => {
+    let alive = true;
+    void getRuntime()
+      .thumbnails(media, media.kind === "image" ? 1 : 12)
+      .then((u) => alive && setThumbs(u));
+    return () => {
+      alive = false;
+    };
+  }, [media]);
+  const tileW = Math.max(24, (height * (media.width || 16)) / (media.height || 9));
+  const slots = useMemo(() => Math.min(200, Math.ceil(width / tileW)), [width, tileW]);
+  void zoom;
+  if (!thumbs.length) return null;
+  return (
+    <div className="pointer-events-none absolute inset-0 flex overflow-hidden opacity-80">
+      {Array.from({ length: slots }, (_, i) => {
+        let idx = 0;
+        if (thumbs.length > 1 && media.duration > 0) {
+          const tt = clip.in + (((i + 0.5) * tileW) / Math.max(1, width)) * clip.duration * clip.speed;
+          idx = Math.min(thumbs.length - 1, Math.max(0, Math.floor((tt / media.duration) * thumbs.length)));
+        }
+        return (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={i} src={thumbs[idx]} alt="" draggable={false} className="h-full shrink-0 object-cover" style={{ width: tileW }} />
+        );
+      })}
+    </div>
+  );
+}
+
+function Waveform({ clip, media, width, height }: { clip: Extract<Clip, { type: "media" }>; media: MediaItem; width: number; height: number }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const [peaks, setPeaks] = useState<Float32Array | null>(null);
+  useEffect(() => {
+    let alive = true;
+    void getRuntime()
+      .waveform(media)
+      .then((p) => alive && setPeaks(p));
+    return () => {
+      alive = false;
+    };
+  }, [media]);
+  useEffect(() => {
+    const c = ref.current;
+    if (!c || !peaks) return;
+    const w = Math.min(8000, Math.max(1, Math.round(width)));
+    c.width = w;
+    c.height = height;
+    const ctx = c.getContext("2d")!;
+    ctx.clearRect(0, 0, w, height);
+    ctx.fillStyle = getComputedStyle(c).color;
+    const perSecond = 25;
+    for (let x = 0; x < w; x++) {
+      const src = (clip.in + (x / w) * clip.duration * clip.speed) / 1_000_000;
+      const v = Math.min(1, (peaks[Math.floor(src * perSecond)] ?? 0) * clip.volume);
+      const bar = Math.max(1, v * height);
+      ctx.fillRect(x, height - bar, 1, bar);
+    }
+  }, [peaks, width, height, clip.in, clip.duration, clip.speed, clip.volume]);
+  return <canvas ref={ref} aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 text-surface/70" style={{ height, width: "100%" }} />;
+}

@@ -1,0 +1,76 @@
+{
+  "consent": {
+    "title": "Cookies on Angyza",
+    "body": "We use analytics cookies to see which pages help people. Your choice applies on every Angyza site.",
+    "policy": "Cookie policy",
+    "accept": "Accept analytics",
+    "reject": "Reject"
+  },
+  "lang": { "label": "Language" },
+  "nav": {
+    "main": "Main",
+    "tools": "Tools",
+    "projects": "My projects",
+    "help": "Help",
+    "openEditor": "Open the editor",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
+  },
+  "footer": {
+    "tagline": "A free video editor that runs in your browser. Your files stay on your device.",
+    "tools": "Video tools",
+    "moreTools": "More tools",
+    "angyza": "Angyza",
+    "help": "Help and docs",
+    "changelog": "What's new",
+    "allTools": "All Angyza tools",
+    "contact": "Contact",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "rights": "© 2026 Angyza"
+  },
+  "page": {
+    "breadcrumb": "Breadcrumb",
+    "heroNote": "Free. No watermark. No account needed.",
+    "howTitle": "How to {task}",
+    "featuresTitle": "What you can do",
+    "tipsTitle": "Tips",
+    "faqTitle": "Questions and answers",
+    "relatedTitle": "Related tools",
+    "ctaTitle": "Ready when you are",
+    "ctaNote": "Works in Chrome, Edge, Safari and Firefox on a computer."
+  },
+  "projects": {
+    "title": "My projects",
+    "meta": "Video projects saved in this browser.",
+    "intro": "Projects are saved in this browser on this device. They are not uploaded, so they won't show up on another computer.",
+    "new": "New project",
+    "emptyTitle": "No projects yet",
+    "emptyBody": "Open the editor and add a video. Your project is saved here as you work.",
+    "actions": "Actions for {name}",
+    "rename": "Rename",
+    "duplicate": "Duplicate",
+    "delete": "Delete",
+    "confirmDelete": "Delete \"{name}\"? Its media copies in this browser are removed too. This can't be undone.",
+    "deleted": "Project deleted",
+    "copyOf": "{name} (copy)",
+    "loadError": "We couldn't read your saved projects.",
+    "storageNote": "Clearing your browser's site data deletes these projects. Export anything you want to keep."
+  },
+  "editorPage": {
+    "title": "Video editor",
+    "meta": "Edit your video in the browser with AngCut.",
+    "loading": "Loading the editor…"
+  },
+  "errors": {
+    "notFoundTitle": "We couldn't find that page",
+    "notFoundMeta": "This page doesn't exist on AngCut.",
+    "notFoundBody": "The link may be old or mistyped. Try one of the video tools below.",
+    "goHome": "Go home",
+    "openEditor": "Open the editor",
+    "pageError": "Something went wrong",
+    "pageErrorBody": "This page hit an error. Try again, and if it keeps happening, reload the page.",
+    "tryAgain": "Try again",
+    "reference": "Reference: {digest}"
+  }
+}

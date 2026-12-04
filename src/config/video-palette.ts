@@ -1,0 +1,13 @@
+/**
+ * Colours people pick for their own videos (text, shapes, icons, background). Not brand colours: this is the only
+ * file besides the brand tokens allowed to hold hex values (scripts/check-brand.mjs).
+ */
+export const VIDEO_SWATCHES = [
+  "#FFFFFF", "#000000", "#F5F5F4", "#57534E", "#EF4444", "#F97316", "#F59E0B", "#FACC15",
+  "#22C55E", "#14B8A6", "#06B6D4", "#3B82F6", "#6366F1", "#A855F7", "#EC4899", "#F43F5E",
+] as const;
+
+/** Default text colour (white) and outline / shadow (black). */
+export const DEFAULT_LIGHT = "#FFFFFF";
+export const DEFAULT_DARK = "#000000";
+export const DEFAULT_BACKGROUND = "#000000";
