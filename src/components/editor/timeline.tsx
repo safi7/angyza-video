@@ -61,7 +61,7 @@ import type { Clip, MediaItem, Project, Track } from "@/engine/types";
 import { trackEdit } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/components/ui/toast";
-import { IconButton } from "./controls";
+import { IconButton, Tooltip } from "./controls";
 
 const RULER_H = 26;
 const HEAD_W = 140;
@@ -339,42 +339,42 @@ export function Timeline() {
       <div className="flex h-10 shrink-0 items-center gap-0.5 overflow-x-auto border-b border-night-border px-2">
         <IconButton
           icon={Scissors}
-          label={t("timeline.split")}
+          label={t("timeline.split")} hint={t("timeline.hint.split")}
           onClick={() => {
             if (!split()) toast({ title: t("timeline.splitMiss"), description: t("timeline.splitMissHint") });
           }}
           size="sm"
           shortcut="S"
         />
-        <IconButton icon={Trash2} label={t("timeline.delete")} onClick={() => removeSelected(false)} disabled={!selection.length} size="sm" shortcut="Delete" />
-        <IconButton icon={ArrowLeftToLine} label={t("timeline.rippleDelete")} onClick={() => removeSelected(true)} disabled={!selection.length} size="sm" shortcut="Shift+Delete" />
-        <IconButton icon={Copy} label={t("timeline.duplicate")} onClick={duplicateSelected} disabled={!selection.length} size="sm" shortcut="Ctrl+D" />
-        <IconButton icon={Unlink} label={t("timeline.detachAudio")} onClick={detachSelectedAudio} disabled={!canDetach} size="sm" />
-        <IconButton icon={SplitSquareHorizontal} label={t("timeline.closeGaps")} onClick={closeAllGaps} size="sm" />
-        <IconButton icon={grouped ? Ungroup : Group} label={grouped ? t("timeline.ungroup") : t("timeline.group")} onClick={grouped ? ungroupSelected : groupSelected} disabled={!grouped && selection.length < 2} size="sm" shortcut={grouped ? "Ctrl+Shift+G" : "Ctrl+G"} />
-        <IconButton icon={Bookmark} label={t("timeline.marker")} onClick={addMarkerAtPlayhead} size="sm" shortcut="M" />
+        <IconButton icon={Trash2} label={t("timeline.delete")} hint={t("timeline.hint.delete")} onClick={() => removeSelected(false)} disabled={!selection.length} size="sm" shortcut="Delete" />
+        <IconButton icon={ArrowLeftToLine} label={t("timeline.rippleDelete")} hint={t("timeline.hint.rippleDelete")} onClick={() => removeSelected(true)} disabled={!selection.length} size="sm" shortcut="Shift+Delete" />
+        <IconButton icon={Copy} label={t("timeline.duplicate")} hint={t("timeline.hint.duplicate")} onClick={duplicateSelected} disabled={!selection.length} size="sm" shortcut="Ctrl+D" />
+        <IconButton icon={Unlink} label={t("timeline.detachAudio")} hint={t("timeline.hint.detachAudio")} onClick={detachSelectedAudio} disabled={!canDetach} size="sm" />
+        <IconButton icon={SplitSquareHorizontal} label={t("timeline.closeGaps")} hint={t("timeline.hint.closeGaps")} onClick={closeAllGaps} size="sm" />
+        <IconButton icon={grouped ? Ungroup : Group} label={grouped ? t("timeline.ungroup") : t("timeline.group")} hint={grouped ? t("timeline.hint.ungroup") : t("timeline.hint.group")} onClick={grouped ? ungroupSelected : groupSelected} disabled={!grouped && selection.length < 2} size="sm" shortcut={grouped ? "Ctrl+Shift+G" : "Ctrl+G"} />
+        <IconButton icon={Bookmark} label={t("timeline.marker")} hint={t("timeline.hint.marker")} onClick={addMarkerAtPlayhead} size="sm" shortcut="M" />
         <span className="mx-1 h-5 w-px bg-night-border" />
-        <IconButton icon={Magnet} label={t("timeline.snapping")} active={snapping} onClick={() => useEditor.setState({ snapping: !snapping })} size="sm" shortcut="N" />
+        <IconButton icon={Magnet} label={t("timeline.snapping")} hint={t("timeline.hint.snapping")} active={snapping} onClick={() => useEditor.setState({ snapping: !snapping })} size="sm" shortcut="N" />
         <div role="radiogroup" aria-label={t("trim.label")} className="ms-1 flex items-center gap-0.5 rounded-card border border-night-border p-0.5">
           {MODES.map((m) => (
-            <button
-              key={m}
-              type="button"
-              role="radio"
-              aria-checked={trimMode === m}
-              title={`${t(`trim.${m}`)} (${t(`trim.key.${m}`)})`}
-              onClick={() => useEditor.setState({ trimMode: m })}
-              className={cn("rounded-[6px] px-2 py-1 text-[11px] font-medium", trimMode === m ? "bg-brand/40 text-surface" : "text-surface/60 hover:text-surface")}
-            >
-              {t(`trim.${m}`)}
-            </button>
+            <Tooltip key={m} label={t(`trim.${m}`)} shortcut={t(`trim.key.${m}`)} hint={t(`trim.hint.${m}`)}>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={trimMode === m}
+                onClick={() => useEditor.setState({ trimMode: m })}
+                className={cn("rounded-[6px] px-2 py-1 text-[11px] font-medium", trimMode === m ? "bg-brand/40 text-surface" : "text-surface/60 hover:text-surface")}
+              >
+                {t(`trim.${m}`)}
+              </button>
+            </Tooltip>
           ))}
         </div>
         <div className="ms-auto flex items-center gap-0.5">
-          <IconButton icon={ZoomOut} label={t("timeline.zoomOut")} onClick={() => useEditor.setState({ zoom: Math.max(4, zoom / 1.4) })} size="sm" shortcut="-" />
+          <IconButton icon={ZoomOut} label={t("timeline.zoomOut")} hint={t("timeline.hint.zoomOut")} onClick={() => useEditor.setState({ zoom: Math.max(4, zoom / 1.4) })} size="sm" shortcut="-" />
           <input type="range" min={4} max={600} value={zoom} aria-label={t("timeline.zoom")} onChange={(e) => useEditor.setState({ zoom: Number(e.target.value) })} className="w-24 accent-[var(--sunset-2)]" />
-          <IconButton icon={ZoomIn} label={t("timeline.zoomIn")} onClick={() => useEditor.setState({ zoom: Math.min(600, zoom * 1.4) })} size="sm" shortcut="+" />
-          <IconButton icon={Maximize2} label={t("timeline.fit")} onClick={fitZoom} size="sm" />
+          <IconButton icon={ZoomIn} label={t("timeline.zoomIn")} hint={t("timeline.hint.zoomIn")} onClick={() => useEditor.setState({ zoom: Math.min(600, zoom * 1.4) })} size="sm" shortcut="+" />
+          <IconButton icon={Maximize2} label={t("timeline.fit")} hint={t("timeline.hint.fit")} onClick={fitZoom} size="sm" />
         </div>
       </div>
       <div
@@ -516,13 +516,13 @@ function TrackRow({
       <div className="sticky left-0 z-10 flex shrink-0 items-center gap-0.5 border-e border-night-border bg-night-raised px-1.5" style={{ width: HEAD_W }}>
         <span className="min-w-0 flex-1 truncate text-[11px] text-surface/60">{label}</span>
         {track.kind !== "caption" ? (
-          <IconButton icon={track.muted ? VolumeX : Volume2} label={track.muted ? t("timeline.unmuteTrack") : t("timeline.muteTrack")} active={track.muted} onClick={() => setTrack({ muted: !track.muted })} size="sm" className="size-6" />
+          <IconButton icon={track.muted ? VolumeX : Volume2} label={track.muted ? t("timeline.unmuteTrack") : t("timeline.muteTrack")} hint={t("timeline.hint.muteTrack")} active={track.muted} onClick={() => setTrack({ muted: !track.muted })} size="sm" className="size-6" />
         ) : null}
-        {track.kind !== "caption" ? <IconButton icon={Headphones} label={track.solo ? t("timeline.unsoloTrack") : t("timeline.soloTrack")} active={track.solo} onClick={() => setTrack({ solo: !track.solo })} size="sm" className="size-6" /> : null}
+        {track.kind !== "caption" ? <IconButton icon={Headphones} label={track.solo ? t("timeline.unsoloTrack") : t("timeline.soloTrack")} hint={t("timeline.hint.soloTrack")} active={track.solo} onClick={() => setTrack({ solo: !track.solo })} size="sm" className="size-6" /> : null}
         {track.kind !== "audio" ? (
-          <IconButton icon={track.hidden ? EyeOff : Eye} label={track.hidden ? t("timeline.showTrack") : t("timeline.hideTrack")} active={track.hidden} onClick={() => setTrack({ hidden: !track.hidden })} size="sm" className="size-6" />
+          <IconButton icon={track.hidden ? EyeOff : Eye} label={track.hidden ? t("timeline.showTrack") : t("timeline.hideTrack")} hint={t("timeline.hint.hideTrack")} active={track.hidden} onClick={() => setTrack({ hidden: !track.hidden })} size="sm" className="size-6" />
         ) : null}
-        <IconButton icon={track.locked ? Lock : LockOpen} label={track.locked ? t("timeline.unlockTrack") : t("timeline.lockTrack")} active={track.locked} onClick={() => setTrack({ locked: !track.locked })} size="sm" className="size-6" />
+        <IconButton icon={track.locked ? Lock : LockOpen} label={track.locked ? t("timeline.unlockTrack") : t("timeline.lockTrack")} hint={t("timeline.hint.lockTrack")} active={track.locked} onClick={() => setTrack({ locked: !track.locked })} size="sm" className="size-6" />
       </div>
       <div
         className={cn("relative flex-1", track.hidden && "opacity-40", track.locked && "bg-[repeating-linear-gradient(135deg,transparent_0_6px,var(--night-border)_6px_7px)]")}

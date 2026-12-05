@@ -2,6 +2,7 @@
  * Pure timeline operations. Each takes a project draft (Immer) or a project and mutates / reads it.
  * No DOM, no async: unit-tested in tests/*.test.ts.
  */
+import { current, isDraft, type Draft } from "immer";
 import { shiftKeyframes, splitKeyframes } from "./keyframes.ts";
 import { DEFAULT_ADJUST, DEFAULT_ANIMATION, DEFAULT_AUDIO_FX, DEFAULT_TEXT_ANIM, DEFAULT_TEXT_STYLE, DEFAULT_TRANSFORM, LAYOUTS } from "./presets.ts";
 import { sliceCurve, sourceAt, sourceOffset } from "./speed.ts";
@@ -31,6 +32,14 @@ export const DEFAULT_STILL: Us = 5 * SECOND;
 export function uid(prefix = "") {
   const rnd = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID().replace(/-/g, "").slice(0, 12) : Math.random().toString(36).slice(2, 14);
   return `${prefix}${rnd}`;
+}
+
+/**
+ * Deep copy of a clip. Inside `useEditor.update` clips are Immer drafts (proxies), which the browser's
+ * `structuredClone` refuses to copy, so take a plain snapshot first.
+ */
+export function cloneClip<T extends Clip>(c: T): T {
+  return structuredClone(isDraft(c) ? (current(c as Draft<T>) as T) : c);
 }
 
 export function clipEnd(c: Clip): Us {
@@ -323,7 +332,7 @@ export function trimEnd(p: Project, id: string, newEnd: Us) {
 export function splitClip(p: Project, id: string, t: Us): Clip | null {
   const c = getClip(p, id);
   if (!c || t <= c.start + MIN_CLIP / 2 || t >= clipEnd(c) - MIN_CLIP / 2) return null;
-  const right = structuredClone(c) as Clip;
+  const right = cloneClip(c);
   const local = t - c.start;
   right.id = uid("c_");
   right.start = t;
@@ -438,7 +447,7 @@ export function pasteClips(p: Project, clips: Clip[], at: Us, origin = Math.min(
   const created: string[] = [];
   const groupIds = new Map<string, string>();
   for (const src of clips) {
-    const copy = structuredClone(src) as Clip;
+    const copy = cloneClip(src);
     copy.id = uid("c_");
     copy.start = Math.max(0, at + (src.start - origin));
     copy.transitionIn = null;
@@ -504,7 +513,7 @@ export function detachAudio(p: Project, id: string) {
   if (!c || c.type !== "media" || c.audioMuted) return null;
   const media = getMedia(p, c.mediaId);
   if (!media || media.kind !== "video" || !media.hasAudio) return null;
-  const audio = structuredClone(c) as MediaClip;
+  const audio = cloneClip(c);
   audio.id = uid("c_");
   audio.transitionIn = null;
   audio.effects = [];
@@ -741,7 +750,7 @@ export function loopClip(p: Project, id: string, times: number) {
   shiftTrackAfter(p, c.trackId, end, extra, c.id);
   const created: string[] = [];
   for (let i = 1; i < n; i++) {
-    const copy = structuredClone(c) as Clip;
+    const copy = cloneClip(c);
     copy.id = uid("c_");
     copy.start = c.start + c.duration * i;
     copy.transitionIn = null;

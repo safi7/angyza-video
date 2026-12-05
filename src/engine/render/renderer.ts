@@ -818,6 +818,10 @@ export class Renderer {
     this.targets.clear();
     this.drawn.clear();
     this.luts.clear();
-    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    // Only throw away the context of a canvas nobody reuses (export). The preview's on-page canvas gets a new
+    // renderer when React mounts the preview again (always twice in development): a lost context there would
+    // leave the preview blank for good.
+    const onPage = typeof HTMLCanvasElement !== "undefined" && gl.canvas instanceof HTMLCanvasElement;
+    if (!onPage) gl.getExtension("WEBGL_lose_context")?.loseContext();
   }
 }

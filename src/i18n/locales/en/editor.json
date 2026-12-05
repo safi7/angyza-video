@@ -103,7 +103,26 @@
     "soloTrack": "Solo track",
     "unsoloTrack": "Stop solo",
     "lockTrack": "Lock track",
-    "unlockTrack": "Unlock track"
+    "unlockTrack": "Unlock track",
+    "hint": {
+      "split": "Cuts the clip in two where the pink line is. Click the clip first to put the line there.",
+      "delete": "Removes the selected clip and leaves an empty space.",
+      "rippleDelete": "Removes the selected clip and moves later clips left to fill the space.",
+      "duplicate": "Puts a copy of the selected clip right after it.",
+      "detachAudio": "Moves the video's sound to its own audio track, so you can edit it on its own.",
+      "closeGaps": "Moves clips left so there are no empty spaces between them.",
+      "group": "Ties the selected clips together so they move as one. Select two or more with Shift+click.",
+      "ungroup": "Lets the grouped clips move on their own again.",
+      "marker": "Puts a small flag on the ruler at the pink line, to find a moment again.",
+      "snapping": "When on, clips stick to edges and the pink line while you drag them.",
+      "zoomOut": "Shows more of the timeline.",
+      "zoomIn": "Shows more detail of the timeline.",
+      "fit": "Zooms so the whole video fits the timeline.",
+      "muteTrack": "Silences everything on this track.",
+      "soloTrack": "Plays only this track's sound.",
+      "hideTrack": "Hides this track from the video.",
+      "lockTrack": "Stops clips on this track from being changed."
+    }
   },
   "panels": {
     "label": "Library",
@@ -668,6 +687,13 @@
       "roll": "R",
       "slip": "Y",
       "slide": "U"
+    },
+    "hint": {
+      "select": "Normal mode: drag a clip to move it, drag its edge to make it shorter or longer.",
+      "ripple": "Making a clip shorter or longer also moves the clips after it, so no gap is left.",
+      "roll": "Drag the cut between two clips: one gets longer, the other shorter.",
+      "slip": "Drag inside a clip to show a different part of the video, without moving the clip.",
+      "slide": "Drag a clip between its neighbours: they get shorter or longer to make room."
     }
   },
   "markers": {
@@ -718,7 +744,7 @@
   },
   "reverse": {
     "on": "Reverse clip",
-    "off": "Play forwards again",
+    "off": "Turn off reverse",
     "working": "Reversing",
     "progress": "Reversing… {n}%",
     "failed": "This clip couldn't be reversed. Try a shorter clip or a different browser.",

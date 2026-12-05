@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { produce } from "immer";
 import { layersAt } from "../src/engine/evaluate.ts";
 import {
   addMediaToTimeline,
@@ -8,6 +9,7 @@ import {
   deleteClips,
   detachAudio,
   duplicateClips,
+  loopClip,
   mainTrack,
   moveClip,
   projectDuration,
@@ -48,6 +50,20 @@ test("split keeps source times exact", () => {
   assert.equal(right.start, 3 * SECOND);
   assert.equal(right.type === "media" && right.in, 3 * SECOND);
   assert.equal(clipEnd(right), 10 * SECOND);
+});
+
+test("split, duplicate, detach and loop work on editor drafts (Immer)", () => {
+  // The editor runs every edit inside Immer's produce, where clips are proxies that structuredClone refuses.
+  const { p, a } = setup();
+  const c = addMediaToTimeline(p, a);
+  let next = produce(p, (d) => void splitAt(d as Project, 3 * SECOND));
+  assert.equal(next.clips.length, 2);
+  next = produce(next, (d) => void duplicateClips(d as Project, [c.id]));
+  assert.equal(next.clips.length, 3);
+  next = produce(next, (d) => void detachAudio(d as Project, c.id));
+  assert.equal(next.clips.length, 4);
+  next = produce(next, (d) => void loopClip(d as Project, c.id, 2));
+  assert.equal(next.clips.length, 5);
 });
 
 test("trim start moves the source in-point and can't go before 0", () => {

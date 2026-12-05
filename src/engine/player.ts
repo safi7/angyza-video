@@ -44,6 +44,7 @@ export class FrameProvider {
       else clips.push(l.a, l.b);
     }
     const keep = new Set<string>();
+    const keepClips = new Set<string>();
     const bg = p.settings.background;
     const jobs: Promise<void>[] = [];
     if (bg.kind === "image" && !this.bitmaps.has(bg.mediaId)) {
@@ -74,8 +75,11 @@ export class FrameProvider {
             return;
           }
           if (media.kind !== "video") return;
-          const key = this.keyPrefix + c.id;
+          // The media id is part of the key: reverse points the same clip at a new file, and a reader
+          // keyed by clip alone kept decoding the old one.
+          const key = `${this.keyPrefix}${c.id}|${media.id}`;
           keep.add(key);
+          keepClips.add(c.id);
           const reader = await this.runtime.reader(key, media);
           const frame = reader ? await reader.frameAt(l.sourceTime / 1_000_000, sequential) : null;
           this.frames.set(c.id, frame);
@@ -99,7 +103,7 @@ export class FrameProvider {
     await Promise.all(jobs);
     // Readers for clips that left the screen are released (frees decoders).
     await this.runtime.releaseExcept(keep, this.keyPrefix);
-    for (const id of [...this.frames.keys()]) if (!keep.has(this.keyPrefix + id)) this.frames.delete(id);
+    for (const id of [...this.frames.keys()]) if (!keepClips.has(id)) this.frames.delete(id);
   }
 
   forgetImage(mediaId: string) {

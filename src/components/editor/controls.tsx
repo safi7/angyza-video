@@ -2,9 +2,64 @@
 
 /** Small controls for the dark editor workspace. Tokens only (night surfaces, brand accents). */
 import type { LucideIcon } from "lucide-react";
-import { useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { VIDEO_SWATCHES } from "@/config/video-palette";
 import { cn } from "@/lib/utils";
+
+/**
+ * Hover / focus tooltip: name, shortcut and an optional one-line explanation. Drawn in a portal with fixed
+ * position, so scrolling toolbars (overflow) don't clip it. Shows after a short delay, hides on press.
+ */
+export function Tooltip({ label, shortcut, hint, children }: { label: string; shortcut?: string; hint?: string; children: ReactNode }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const timer = useRef<number>(0);
+  const [pos, setPos] = useState<{ x: number; y: number; below: boolean } | null>(null);
+  const show = () => {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => {
+      const el = ref.current?.firstElementChild ?? ref.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const below = r.top < 90;
+      setPos({ x: r.left + r.width / 2, y: below ? r.bottom + 6 : r.top - 6, below });
+    }, 250);
+  };
+  const hide = () => {
+    window.clearTimeout(timer.current);
+    setPos(null);
+  };
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  return (
+    <span ref={ref} className="contents" onPointerEnter={show} onPointerLeave={hide} onPointerDown={hide} onFocus={show} onBlur={hide}>
+      {children}
+      {pos
+        ? createPortal(
+            <span
+              role="tooltip"
+              className="pointer-events-none fixed z-[110] w-max max-w-64 rounded-card border border-night-border bg-night-raised px-2.5 py-1.5 text-start text-xs text-surface shadow-float"
+              style={{
+                left: Math.min(Math.max(8, pos.x), window.innerWidth - 8),
+                top: pos.y,
+                transform: `translate(-50%, ${pos.below ? "0" : "-100%"})`,
+              }}
+            >
+              <span className="flex items-center gap-2 font-semibold">
+                {label}
+                {shortcut ? (
+                  <kbd className="rounded border border-night-border px-1 font-sans text-[10px] font-medium text-surface/70" dir="ltr">
+                    {shortcut}
+                  </kbd>
+                ) : null}
+              </span>
+              {hint ? <span className="mt-0.5 block font-normal text-surface/70">{hint}</span> : null}
+            </span>,
+            document.body,
+          )
+        : null}
+    </span>
+  );
+}
 
 export function IconButton({
   icon: Icon,
@@ -15,6 +70,7 @@ export function IconButton({
   className,
   size = "md",
   shortcut,
+  hint,
 }: {
   icon: LucideIcon;
   label: string;
@@ -24,24 +80,29 @@ export function IconButton({
   className?: string;
   size?: "sm" | "md";
   shortcut?: string;
+  /** One plain sentence on what the button does, shown in the tooltip. */
+  hint?: string;
 }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      aria-label={label}
-      aria-pressed={active}
-      title={shortcut ? `${label} (${shortcut})` : label}
-      className={cn(
-        "grid shrink-0 place-items-center rounded-card text-surface/80 transition-colors hover:bg-surface/10 hover:text-surface disabled:pointer-events-none disabled:opacity-35",
-        size === "sm" ? "size-7" : "size-9",
-        active && "bg-brand/30 text-surface",
-        className,
-      )}
-    >
-      <Icon className={size === "sm" ? "size-4" : "size-[18px]"} aria-hidden="true" />
-    </button>
+    <Tooltip label={label} shortcut={shortcut} hint={hint}>
+      <button
+        type="button"
+        onClick={onClick}
+        disabled={disabled}
+        aria-label={label}
+        aria-pressed={active}
+        aria-keyshortcuts={shortcut}
+        className={cn(
+          // Disabled buttons keep pointer events (but no hover style) so their tooltip still explains them.
+          "grid shrink-0 place-items-center rounded-card text-surface/80 transition-colors hover:bg-surface/10 hover:text-surface disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent",
+          size === "sm" ? "size-7" : "size-9",
+          active && "bg-brand/30 text-surface",
+          className,
+        )}
+      >
+        <Icon className={size === "sm" ? "size-4" : "size-[18px]"} aria-hidden="true" />
+      </button>
+    </Tooltip>
   );
 }
 
