@@ -1,13 +1,16 @@
 /**
- * Plays the project's sound in sync with the preview. Each audible clip streams decoded buffers from its file and
- * schedules them on one AudioContext, which is also the playback clock.
+ * Plays the project's sound in sync with the preview. The same mixer as export renders short blocks ahead of the
+ * playhead and they are queued on one AudioContext, which is also the playback clock. So the preview sounds exactly
+ * like the exported file (speed ramps, pitch, effects, limiter).
  */
-import { clipEnd, getMedia } from "../timeline";
-import type { MediaClip, Project, Us } from "../types";
 import type { MediaRuntime } from "../media/runtime";
-import { audibleClips, gainAt } from "./envelope";
+import type { Project, Us } from "../types";
+import { OfflineMixer } from "./mix";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** Block length and how far ahead to stay (seconds). */
+const BLOCK = 0.2;
+const AHEAD = 0.8;
 
 export class AudioPreview {
   readonly ctx: AudioContext;
@@ -15,13 +18,21 @@ export class AudioPreview {
   private startCtx = 0;
   private startT: Us = 0;
   private session = 0;
-  private nodes = new Set<AudioScheduledSourceNode>();
-  private gains = new Set<GainNode>();
+  private nodes = new Set<AudioBufferSourceNode>();
+  private mixer: OfflineMixer | null = null;
+  private runtime: MediaRuntime;
+  private analyser: AnalyserNode;
+  private meterBuf: Float32Array<ArrayBuffer>;
 
-  constructor(private runtime: MediaRuntime) {
+  constructor(runtime: MediaRuntime) {
+    this.runtime = runtime;
     this.ctx = new AudioContext({ latencyHint: "interactive" });
     this.master = this.ctx.createGain();
-    this.master.connect(this.ctx.destination);
+    this.analyser = this.ctx.createAnalyser();
+    this.analyser.fftSize = 1024;
+    this.meterBuf = new Float32Array(this.analyser.fftSize);
+    this.master.connect(this.analyser);
+    this.analyser.connect(this.ctx.destination);
   }
 
   /** Current timeline time while playing. */
@@ -29,60 +40,58 @@ export class AudioPreview {
     return this.startT + (this.ctx.currentTime - this.startCtx) * 1_000_000;
   }
 
+  /** Peak of the last few milliseconds of output. */
+  peak() {
+    this.analyser.getFloatTimeDomainData(this.meterBuf);
+    let m = 0;
+    for (let i = 0; i < this.meterBuf.length; i++) m = Math.max(m, Math.abs(this.meterBuf[i]!));
+    return m;
+  }
+
   async start(p: Project, t: Us) {
     this.stop();
     if (this.ctx.state !== "running") await this.ctx.resume().catch(() => undefined);
     const session = ++this.session;
     this.startT = t;
-    this.startCtx = this.ctx.currentTime + 0.05;
-    for (const clip of audibleClips(p)) {
-      if (clipEnd(clip) <= t) continue;
-      void this.playClip(p, clip, session);
-    }
+    this.startCtx = this.ctx.currentTime + 0.12;
+    const mixer = new OfflineMixer(this.runtime, p, this.ctx.sampleRate);
+    this.mixer = mixer;
+    void this.pump(mixer, session, t);
   }
 
-  private async playClip(p: Project, clip: MediaClip, session: number) {
-    const media = getMedia(p, clip.mediaId);
-    if (!media) return;
-    const sink = await this.runtime.audioSink(media);
-    if (!sink || session !== this.session) return;
-    const ctx = this.ctx;
-    const gain = ctx.createGain();
-    gain.connect(this.master);
-    this.gains.add(gain);
-    const toCtx = (tt: Us) => this.startCtx + (tt - this.startT) / 1_000_000;
-    // Gain envelope: sample it every 50 ms over the clip (cheap and exact enough for fades).
-    const from = Math.max(clip.start, this.startT);
-    const end = clipEnd(clip);
-    gain.gain.setValueAtTime(gainAt(clip, from), Math.max(ctx.currentTime, toCtx(from)));
-    for (let tt = from + 50_000; tt <= end; tt += 50_000) gain.gain.linearRampToValueAtTime(gainAt(clip, tt), toCtx(tt));
-    const playFrom = from;
-    const srcStart = clip.in + (playFrom - clip.start) * clip.speed;
-    const srcEnd = clip.in + clip.duration * clip.speed;
+  private async pump(mixer: OfflineMixer, session: number, from: Us) {
     try {
-      for await (const { buffer, timestamp } of sink.buffers(srcStart / 1_000_000, srcEnd / 1_000_000)) {
+      const any = await mixer.open(from);
+      if (!any || session !== this.session) return;
+      const rate = mixer.rate;
+      const frames = Math.round(BLOCK * rate);
+      let at = from;
+      let when = this.startCtx;
+      while (session === this.session) {
+        const [l, r] = await mixer.block(at, frames);
         if (session !== this.session) break;
-        const timelineT = clip.start + (timestamp * 1_000_000 - clip.in) / clip.speed;
-        const when = toCtx(timelineT);
-        const node = ctx.createBufferSource();
-        node.buffer = buffer;
-        node.playbackRate.value = clip.speed;
-        node.connect(gain);
-        const stopAt = toCtx(end);
-        const now = ctx.currentTime;
+        const buf = this.ctx.createBuffer(2, frames, rate);
+        buf.copyToChannel(l, 0);
+        buf.copyToChannel(r, 1);
+        const node = this.ctx.createBufferSource();
+        node.buffer = buf;
+        node.connect(this.master);
+        const now = this.ctx.currentTime;
+        // Fell behind (slow device): skip the part that is already late.
         if (when < now) {
-          const offset = (now - when) * clip.speed;
-          if (offset >= buffer.duration) continue;
-          node.start(now, offset);
+          const late = now - when;
+          if (late < BLOCK) node.start(now, late);
         } else node.start(when);
-        node.stop(stopAt);
         this.nodes.add(node);
         node.onended = () => this.nodes.delete(node);
-        // Don't decode too far ahead.
-        while (session === this.session && when - ctx.currentTime > 1.5) await sleep(100);
+        at += (frames * 1_000_000) / rate;
+        when += frames / rate;
+        while (session === this.session && when - this.ctx.currentTime > AHEAD) await sleep(40);
       }
-    } catch {
-      /* file gone or decode error: stay silent for this clip */
+    } catch (e) {
+      console.error(e);
+    } finally {
+      await mixer.close();
     }
   }
 
@@ -97,8 +106,7 @@ export class AudioPreview {
       n.disconnect();
     }
     this.nodes.clear();
-    for (const g of this.gains) g.disconnect();
-    this.gains.clear();
+    this.mixer = null;
   }
 
   setVolume(v: number) {

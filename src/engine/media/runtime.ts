@@ -3,7 +3,9 @@
  * waveforms. Files come from the local store; nothing is fetched from a server.
  */
 import { ALL_FORMATS, AudioBufferSink, BlobSource, CanvasSink, Input, VideoSampleSink, type VideoSample } from "mediabunny";
-import type { MediaItem } from "../types";
+import type { LutData } from "../render/renderer";
+import type { LutItem, MediaItem } from "../types";
+import { parseCube } from "./lut";
 import { loadBitmap } from "./probe";
 import { getFile } from "./store";
 
@@ -87,6 +89,7 @@ export class MediaRuntime {
   private thumbs = new Map<string, Promise<string[]>>();
   private waves = new Map<string, Promise<Float32Array | null>>();
   private items = new Map<string, MediaItem>();
+  private lutCache = new Map<string, Promise<LutData | null>>();
 
   register(item: MediaItem, file?: File) {
     this.items.set(item.id, item);
@@ -225,6 +228,42 @@ export class MediaRuntime {
       this.waves.set(item.id, p);
     }
     return p;
+  }
+
+  /** Parsed LUT from the local store (null when missing or broken). */
+  lut(item: LutItem): Promise<LutData | null> {
+    let p = this.lutCache.get(item.id);
+    if (!p) {
+      p = (async () => {
+        const file = await getFile(item.storeKey, item.name, "text/plain");
+        if (!file) return null;
+        const { size, data } = parseCube(await file.text());
+        return { size, data };
+      })().catch(() => null);
+      this.lutCache.set(item.id, p);
+    }
+    return p;
+  }
+
+  /** One full-size frame of a video (or the image) as a PNG file, for freeze frames. */
+  async grabFrame(item: MediaItem, seconds: number): Promise<File | null> {
+    const opened = await this.open(item);
+    if (!opened) return null;
+    let canvas: OffscreenCanvas;
+    if (opened.bitmap) {
+      canvas = new OffscreenCanvas(opened.bitmap.width, opened.bitmap.height);
+      canvas.getContext("2d")!.drawImage(opened.bitmap, 0, 0);
+    } else {
+      const track = await opened.input?.getPrimaryVideoTrack();
+      if (!track) return null;
+      const sink = new CanvasSink(track, { poolSize: 0 });
+      const wrapped = await sink.getCanvas(Math.max(0, seconds));
+      if (!wrapped) return null;
+      canvas = new OffscreenCanvas(wrapped.canvas.width, wrapped.canvas.height);
+      canvas.getContext("2d")!.drawImage(wrapped.canvas, 0, 0);
+    }
+    const blob = await canvas.convertToBlob({ type: "image/png" });
+    return new File([blob], `${item.name.replace(/\.[^.]+$/, "")}-frame.png`, { type: "image/png" });
   }
 
   async forget(mediaId: string) {

@@ -7,19 +7,29 @@ import { useEffect, useRef, useState } from "react";
 import { useToast } from "@/components/ui/toast";
 import { TASK_TOOLS, type TaskTool } from "@/content/types";
 import {
+  addMarkerAtPlayhead,
+  addTemplate,
   copySelected,
   duplicateSelected,
+  groupSelected,
+  jumpKeyframe,
+  jumpMarker,
   paste,
+  placeLogo,
   removeSelected,
   seek,
+  selectAfterPlayhead,
   selectAll,
+  setCanvas,
   split,
   stepFrames,
   togglePlay,
+  ungroupSelected,
 } from "@/editor/actions";
 import { getPlayer } from "@/editor/player-ref";
-import { importFiles, openProjectMedia, relinkMedia, saveNow, scheduleSave, type ImportFailure } from "@/editor/session";
-import { useEditor } from "@/editor/store";
+import { importFiles, loadProjectFonts, openProjectMedia, relinkFiles, saveNow, scheduleSave, type ImportFailure } from "@/editor/session";
+import { TEMPLATE_IDS, type TemplateId } from "@/engine/templates";
+import { useEditor, type PanelId, type TrimMode } from "@/editor/store";
 import { RATIOS, sizeFor } from "@/engine/presets";
 import { loadProject } from "@/engine/storage/projects";
 import { createProject, projectDuration } from "@/engine/timeline";
@@ -72,6 +82,7 @@ export function Editor() {
     (async () => {
       let p = projectId ? await loadProject(projectId).catch(() => null) : null;
       if (p) {
+        await loadProjectFonts(p);
         useEditor.getState().load(p);
         trackVideo("video_project_opened", { storage: "local" });
         const gone = await openProjectMedia(p);
@@ -89,7 +100,31 @@ export function Editor() {
         url.searchParams.set("project", p.id);
         window.history.replaceState(null, "", url);
       }
-      const panel = tool === "add-text" ? "text" : tool === "add-music" ? "audio" : "media";
+      const PANEL: Partial<Record<TaskTool, PanelId>> = {
+        "add-text": "text",
+        "add-music": "audio",
+        "add-subtitles": "captions",
+        filters: "filters",
+        blur: "effects",
+        "split-screen": "effects",
+        pip: "effects",
+        transitions: "transitions",
+        "screen-recorder": "record",
+        "webcam-recorder": "record",
+        "voice-over": "record",
+        templates: "templates",
+      };
+      const panel = PANEL[tool] ?? "media";
+      if (tool === "tiktok" || tool === "reels" || tool === "shorts") {
+        if (!projectId) setCanvas({ platform: tool });
+        useEditor.setState({ safeArea: tool });
+      }
+      const templateParam = params.get("template");
+      if (!projectId && templateParam && (TEMPLATE_IDS as readonly string[]).includes(templateParam)) {
+        const id = templateParam as TemplateId;
+        addTemplate(id, { title: t(`templates.${id}.title`), subtitle: t(`templates.${id}.subtitle`), extra: t(`templates.${id}.extra`), button: t(`templates.${id}.button`) });
+        useEditor.getState().select([]);
+      }
       const exportPreset =
         tool === "to-gif" ? { kind: "gif" as const } : tool === "to-mp3" ? { kind: "audio" as const, format: "mp3" } : tool === "compress" ? { kind: "video" as const, compress: true } : tool === "convert" ? { kind: "video" as const } : {};
       useEditor.setState({ tool, panel, exportPreset });
@@ -120,7 +155,7 @@ export function Editor() {
       const after = s.project?.clips.length ?? 0;
       if (before !== 0 || after === 0 || !s.project) return;
       const first = [...s.project.clips].sort((a, b) => a.start - b.start)[0]!;
-      if (["crop", "rotate", "speed", "trim", "cut"].includes(s.tool)) useEditor.getState().select([first.id]);
+      if (["crop", "rotate", "speed", "trim", "cut", "reverse", "loop", "green-screen", "filters", "keyframes", "blur"].includes(s.tool)) useEditor.getState().select([first.id]);
       if (s.tool === "mute") {
         useEditor.getState().update((d) => {
           for (const c of d.clips) if (c.type === "media") c.audioMuted = true;
@@ -129,6 +164,15 @@ export function Editor() {
       }
     });
   }, []);
+
+  const logoInput = useRef<HTMLInputElement>(null);
+  const onLogo = async (files: FileList | null) => {
+    if (!files?.length) return;
+    const before = new Set(useEditor.getState().project?.media.map((m) => m.id));
+    showFailures(await importFiles([...files], { addToTimeline: false }));
+    const added = useEditor.getState().project?.media.find((m) => !before.has(m.id) && m.kind === "image");
+    if (added) placeLogo(added.id);
+  };
 
   const showFailures = (failures: ImportFailure[]) => {
     for (const f of failures.slice(0, 3)) toast({ tone: "error", title: t(`import.errors.${f.reason}`), description: f.name });
@@ -157,7 +201,17 @@ export function Editor() {
       if (mod && k.toLowerCase() === "d") return handled(), duplicateSelected();
       if (mod && k.toLowerCase() === "a") return handled(), selectAll();
       if (mod && k.toLowerCase() === "e") return handled(), useEditor.setState({ exportOpen: true });
+      if (mod && k.toLowerCase() === "g") return handled(), e.shiftKey ? ungroupSelected() : groupSelected();
       if (mod) return;
+      if (e.altKey && k === "ArrowLeft") return handled(), jumpKeyframe(-1);
+      if (e.altKey && k === "ArrowRight") return handled(), jumpKeyframe(1);
+      if (e.shiftKey && (k === "A" || k === "a")) return handled(), selectAfterPlayhead();
+      if (k === "m" || k === "M") return handled(), addMarkerAtPlayhead();
+      if (k === "[") return handled(), jumpMarker(-1);
+      if (k === "]") return handled(), jumpMarker(1);
+      const MODE_KEYS: Record<string, TrimMode> = { v: "select", b: "ripple", r: "roll", y: "slip", u: "slide" };
+      if (MODE_KEYS[k.toLowerCase()]) return handled(), useEditor.setState({ trimMode: MODE_KEYS[k.toLowerCase()]! });
+      if (k === "j" || k === "J") return handled(), stepFrames(-Math.round((s.project?.settings.fps ?? 30) / 2));
       if (k === "s" || k === "S") return handled(), split();
       if (k === "Delete" || k === "Backspace") return handled(), removeSelected(e.shiftKey);
       if (k === "ArrowLeft") return handled(), e.shiftKey ? seek(s.time - 1_000_000) : stepFrames(-1);
@@ -219,7 +273,7 @@ export function Editor() {
         <SidePanel onPickFiles={() => fileInput.current?.click()} onPickAudio={() => audioInput.current?.click()} />
         <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
           <Preview onPickFiles={() => fileInput.current?.click()} />
-          <TaskCard />
+          <TaskCard onPickLogo={() => logoInput.current?.click()} />
         </div>
         <Inspector />
       </div>
@@ -245,6 +299,7 @@ export function Editor() {
       </div>
       <input ref={fileInput} type="file" multiple accept={VIDEO_ACCEPT} className="hidden" onChange={(e) => (void onFiles(e.target.files), (e.target.value = ""))} />
       <input ref={audioInput} type="file" multiple accept={AUDIO_ACCEPT} className="hidden" onChange={(e) => (void onFiles(e.target.files), (e.target.value = ""))} />
+      <input ref={logoInput} type="file" accept="image/*,.svg,.heic" className="hidden" onChange={(e) => (void onLogo(e.target.files), (e.target.value = ""))} />
       {dragging ? (
         <div className="pointer-events-none fixed inset-0 z-50 grid place-items-center bg-overlay">
           <div className="flex flex-col items-center gap-3 rounded-[20px] border-2 border-dashed border-sunset-2 bg-night-raised px-10 py-8">
@@ -261,27 +316,35 @@ export function Editor() {
 
 function MissingMedia({ items, onDone }: { items: MediaItem[]; onDone: (id: string) => void }) {
   const t = useTranslations("editor");
+  const toast = useToast();
   return (
     <div className="flex flex-wrap items-center gap-2 border-b border-warning/40 bg-warning/15 px-4 py-2 text-xs">
       <AlertTriangle className="size-4 text-warning" aria-hidden="true" />
       <span>{t("missing.body", { n: items.length })}</span>
+      <label className="cursor-pointer rounded-pill bg-surface/15 px-2.5 py-1 font-semibold hover:bg-surface/25">
+        {t("missing.findAll")}
+        <input
+          type="file"
+          multiple
+          className="hidden"
+          onChange={async (e) => {
+            const files = [...(e.target.files ?? [])];
+            e.target.value = "";
+            if (!files.length) return;
+            const { linked, rejected } = await relinkFiles(items, files);
+            linked.forEach(onDone);
+            if (rejected.length) toast({ tone: "error", title: t("missing.mismatch", { n: rejected.length }), description: rejected.slice(0, 3).join(", ") });
+            const p = useEditor.getState().project;
+            if (p && linked.length) getPlayer()?.setProject({ ...p });
+          }}
+        />
+      </label>
       {items.slice(0, 4).map((m) => (
-        <label key={m.id} className="cursor-pointer rounded-pill border border-surface/30 px-2.5 py-1 hover:bg-surface/10">
-          {t("missing.find", { name: m.name })}
-          <input
-            type="file"
-            className="hidden"
-            onChange={async (e) => {
-              const f = e.target.files?.[0];
-              if (!f) return;
-              await relinkMedia(m, f);
-              onDone(m.id);
-              const p = useEditor.getState().project;
-              if (p) getPlayer()?.setProject({ ...p });
-            }}
-          />
-        </label>
+        <span key={m.id} className="rounded-pill border border-surface/30 px-2.5 py-1" title={m.name}>
+          {m.name.length > 28 ? `${m.name.slice(0, 26)}…` : m.name}
+        </span>
       ))}
+      {items.length > 4 ? <span className="text-surface/60">+{items.length - 4}</span> : null}
     </div>
   );
 }

@@ -16,6 +16,10 @@ dependencies change (`node -p "require('./node_modules/<pkg>/package.json').lice
 | lucide, lucide-react | ISC | UI icons and the icon elements users add to videos. |
 | next, react, next-intl, zod, @supabase/* | MIT | App framework. |
 
+Transition and effect shaders, stickers, templates and the audio effects (EQ, compressor, echo, reverb, pitch,
+loudness meter) are AngCut's own code. Some transition ideas follow gl-transitions (MIT); no gl-transitions source is
+copied. User-imported LUTs and fonts stay on the user's device and are the user's responsibility.
+
 The LGPL parts are separate WASM modules loaded at run time and not modified, which meets the LGPL's relinking terms.
 If we ever patch them, publish the patched source.
 

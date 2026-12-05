@@ -155,6 +155,48 @@ for (const p of TASK_PAGES) {
   }
 }
 
+// Templates -------------------------------------------------------------------------------------
+const { TEMPLATE_PAGES, TEMPLATES_INDEX } = await import("../src/content/templates.ts");
+const { TEMPLATE_IDS } = await import("../src/engine/templates.ts");
+for (const locale of LOCALES) {
+  const c = TEMPLATES_INDEX[locale];
+  const where = `/templates [${locale}]`;
+  if (!c) {
+    problems.push(`${where}: missing locale`);
+    continue;
+  }
+  if ((c.title + SUFFIX).length > 60) problems.push(`${where}: title with suffix is too long`);
+  unique(titles, c.title, where, "title");
+  checkDescription(where, c.description);
+  noBang(where, "h1", c.h1);
+  scanStrings(where, c);
+}
+const templateSlugs = new Set();
+for (const p of TEMPLATE_PAGES) {
+  const base = `/templates/${p.slug}`;
+  if (templateSlugs.has(p.slug)) problems.push(`${base}: slug used twice`);
+  templateSlugs.add(p.slug);
+  if (!TEMPLATE_IDS.includes(p.template)) problems.push(`${base}: template "${p.template}" doesn't exist in the editor`);
+  for (const locale of LOCALES) {
+    const c = p.copy?.[locale];
+    const where = `${base} [${locale}]`;
+    if (!c) {
+      problems.push(`${where}: missing locale`);
+      continue;
+    }
+    const full = c.title + SUFFIX;
+    if (full.length > 60) problems.push(`${where}: title with suffix is ${full.length} characters, max 60: "${full}"`);
+    unique(titles, c.title, where, "title");
+    checkDescription(where, c.description);
+    noBang(where, "title", c.title);
+    noBang(where, "h1", c.h1);
+    for (const k of ["navTitle", "h1", "intro", "cta"]) if (!c[k]) problems.push(`${where}: ${k} is empty`);
+    count(where, "uses", c.uses, 3, 3);
+    checkFaqs(where, c.faqs, 3, 5, base, locale);
+    scanStrings(where, c);
+  }
+}
+
 if (problems.length) {
   console.error(`Content check failed (${problems.length}):`);
   for (const p of problems) console.error(`  - ${p}`);

@@ -33,8 +33,23 @@ export type VideoFormat = "mp4" | "webm";
 export type AudioFormat = "mp3" | "wav" | "m4a" | "ogg";
 export type Quality = "small" | "balanced" | "high";
 
+export type VideoCodecChoice = "auto" | "avc" | "hevc" | "vp9" | "av1";
+
 export type ExportSettings =
-  | { kind: "video"; format: VideoFormat; width: number; height: number; fps: number; quality: Quality; targetMB?: number; from: Us; to: Us }
+  | {
+      kind: "video";
+      format: VideoFormat;
+      codec?: VideoCodecChoice;
+      width: number;
+      height: number;
+      fps: number;
+      quality: Quality;
+      targetMB?: number;
+      from: Us;
+      to: Us;
+      /** Draw caption tracks into the picture (default true). */
+      burnCaptions?: boolean;
+    }
   | { kind: "gif"; width: number; fps: number; from: Us; to: Us }
   | { kind: "audio"; format: AudioFormat; from: Us; to: Us }
   | { kind: "frame"; format: "png" | "jpg"; width: number; height: number; at: Us };
@@ -89,10 +104,26 @@ export function estimateBytes(s: ExportSettings, hasAudio: boolean) {
   return (videoBits + audioBits) / 8;
 }
 
-async function pickVideoCodec(format: VideoFormat, width: number, height: number): Promise<VideoCodec | null> {
-  const candidates: VideoCodec[] = format === "mp4" ? ["avc", "hevc"] : ["vp9", "vp8", "av1"];
-  for (const c of candidates) if (await canEncodeVideo(c, { width, height })) return c;
+/** Codecs each container can hold, best-supported first. */
+export const CONTAINER_CODECS: Record<VideoFormat, VideoCodec[]> = { mp4: ["avc", "hevc", "av1"], webm: ["vp9", "av1", "vp8"] };
+
+async function pickVideoCodec(format: VideoFormat, width: number, height: number, wanted: VideoCodecChoice = "auto"): Promise<VideoCodec | null> {
+  const list = CONTAINER_CODECS[format];
+  if (wanted !== "auto" && list.includes(wanted) && (await canEncodeVideo(wanted, { width, height }))) return wanted;
+  for (const c of list) if (await canEncodeVideo(c, { width, height })) return c;
   return null;
+}
+
+/** Which optional codecs this browser can encode at a size (HEVC, AV1). */
+export async function encodableCodecs(width: number, height: number) {
+  const out: VideoCodecChoice[] = [];
+  for (const c of ["avc", "hevc", "vp9", "av1"] as const) if (await canEncodeVideo(c, { width, height }).catch(() => false)) out.push(c);
+  return out;
+}
+
+/** The project without its caption tracks drawn (captions exported as a separate file instead). */
+function withoutCaptions(p: Project): Project {
+  return { ...p, tracks: p.tracks.map((t) => (t.kind === "caption" ? { ...t, hidden: true } : t)) };
 }
 
 async function pickAudioCodec(format: VideoFormat | AudioFormat): Promise<AudioCodec | null> {
@@ -103,11 +134,21 @@ async function pickAudioCodec(format: VideoFormat | AudioFormat): Promise<AudioC
 
 type Progress = (fraction: number) => void;
 
+/** Give the main thread back for a moment (scheduler.yield where available). */
+function yieldToPage(): Promise<void> {
+  const sched = (globalThis as { scheduler?: { yield?: () => Promise<void> } }).scheduler;
+  if (sched?.yield) return sched.yield();
+  return new Promise((r) => setTimeout(r, 0));
+}
+
 export class Exporter {
   private canceled = false;
   private output: Output | null = null;
+  private runtime: MediaRuntime;
 
-  constructor(private runtime: MediaRuntime) {}
+  constructor(runtime: MediaRuntime) {
+    this.runtime = runtime;
+  }
 
   cancel() {
     this.canceled = true;
@@ -143,7 +184,7 @@ export class Exporter {
       const frames = new FrameProvider(this.runtime, "export:");
       const layers = layersAt(p, s.at);
       await frames.prepare(p, layers, false);
-      r.render(p, layers, frames.lookup);
+      r.render(p, layers, frames.lookup, s.at / 1_000_000);
       const blob = await (r.canvas as OffscreenCanvas).convertToBlob({ type: s.format === "png" ? "image/png" : "image/jpeg", quality: 0.92 });
       return { blob, extension: s.format, engine: "webcodecs" };
     } finally {
@@ -152,8 +193,9 @@ export class Exporter {
   }
 
   private async video(p: Project, s: Extract<ExportSettings, { kind: "video" }>, onProgress: Progress): Promise<ExportResult> {
-    const codec = await pickVideoCodec(s.format, s.width, s.height);
+    const codec = await pickVideoCodec(s.format, s.width, s.height, s.codec);
     if (!codec) throw new ExportError("codec");
+    if (s.burnCaptions === false) p = withoutCaptions(p);
     const hasAudio = audibleClips(p).length > 0;
     const audioCodec = hasAudio ? await pickAudioCodec(s.format) : null;
     const seconds = (s.to - s.from) / 1_000_000;
@@ -181,7 +223,7 @@ export class Exporter {
     const frames = new FrameProvider(this.runtime, "export:");
     try {
       await output.start();
-      if (mixer) await mixer.open();
+      if (mixer) await mixer.open(s.from);
       const total = Math.max(1, Math.round(seconds * s.fps));
       const ctx = new OfflineAudioContext(2, 1, 48_000);
       let audioDone = 0; // seconds of audio written
@@ -190,7 +232,7 @@ export class Exporter {
         const t = s.from + Math.round((i * 1_000_000) / s.fps);
         const layers = layersAt(p, t);
         await frames.prepare(p, layers, true);
-        r.render(p, layers, frames.lookup);
+        r.render(p, layers, frames.lookup, t / 1_000_000);
         await videoSource.add(i / s.fps, 1 / s.fps);
         // Keep audio about 1 second ahead of video, in 1 second blocks.
         if (mixer && audioSource) {
@@ -207,6 +249,8 @@ export class Exporter {
           }
         }
         if (i % 3 === 0) onProgress(i / total);
+        // Let the page handle input and paint, so editing continues during a background export.
+        if (i % 2 === 1) await yieldToPage();
       }
       this.check();
       await output.finalize();
@@ -237,7 +281,7 @@ export class Exporter {
     const mixer = new OfflineMixer(this.runtime, p);
     try {
       await output.start();
-      await mixer.open();
+      await mixer.open(s.from);
       const ctx = new OfflineAudioContext(2, 1, 48_000);
       let done = 0;
       while (done < seconds) {
@@ -251,6 +295,7 @@ export class Exporter {
         await source.add(buf);
         done += len;
         onProgress(done / seconds);
+        await yieldToPage();
       }
       await output.finalize();
       const mime = { mp3: "audio/mpeg", wav: "audio/wav", ogg: "audio/ogg", m4a: "audio/mp4" }[s.format];
@@ -282,7 +327,7 @@ export class Exporter {
         const t = s.from + Math.round((i * 1_000_000) / s.fps);
         const layers = layersAt(p, t);
         await frames.prepare(p, layers, true);
-        r.render(p, layers, frames.lookup);
+        r.render(p, layers, frames.lookup, t / 1_000_000);
         rctx.drawImage(r.canvas as OffscreenCanvas, 0, 0);
         const { data } = rctx.getImageData(0, 0, width, height);
         const palette = quantize(data, 256);
@@ -290,7 +335,7 @@ export class Exporter {
         gif.writeFrame(index, width, height, { palette, delay });
         if (i % 2 === 0) onProgress(i / total);
         // Let the page breathe.
-        if (i % 10 === 0) await new Promise((res) => setTimeout(res, 0));
+        if (i % 2 === 0) await yieldToPage();
       }
       gif.finish();
       onProgress(1);

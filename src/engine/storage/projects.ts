@@ -3,8 +3,10 @@
  * image. Media copies live in the local file store (media/store.ts) and are deleted with their last project.
  */
 import { deleteFile } from "../media/store";
+import { migrate } from "../migrate";
 import type { Project } from "../types";
-import { SCHEMA_VERSION } from "../types";
+
+export { migrate };
 
 const DB = "angcut";
 const STORE = "projects";
@@ -44,13 +46,6 @@ export async function saveProject(project: Project, summary: Omit<ProjectSummary
   await tx("readwrite", (s) => s.put(row));
 }
 
-/** Upgrade older project files. Version 1 is the first. */
-export function migrate(p: Project): Project {
-  if (!p.schemaVersion) p.schemaVersion = SCHEMA_VERSION;
-  for (const m of p.media) m.rotation ??= 0;
-  return p;
-}
-
 export async function loadProject(id: string): Promise<Project | null> {
   const row = await tx<Row | undefined>("readonly", (s) => s.get(id));
   return row ? migrate(row.project) : null;
@@ -67,8 +62,9 @@ export async function deleteProject(id: string) {
   await tx("readwrite", (s) => s.delete(id));
   if (!target) return;
   // Delete media copies no other project uses.
-  const usedElsewhere = new Set(all.filter((r) => r.id !== id).flatMap((r) => r.project.media.map((m) => m.storeKey)));
-  for (const m of target.project.media) if (!usedElsewhere.has(m.storeKey)) await deleteFile(m.storeKey);
+  const keysOf = (p: Project) => [...p.media.map((m) => m.storeKey), ...(p.luts ?? []).map((l) => l.storeKey), ...(p.fonts ?? []).map((f) => f.storeKey)];
+  const usedElsewhere = new Set(all.filter((r) => r.id !== id).flatMap((r) => keysOf(r.project)));
+  for (const key of keysOf(target.project)) if (!usedElsewhere.has(key)) await deleteFile(key);
 }
 
 export async function renameProject(id: string, title: string) {

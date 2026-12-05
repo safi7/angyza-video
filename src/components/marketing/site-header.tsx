@@ -14,6 +14,7 @@ export async function SiteHeader() {
   const tools = TASK_PAGES.map((p) => ({ href: `/${p.slug}`, label: p.copy[locale].navTitle }));
   const links = [
     { href: "/#tools", label: t("nav.tools") },
+    { href: "/templates", label: t("nav.templates") },
     { href: "/projects", label: t("nav.projects") },
   ];
   return (
@@ -25,7 +26,7 @@ export async function SiteHeader() {
             <button className="rounded-pill px-3 py-2 hover:text-ink" aria-haspopup="true">
               {t("nav.tools")}
             </button>
-            <div className="invisible absolute top-full start-0 grid w-[34rem] translate-y-1 grid-cols-2 gap-0.5 rounded-card border border-border bg-surface p-2 opacity-0 shadow-float transition-all group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
+            <div className="invisible absolute top-full start-0 grid w-[46rem] translate-y-1 grid-cols-3 gap-0.5 rounded-card border border-border bg-surface p-2 opacity-0 shadow-float transition-all group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
               {tools.map((item) => (
                 <Link key={item.href} href={item.href} className="block rounded-card px-3 py-2 text-sm text-ink hover:bg-ink-soft">
                   {item.label}
@@ -33,6 +34,9 @@ export async function SiteHeader() {
               ))}
             </div>
           </div>
+          <Link href="/templates" className="rounded-pill px-3 py-2 hover:text-ink">
+            {t("nav.templates")}
+          </Link>
           <Link href="/projects" className="rounded-pill px-3 py-2 hover:text-ink">
             {t("nav.projects")}
           </Link>

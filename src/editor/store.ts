@@ -9,11 +9,26 @@ import { create } from "zustand";
 import type { TaskTool } from "@/content/types";
 import type { Clip, Project, Us } from "@/engine/types";
 
-export type PanelId = "media" | "text" | "elements" | "audio" | "transitions" | "filters";
+export type PanelId = "media" | "text" | "elements" | "audio" | "captions" | "record" | "transitions" | "filters" | "effects" | "templates";
+
+/** How dragging on the timeline edits clips. */
+export type TrimMode = "select" | "ripple" | "roll" | "slip" | "slide";
 
 const HISTORY_LIMIT = 200;
 
 type ExportPreset = { kind?: "video" | "gif" | "audio" | "frame"; format?: string; compress?: boolean };
+
+export type ExportJob = {
+  phase: "running" | "done" | "error";
+  progress: number;
+  label: string;
+  /** The dialog is closed while the export keeps going. */
+  background: boolean;
+  url?: string;
+  name?: string;
+  size?: number;
+  message?: string;
+};
 
 export type EditorState = {
   project: Project | null;
@@ -27,6 +42,7 @@ export type EditorState = {
   /** Timeline zoom: pixels per second. */
   zoom: number;
   snapping: boolean;
+  trimMode: TrimMode;
   panel: PanelId;
   tool: TaskTool;
   taskDismissed: boolean;
@@ -35,11 +51,19 @@ export type EditorState = {
   outPoint: Us | null;
   exportOpen: boolean;
   exportPreset: ExportPreset;
+  exportJob: ExportJob | null;
   shortcutsOpen: boolean;
   clipboard: Clip[];
   /** True once the user chose a canvas size (then the first clip doesn't change it). */
   canvasChosen: boolean;
   importing: number;
+  /** Preview overlays (never exported). */
+  safeArea: "none" | "tiktok" | "reels" | "shorts";
+  grid: "none" | "thirds" | "title-safe";
+  /** Long-running work shown in the top bar (reverse, normalise). */
+  busy: { label: string; progress: number | null } | null;
+  /** Set while a screen, webcam or microphone recording runs. */
+  recording: { kind: string; startedAt: number; countdown: number } | null;
 
   load(p: Project): void;
   /** Change the project. `history: false` while a drag is in progress. */
@@ -62,6 +86,7 @@ export const useEditor = create<EditorState>((set, get) => ({
   playing: false,
   zoom: 60,
   snapping: true,
+  trimMode: "select",
   panel: "media",
   tool: "edit",
   taskDismissed: false,
@@ -70,10 +95,15 @@ export const useEditor = create<EditorState>((set, get) => ({
   outPoint: null,
   exportOpen: false,
   exportPreset: {},
+  exportJob: null,
   shortcutsOpen: false,
   clipboard: [],
   canvasChosen: false,
   importing: 0,
+  safeArea: "none",
+  grid: "none",
+  busy: null,
+  recording: null,
 
   load(p) {
     set({ project: p, past: [], future: [], selection: [], time: 0, gestureBase: null, canvasChosen: p.clips.length > 0 });

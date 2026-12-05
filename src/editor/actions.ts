@@ -1,15 +1,28 @@
 "use client";
 
 /** Editor commands shared by buttons, menus and keyboard shortcuts. */
-import { DEFAULT_DARK, DEFAULT_LIGHT } from "@/config/video-palette";
-import { PLATFORMS, RATIOS, sizeFor, TEXT_PRESETS } from "@/engine/presets";
+import { DEFAULT_DARK, DEFAULT_LIGHT, TEMPLATE_ACCENT, TEMPLATE_HIGHLIGHT } from "@/config/video-palette";
+import { addCaptionLine, cuesOf, ensureCaptionTrack, importCues, mergeCaptionWithNext, parseSubtitles, splitCaption, toSrt, toVtt } from "@/engine/captions";
+import { keyTimes } from "@/engine/keyframes";
+import { captionStyle, MARKER_COLORS, PLATFORMS, RATIOS, sizeFor, TEXT_PRESETS } from "@/engine/presets";
+import { applyTemplate, TEMPLATE_RATIO, type TemplateId, type TemplateWords } from "@/engine/templates";
 import {
+  addMarker,
+  addMediaToTimeline,
+  addTrack,
+  adjacentMarker,
+  applyLayout,
+  clipsAfter,
   closeGaps,
   deleteClips,
   detachAudio,
   duplicateClips,
   frameDuration,
   getClip,
+  groupClips,
+  loopClip,
+  makeSlideshow,
+  newAdjustmentClip,
   newElementClip,
   newShapeClip,
   newTextClip,
@@ -17,9 +30,13 @@ import {
   placeOverlay,
   projectDuration,
   pruneTracks,
+  replaceMedia,
   splitAt,
+  uid,
+  ungroupClips,
+  withGroups,
 } from "@/engine/timeline";
-import type { ElementClip, Project, ShapeKind, TransitionId } from "@/engine/types";
+import type { CaptionPreset, EffectId, ElementClip, MediaItem, Project, ShapeKind, TransitionId } from "@/engine/types";
 import { trackEdit, trackVideo } from "@/lib/analytics";
 import { getPlayer } from "./player-ref";
 import { useEditor } from "./store";
@@ -57,7 +74,8 @@ export function split() {
 }
 
 export function removeSelected(ripple = false) {
-  const ids = S().selection;
+  const p = S().project;
+  const ids = p ? withGroups(p, S().selection) : [];
   if (!ids.length) return;
   S().update((d) => {
     deleteClips(d as Project, ids, ripple);
@@ -68,7 +86,8 @@ export function removeSelected(ripple = false) {
 }
 
 export function duplicateSelected() {
-  const ids = S().selection;
+  const p = S().project;
+  const ids = p ? withGroups(p, S().selection) : [];
   if (!ids.length) return;
   let created: string[] = [];
   S().update((d) => {
@@ -81,7 +100,8 @@ export function duplicateSelected() {
 export function copySelected() {
   const { project, selection } = S();
   if (!project || !selection.length) return;
-  S().set({ clipboard: project.clips.filter((c) => selection.includes(c.id)).map((c) => structuredClone(c)) });
+  const ids = withGroups(project, selection);
+  S().set({ clipboard: project.clips.filter((c) => ids.includes(c.id)).map((c) => structuredClone(c)) });
   trackEdit("copy");
 }
 
@@ -212,6 +232,237 @@ export function setCanvas(opts: { ratioId?: string; resolution?: number; width?:
 
 export function selectedIds() {
   return S().selection;
+}
+
+// Phase 2 --------------------------------------------------------------------------------------------
+
+/** Transitions that suit most cuts (for "random"). */
+const TASTEFUL: TransitionId[] = ["dissolve", "dip-black", "push", "slide", "zoom-in", "whip", "blur", "luma", "cross-zoom", "wipe", "iris", "light-leak"];
+
+/** Put a transition on every cut: the same type, or a random tasteful one per cut. */
+export function applyTransitionToAll(type: TransitionId | "random", durationUs = 600_000) {
+  let n = 0;
+  S().update((d) => {
+    for (const c of d.clips) {
+      const prev = d.clips.find((o) => o.trackId === c.trackId && o.id !== c.id && Math.abs(o.start + o.duration - c.start) <= 17_000);
+      if (!prev || c.type === "caption") continue;
+      const t = type === "random" ? TASTEFUL[Math.floor(Math.random() * TASTEFUL.length)]! : type;
+      c.transitionIn = { type: t, duration: Math.min(durationUs, c.duration, prev.duration), direction: c.transitionIn?.direction ?? "left" };
+      n++;
+    }
+  });
+  if (n) trackVideo("video_transition_added", { transition: type, count: n });
+}
+
+export function addMarkerAtPlayhead() {
+  const t = S().time;
+  S().update((d) => void addMarker(d as Project, t, "", MARKER_COLORS[d.markers.length % MARKER_COLORS.length]));
+  trackEdit("marker");
+}
+
+export function jumpMarker(dir: 1 | -1) {
+  const p = S().project;
+  if (!p) return;
+  const t = adjacentMarker(p, S().time, dir);
+  if (t != null) seek(t);
+}
+
+/** Jump to the previous / next keyframe of the selected clip. */
+export function jumpKeyframe(dir: 1 | -1) {
+  const p = S().project;
+  const c = p?.clips.find((x) => x.id === S().selection[0]);
+  if (!c) return;
+  const local = S().time - c.start;
+  const times = keyTimes(c);
+  const t = dir > 0 ? times.find((x) => x > local + 1000) : [...times].reverse().find((x) => x < local - 1000);
+  if (t != null) seek(c.start + t);
+}
+
+export function groupSelected() {
+  const ids = S().selection;
+  if (ids.length < 2) return;
+  S().update((d) => void groupClips(d as Project, ids));
+  trackEdit("group");
+}
+
+export function ungroupSelected() {
+  const ids = S().selection;
+  if (!ids.length) return;
+  S().update((d) => ungroupClips(d as Project, ids));
+  trackEdit("ungroup");
+}
+
+export function selectAfterPlayhead() {
+  const p = S().project;
+  if (p) S().select(clipsAfter(p, S().time));
+}
+
+export function loopSelected(times: number) {
+  const id = S().selection[0];
+  if (!id) return;
+  S().update((d) => void loopClip(d as Project, id, times));
+  trackVideo("video_tool_used", { tool: "loop", count: times });
+}
+
+export function layoutSelected(layoutId: string) {
+  const ids = S().selection;
+  let n = 0;
+  S().update((d) => {
+    n = applyLayout(d as Project, ids, layoutId);
+  });
+  if (n) trackVideo("video_tool_used", { tool: layoutId.startsWith("pip") ? "pip" : "split_screen", preset: layoutId });
+  return n;
+}
+
+/** Add an effect to the selected clips (visual clips only). */
+export function addEffect(type: EffectId) {
+  const ids = S().selection;
+  if (!ids.length) return false;
+  S().update((d) => {
+    for (const c of d.clips) {
+      if (!ids.includes(c.id) || c.type === "caption") continue;
+      if (c.type === "media" && d.media.find((m) => m.id === c.mediaId)?.kind === "audio") continue;
+      if (c.effects.some((e) => e.type === type)) continue;
+      c.effects.push({ id: uid("e_"), type, amount: type === "pixelate" ? 0.4 : 0.5 });
+    }
+  });
+  trackVideo("video_effect_added", { effect: type });
+  return true;
+}
+
+/** Adjustment layer over everything at the playhead, or a region blur / pixelate box. */
+export function addAdjustment(kind: "layer" | "blur" | "pixelate") {
+  let id = "";
+  S().update((d) => {
+    const clip = newAdjustmentClip("", S().time, kind === "layer" ? "full" : "ellipse");
+    if (kind !== "layer") clip.effects.push({ id: uid("e_"), type: kind, amount: kind === "blur" ? 0.8 : 0.5 });
+    const end = projectDuration(d as Project);
+    if (end > S().time + 100_000 && kind === "layer") clip.duration = Math.min(clip.duration, end - S().time);
+    placeOverlay(d as Project, clip);
+    id = clip.id;
+  });
+  S().select([id]);
+  trackVideo("video_effect_added", { effect: kind === "layer" ? "adjustment_layer" : `region_${kind}` });
+}
+
+export function addTemplate(id: TemplateId, words: TemplateWords) {
+  let created: string[] = [];
+  const at = S().time;
+  S().update((d) => {
+    if (d.clips.length === 0) {
+      const r = RATIOS.find((x) => x.id === TEMPLATE_RATIO[id]);
+      if (r && !S().canvasChosen) Object.assign(d.settings, sizeFor(r.w, r.h, Math.min(d.settings.width, d.settings.height)), { ratioId: r.id });
+    }
+    created = applyTemplate(d as Project, id, at, words, { accent: TEMPLATE_ACCENT, dark: DEFAULT_DARK, light: DEFAULT_LIGHT, highlight: TEMPLATE_HIGHLIGHT });
+  });
+  S().select(created);
+  trackVideo("video_template_used", { template: id });
+}
+
+/** Logo: an image on the top track for the whole video, small in the top-right corner. */
+export function placeLogo(mediaId: string) {
+  let id = "";
+  S().update((d) => {
+    const media = d.media.find((m) => m.id === mediaId);
+    if (!media) return;
+    const end = Math.max(projectDuration(d as Project), 5_000_000);
+    const clip = addMediaToTimeline(d as Project, media as MediaItem, { start: 0 });
+    // Move it onto a new top track.
+    const top = addTrack(d as Project, "visual");
+    clip.trackId = top.id;
+    clip.duration = end;
+    clip.transform.scale = 0.18;
+    clip.transform.x = 0.88;
+    clip.transform.y = 0.11;
+    pruneTracks(d as Project);
+    id = clip.id;
+  });
+  if (id) S().select([id]);
+  trackVideo("video_tool_used", { tool: "add_logo" });
+}
+
+/** Replace the selected media clip's file with another one, keeping its edits. */
+export function replaceSelected(mediaId: string) {
+  const id = S().selection[0];
+  if (!id) return false;
+  let ok = false;
+  S().update((d) => {
+    const m = d.media.find((x) => x.id === mediaId);
+    if (m) ok = replaceMedia(d as Project, id, m as MediaItem);
+  });
+  if (ok) trackEdit("replace");
+  return ok;
+}
+
+export function makeSlideshowNow() {
+  let n = 0;
+  S().update((d) => {
+    n = makeSlideshow(d as Project);
+  });
+  if (n) trackVideo("video_tool_used", { tool: "slideshow", count: n });
+  return n;
+}
+
+// Captions -------------------------------------------------------------------------------------------------
+
+export function addCaptionAtPlayhead(text: string) {
+  let id = "";
+  S().update((d) => {
+    const c = addCaptionLine(d as Project, S().time, text);
+    if (c) id = c.id;
+  });
+  if (id) {
+    S().select([id]);
+    trackVideo("video_captions", { method: "manual", status: "line_added" });
+  }
+  return id;
+}
+
+export function importCaptionText(text: string, format: string) {
+  const cues = parseSubtitles(text);
+  if (!cues.length) return 0;
+  S().update((d) => void importCues(d as Project, cues));
+  trackVideo("video_captions", { method: "import", format, count: cues.length, status: "done" });
+  return cues.length;
+}
+
+export function captionFile(format: "srt" | "vtt") {
+  const p = S().project;
+  if (!p) return null;
+  const cues = cuesOf(p);
+  if (!cues.length) return null;
+  return format === "srt" ? toSrt(cues) : toVtt(cues);
+}
+
+export function splitCaptionAtPlayhead() {
+  const p = S().project;
+  if (!p) return;
+  const t = S().time;
+  const line = p.clips.find((c) => c.type === "caption" && t > c.start && t < c.start + c.duration);
+  if (!line) return;
+  S().update((d) => void splitCaption(d as Project, line.id, t));
+  trackEdit("caption_split");
+}
+
+export function mergeCaption(id: string) {
+  S().update((d) => void mergeCaptionWithNext(d as Project, id));
+  trackEdit("caption_merge");
+}
+
+export function setCaptionPreset(preset: CaptionPreset) {
+  S().update((d) => {
+    const track = ensureCaptionTrack(d as Project);
+    track.captionStyle = { ...captionStyle(preset), font: track.captionStyle?.preset === preset ? track.captionStyle.font : captionStyle(preset).font };
+  });
+  trackVideo("video_captions", { method: "style", preset });
+}
+
+export function removeCaptions() {
+  S().update((d) => {
+    const ids = new Set(d.tracks.filter((t) => t.kind === "caption").map((t) => t.id));
+    d.clips = d.clips.filter((c) => !ids.has(c.trackId));
+    d.tracks = d.tracks.filter((t) => !ids.has(t.id));
+  });
 }
 
 export function clipById(id: string) {

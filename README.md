@@ -24,6 +24,7 @@ npm run dev        # http://localhost:3103
 
 ## Docs
 
-- `docs/PRD.md` product spec, `docs/PLAN.md` the 4 phases, `docs/phase-1-features.md` Phase 1 scope.
+- `docs/PRD.md` product spec, `docs/PLAN.md` the 4 phases, `docs/phase-1-features.md` and `docs/phase-2-features.md`
+  what has shipped.
 - `docs/licenses.md` third-party code and fonts.
 - `AGENTS.md` rules for contributors and coding agents.

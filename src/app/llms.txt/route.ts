@@ -2,6 +2,7 @@ import { brand } from "@/config/brand";
 import { absoluteUrl, docsUrl } from "@/config/site";
 import { HOME } from "@/content/home";
 import { TASK_PAGES } from "@/content/tasks";
+import { TEMPLATE_PAGES, TEMPLATES_INDEX } from "@/content/templates";
 
 export const dynamic = "force-static";
 
@@ -16,6 +17,10 @@ export function GET() {
     "",
     "## Tools",
     ...TASK_PAGES.map((p) => `- [${p.copy.en.navTitle}](${absoluteUrl(`/${p.slug}`)}): ${p.copy.en.description}`),
+    "",
+    "## Templates",
+    `- [${TEMPLATES_INDEX.en.h1}](${absoluteUrl("/templates")}): ${TEMPLATES_INDEX.en.description}`,
+    ...TEMPLATE_PAGES.map((p) => `- [${p.copy.en.navTitle}](${absoluteUrl(`/templates/${p.slug}`)}): ${p.copy.en.description}`),
     "",
     "## Help",
     `- [AngCut docs](${docsUrl})`,

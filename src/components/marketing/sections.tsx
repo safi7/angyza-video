@@ -31,14 +31,14 @@ export function Faq({ faqs }: { faqs: { q: string; a: string }[] }) {
   );
 }
 
-export function CtaBand({ title, body, label, tool, page, note }: { title: string; body?: string; label: string; tool?: string; page: string; note?: string }) {
+export function CtaBand({ title, body, label, tool, template, page, note }: { title: string; body?: string; label: string; tool?: string; template?: string; page: string; note?: string }) {
   return (
     <section className="px-4 py-20 sm:px-6">
       <div className="bg-sunset-deep relative mx-auto max-w-5xl overflow-hidden rounded-[28px] px-6 py-14 text-center shadow-float sm:px-12">
         <div className="relative">
           <h2 className="text-3xl font-semibold text-surface sm:text-4xl">{title}</h2>
           {body && <p className="mx-auto mt-3 max-w-xl text-lg text-surface/85">{body}</p>}
-          <OpenEditor tool={tool} page={page} placement="cta_band" variant="secondary" className="mt-8 border-transparent">
+          <OpenEditor tool={tool} template={template} page={page} placement="cta_band" variant="secondary" className="mt-8 border-transparent">
             {label}
           </OpenEditor>
           {note ? <p className="mt-3 text-sm text-surface/75">{note}</p> : null}

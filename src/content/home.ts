@@ -39,12 +39,12 @@ export const HOME: Record<Locale, HomeCopy> = {
       {
         icon: "palette",
         title: "Colour and filters",
-        body: "Adjust brightness, contrast, saturation, exposure, temperature and more, or pick one of 10 filters and set its strength.",
+        body: "Adjust brightness, contrast, saturation, exposure, temperature and more, pick one of 31 filters or import a .cube LUT, and add effects such as blur, glow and VHS.",
       },
       {
         icon: "film",
         title: "Transitions and motion",
-        body: "6 transitions, from cross dissolve to push, plus fade, zoom and slide-in animations. Slow zoom brings still photos to life.",
+        body: "46 transitions, keyframes with easing on every setting, speed ramps, reverse and animation presets for clips and text. Slow zoom brings still photos to life.",
       },
       {
         icon: "file-down",
@@ -163,12 +163,12 @@ export const HOME: Record<Locale, HomeCopy> = {
       {
         icon: "palette",
         title: "رنګ او فلټرونه",
-        body: "روښانتیا، کنټراسټ، د رنګ زور، رڼا، تودوخه او نور برابر کړئ، یا له 10 فلټرونو یو وټاکئ او زور یې برابر کړئ.",
+        body: "روښانتیا، کنټراسټ، د رنګ زور، رڼا، تودوخه او نور برابر کړئ، له 31 فلټرونو یو وټاکئ یا ‎.cube LUT راوړئ، او اغېزې لکه تتوالی، ځلا او VHS ورزیاتې کړئ.",
       },
       {
         icon: "film",
         title: "ټرانزیشنونه او حرکت",
-        body: "6 ټرانزیشنونه، او د ورو راښکاره کېدو، زوم او ښوییدو انیمیشنونه. ورو زوم ولاړو انځورونو ته ژوند ورکوي.",
+        body: "46 ټرانزیشنونه، په هر تنظیم کې کي‌فرېمونه، د سرعت تدریجي بدلون، شاته چلول او د کلیپ او متن چمتو حرکتونه. ورو زوم ولاړو انځورونو ته ژوند ورکوي.",
       },
       {
         icon: "file-down",
@@ -287,12 +287,12 @@ export const HOME: Record<Locale, HomeCopy> = {
       {
         icon: "palette",
         title: "رنگ و فیلتر",
-        body: "روشنی، کنتراست، غلظت رنگ، نوردهی، گرمی رنگ و بیشتر را تنظیم کنید، یا یکی از 10 فیلتر را انتخاب و شدتش را تعیین کنید.",
+        body: "روشنی، کنتراست، غلظت رنگ، نوردهی، گرمی رنگ و بیشتر را تنظیم کنید، یکی از 31 فیلتر را بزنید یا یک LUT از نوع ‎.cube وارد کنید، و افکت‌هایی مانند تاری، درخشش و VHS بگذارید.",
       },
       {
         icon: "film",
         title: "ترانزیشن و حرکت",
-        body: "6 ترانزیشن، و انیمیشن‌های آرام پیدا شدن، زوم و لغزیدن. زوم آرام به عکس‌های ثابت جان می‌دهد.",
+        body: "46 ترانزیشن، کی‌فریم روی هر تنظیم، سرعت تدریجی، پخش برعکس و انیمیشن‌های آماده برای کلیپ و متن. زوم آرام به عکس‌های ثابت جان می‌دهد.",
       },
       {
         icon: "file-down",

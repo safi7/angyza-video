@@ -6,18 +6,29 @@
   "redo": "Redo",
   "projects": "Projects",
   "dropHere": "Drop files to add them",
-  "common": { "close": "Close" },
+  "common": {
+    "close": "Close"
+  },
   "export": {
     "button": "Export",
     "title": "Export",
-    "kind": { "video": "Video", "gif": "GIF", "audio": "Audio", "frame": "Frame" },
+    "kind": {
+      "video": "Video",
+      "gif": "GIF",
+      "audio": "Audio",
+      "frame": "Frame"
+    },
     "format": "Format",
     "resolution": "Resolution",
     "fps": "Frame rate",
     "compress": "Fit a file size",
     "targetSize": "Target size (MB)",
     "quality": "Quality",
-    "q": { "small": "Smaller file", "balanced": "Balanced", "high": "High quality" },
+    "q": {
+      "small": "Smaller file",
+      "balanced": "Balanced",
+      "high": "High quality"
+    },
     "width": "Width",
     "gifLong": "GIFs get large quickly. Keep them under 15 seconds, or export a range.",
     "rangeOnly": "Export only the in/out range",
@@ -37,7 +48,15 @@
     "estimate": "About {size} for {duration}s",
     "cancel": "Cancel",
     "start": "Export",
-    "privacy": "Exported on your device. Nothing is uploaded."
+    "privacy": "Exported on your device. Nothing is uploaded.",
+    "codec": "Codec",
+    "codecAuto": "Best for this browser",
+    "burnCaptions": "Burn captions into the video",
+    "captionFile": "Also save captions as",
+    "captionNone": "No file",
+    "keepEditing": "Keep editing",
+    "backgroundHint": "You can keep editing. The export uses the project as it was when you pressed Export.",
+    "notifyTitle": "Export finished"
   },
   "preview": {
     "label": "Preview",
@@ -74,7 +93,15 @@
     "showTrack": "Show track",
     "hideTrack": "Hide track",
     "missing": "Missing file",
-    "resize": "Resize timeline"
+    "resize": "Resize timeline",
+    "captionTrack": "Captions",
+    "group": "Group",
+    "ungroup": "Ungroup",
+    "marker": "Add marker",
+    "soloTrack": "Solo track",
+    "unsoloTrack": "Stop solo",
+    "lockTrack": "Lock track",
+    "unlockTrack": "Unlock track"
   },
   "panels": {
     "label": "Library",
@@ -83,9 +110,27 @@
     "elements": "Elements",
     "audio": "Audio",
     "transitions": "Transitions",
-    "filters": "Filters"
+    "filters": "Filters",
+    "captions": "Captions",
+    "record": "Record",
+    "effects": "Effects",
+    "templates": "Templates"
   },
-  "shapes": { "rect": "Rectangle", "rounded": "Rounded", "circle": "Circle", "line": "Line" },
+  "shapes": {
+    "rect": "Rectangle",
+    "rounded": "Rounded",
+    "circle": "Circle",
+    "line": "Line",
+    "kind": "Shape",
+    "thickness": "Thickness",
+    "triangle": "Triangle",
+    "star": "Star",
+    "arrow": "Arrow",
+    "double-arrow": "Double arrow",
+    "frame": "Frame",
+    "frame-rounded": "Rounded frame",
+    "speech": "Speech bubble"
+  },
   "transitions": {
     "none": "None",
     "dissolve": "Dissolve",
@@ -97,7 +142,49 @@
     "hint": "Select a clip on the main track to add a transition where it starts.",
     "hintSelected": "Adds a transition at the start of the selected clip.",
     "applyAll": "Apply to all cuts",
-    "remove": "Remove transition"
+    "remove": "Remove transition",
+    "allLabel": "For every cut",
+    "random": "Random (suits most cuts)",
+    "zoom-in": "Zoom in",
+    "zoom-out": "Zoom out",
+    "spin": "Spin",
+    "whip": "Whip pan",
+    "blur": "Blur",
+    "glitch": "Glitch",
+    "rgb-split": "RGB split",
+    "iris": "Iris",
+    "circle-close": "Circle close",
+    "clock": "Clock wipe",
+    "heart": "Heart",
+    "doorway": "Doorway",
+    "cube": "Cube",
+    "page-curl": "Page curl",
+    "ripple": "Ripple",
+    "swirl": "Swirl",
+    "mosaic": "Mosaic",
+    "luma": "Luma wipe",
+    "film-burn": "Film burn",
+    "light-leak": "Light leak",
+    "flash": "Flash",
+    "squeeze": "Squeeze",
+    "stretch": "Stretch",
+    "morph": "Morph",
+    "diamond": "Diamond",
+    "barn-door": "Barn door",
+    "blinds": "Blinds",
+    "checker": "Checkerboard",
+    "pixelize": "Pixelize",
+    "cross-zoom": "Cross zoom",
+    "wind": "Wind",
+    "dreamy": "Dreamy",
+    "burn": "Burn",
+    "dots": "Dots",
+    "warp": "Warp",
+    "bounce": "Bounce",
+    "grayscale": "Through grey",
+    "window-slice": "Window slices",
+    "angular": "Angular",
+    "radial": "Pinwheel"
   },
   "media": {
     "used": "On timeline",
@@ -107,19 +194,105 @@
     "hint": "Videos, photos and audio. Files stay on your device.",
     "importing": "Importing {n, plural, one {# file} other {# files}}…",
     "search": "Search media",
-    "filter": { "all": "All", "unused": "Unused" },
-    "empty": "No media yet. Add files or drop them anywhere."
+    "filter": {
+      "all": "All",
+      "unused": "Unused"
+    },
+    "empty": "No media yet. Add files or drop them anywhere.",
+    "replace": "Replace the selected clip with this file",
+    "replaceFailed": "Pick a file of the same kind (video or photo for a video clip, audio for an audio clip).",
+    "useAsLogo": "Use as logo",
+    "sort": "Sort",
+    "sortBy": {
+      "new": "Newest",
+      "name": "Name",
+      "length": "Longest"
+    }
   },
   "text": {
-    "sample": { "title": "Your title", "subtitle": "A short subtitle", "caption": "Caption text", "label": "Name or label" },
-    "preset": { "title": "Title", "subtitle": "Subtitle", "caption": "Caption", "label": "Label" },
-    "hint": "Text is added at the playhead. Edit it in the panel on the right."
+    "sample": {
+      "title": "Your title",
+      "subtitle": "A short subtitle",
+      "caption": "Caption text",
+      "label": "Name or label"
+    },
+    "preset": {
+      "title": "Title",
+      "subtitle": "Subtitle",
+      "caption": "Caption",
+      "label": "Label"
+    },
+    "hint": "Text is added at the playhead. Edit it in the panel on the right.",
+    "titles": "Titles and lower thirds",
+    "rich": "Mixed styles",
+    "richBold": "Bold selection",
+    "richItalic": "Italic selection",
+    "richHighlight": "Highlight selection",
+    "richColor": "Colour selection",
+    "richHint": "Select words in the text, then press a button. You can also type **bold**, *italic*, ==highlight== or [word]{red}.",
+    "highlightColor": "Highlight colour",
+    "uploadFont": "Upload a font",
+    "fontFailed": "Use a TTF, OTF, WOFF or WOFF2 file under 20 MB.",
+    "gradient": "Gradient fill",
+    "curve": "Curve",
+    "glow": "Glow",
+    "glowColor": "Glow colour",
+    "glowAmount": "Glow amount",
+    "animation": "Text animation"
   },
-  "elements": { "color": "Colour", "shapes": "Shapes", "icons": "Icons", "emoji": "Emoji" },
+  "elements": {
+    "color": "Colour",
+    "shapes": "Shapes",
+    "icons": "Icons",
+    "emoji": "Emoji",
+    "stickers": "Stickers",
+    "sticker": "Sticker",
+    "motion": "Progress and countdown",
+    "progress": "Progress bar",
+    "progress_bar": "Progress bar",
+    "progress_line": "Progress line",
+    "progress_ring": "Progress ring",
+    "progressHint": "Fills up over the clip's length. Stretch the clip to the whole video for a video progress bar.",
+    "countdown": "Countdown",
+    "countdownHint": "Counts the seconds left in the clip, up to the start number.",
+    "from": "Start at",
+    "thickness": "Thickness",
+    "track": "Track colour"
+  },
   "audio": {
     "add": "Add audio",
     "hint": "Music, voice or sound effects. Audio goes on its own track.",
-    "empty": "No audio yet."
+    "empty": "No audio yet.",
+    "pan": "Pan",
+    "centre": "Centre",
+    "eq": "Sound preset",
+    "eqPreset": {
+      "none": "None",
+      "voice": "Clear voice",
+      "bass": "Bass boost",
+      "treble": "Treble boost",
+      "telephone": "Telephone",
+      "radio": "Radio"
+    },
+    "voice": "Voice changer",
+    "voicePreset": {
+      "none": "None",
+      "deep": "Deep",
+      "high": "High",
+      "robot": "Robot"
+    },
+    "pitch": "Pitch (semitones)",
+    "compressor": "Compressor",
+    "echo": "Echo",
+    "reverb": "Reverb",
+    "normalize": "Normalize loudness",
+    "loudness": {
+      "social": "Social and video ({n} LUFS)",
+      "podcast": "Podcast ({n} LUFS)",
+      "broadcast": "Broadcast ({n} LUFS)"
+    },
+    "normalizeButton": "Measure and set",
+    "normalizeOff": "Remove normalize"
   },
   "filters": {
     "none": "None",
@@ -134,7 +307,27 @@
     "film": "Film",
     "pop": "Pop",
     "hint": "Select a video or photo clip to add a filter.",
-    "hintSelected": "Applies to the selected clip."
+    "hintSelected": "Applies to the selected clip.",
+    "golden": "Golden",
+    "teal-orange": "Teal and orange",
+    "matte": "Matte",
+    "moody": "Moody",
+    "pastel": "Pastel",
+    "cinema": "Cinema",
+    "retro": "Retro",
+    "bleach": "Bleach",
+    "summer": "Summer",
+    "winter": "Winter",
+    "dusk": "Dusk",
+    "forest": "Forest",
+    "rose": "Rose",
+    "chrome": "Chrome",
+    "silver": "Silver",
+    "drama": "Drama",
+    "soft": "Soft",
+    "punch": "Punch",
+    "lomo": "Lomo",
+    "kodak": "Warm film"
   },
   "inspector": {
     "label": "Properties",
@@ -187,7 +380,12 @@
     "boxColor": "Box colour",
     "boxOpacity": "Box opacity",
     "width": "Width",
-    "height": "Height"
+    "height": "Height",
+    "manyHint": "Move them together on the timeline, group them (Ctrl+G), or use Effects > Layouts for split screen and picture-in-picture.",
+    "locked": "This track is locked. Unlock it on the timeline to edit.",
+    "sound": "Sound",
+    "limiter": "Peak limiter",
+    "limiterHint": "Keeps loud parts from distorting in the exported file."
   },
   "canvas": {
     "title": "Canvas",
@@ -202,7 +400,13 @@
     "bgColor": "Colour",
     "bgBlur": "Blurred video",
     "blurAmount": "Blur",
-    "bgHint": "Shows where a clip doesn't fill the canvas."
+    "bgHint": "Shows where a clip doesn't fill the canvas.",
+    "bgGradient": "Gradient",
+    "bgImage": "Image",
+    "bgImageEmpty": "Add a photo in the Media panel first.",
+    "gradientFrom": "From",
+    "gradientTo": "To",
+    "angle": "Angle"
   },
   "ratioHint": {
     "youtube": "YouTube",
@@ -237,9 +441,26 @@
     "slide-down": "Slide down",
     "zoom-out": "Zoom out",
     "ken-burns-in": "Slow zoom in",
-    "ken-burns-out": "Slow zoom out"
+    "ken-burns-out": "Slow zoom out",
+    "slide-left": "Slide left",
+    "slide-right": "Slide right",
+    "pop": "Pop",
+    "bounce": "Bounce",
+    "spin": "Spin",
+    "drop": "Drop",
+    "pan-left": "Pan left",
+    "pan-right": "Pan right",
+    "pulse": "Pulse",
+    "wiggle": "Wiggle",
+    "float": "Float",
+    "heartbeat": "Heartbeat"
   },
-  "dir": { "left": "Left", "right": "Right", "up": "Up", "down": "Down" },
+  "dir": {
+    "left": "Left",
+    "right": "Right",
+    "up": "Up",
+    "down": "Down"
+  },
   "shortcuts": {
     "title": "Keyboard shortcuts",
     "playPause": "Play or pause",
@@ -260,24 +481,151 @@
     "inOut": "Set in or out point",
     "export": "Export",
     "deselect": "Deselect",
-    "sheet": "Show this list"
+    "sheet": "Show this list",
+    "group": "Group or ungroup",
+    "keyframe": "Previous or next keyframe",
+    "shuttle": "Back, pause, play",
+    "marker": "Add a marker",
+    "markerJump": "Previous or next marker",
+    "trimModes": "Select, ripple, roll, slip, slide",
+    "selectAfter": "Select everything after the playhead"
   },
   "task": {
     "addFirst": "Add your video first: drop it on the preview or press Add files.",
-    "trim": { "title": "Trim your video", "body": "Drag the left or right edge of the clip on the timeline to cut the start or end. Then press Export." },
-    "cut": { "title": "Cut out a part", "body": "Move the playhead to where the part starts and press S, then to where it ends and press S again. Select the middle piece and press Shift+Delete." },
-    "merge": { "title": "Merge videos", "body": "Add all your clips. They line up one after another. Drag to reorder, add a transition if you like, then export one file." },
-    "crop": { "title": "Crop your video", "body": "With the clip selected, open Crop in the panel on the right and drag the sliders to cut the edges." },
-    "resize": { "title": "Resize for a platform", "body": "Pick a platform or aspect ratio in the canvas settings. Choose Fit, Fill, or a blurred background for the empty space." },
-    "rotate": { "title": "Rotate or flip", "body": "Use Rotate left, Rotate right or the flip buttons in the Frame section on the right." },
-    "to-gif": { "title": "Make a GIF", "body": "Trim the clip to the part you want, then press Export. GIF is already selected." },
-    "to-mp3": { "title": "Save the sound as MP3", "body": "Trim if you need to, then press Export. Audio with MP3 is already selected." },
-    "mute": { "title": "Remove the sound", "body": "The clip's sound is muted. Press Export to save a silent video, or turn the sound back on in the Audio section." },
-    "compress": { "title": "Make the file smaller", "body": "Press Export, then type a target size in MB or pick a lower resolution." },
-    "convert": { "title": "Convert your video", "body": "Press Export and pick the format you need: MP4, WebM, GIF or audio." },
-    "add-text": { "title": "Add text", "body": "Open the Text panel and pick a style. Drag the text on the preview, and drag its edges on the timeline to set when it shows." },
-    "add-music": { "title": "Add music", "body": "Add your audio file in the Audio panel. It goes under your video. Set its volume and fades on the right." },
-    "speed": { "title": "Change the speed", "body": "Select the clip and set its speed on the right, from 0.1x to 16x." }
+    "trim": {
+      "title": "Trim your video",
+      "body": "Drag the left or right edge of the clip on the timeline to cut the start or end. Then press Export."
+    },
+    "cut": {
+      "title": "Cut out a part",
+      "body": "Move the playhead to where the part starts and press S, then to where it ends and press S again. Select the middle piece and press Shift+Delete."
+    },
+    "merge": {
+      "title": "Merge videos",
+      "body": "Add all your clips. They line up one after another. Drag to reorder, add a transition if you like, then export one file."
+    },
+    "crop": {
+      "title": "Crop your video",
+      "body": "With the clip selected, open Crop in the panel on the right and drag the sliders to cut the edges."
+    },
+    "resize": {
+      "title": "Resize for a platform",
+      "body": "Pick a platform or aspect ratio in the canvas settings. Choose Fit, Fill, or a blurred background for the empty space."
+    },
+    "rotate": {
+      "title": "Rotate or flip",
+      "body": "Use Rotate left, Rotate right or the flip buttons in the Frame section on the right."
+    },
+    "to-gif": {
+      "title": "Make a GIF",
+      "body": "Trim the clip to the part you want, then press Export. GIF is already selected."
+    },
+    "to-mp3": {
+      "title": "Save the sound as MP3",
+      "body": "Trim if you need to, then press Export. Audio with MP3 is already selected."
+    },
+    "mute": {
+      "title": "Remove the sound",
+      "body": "The clip's sound is muted. Press Export to save a silent video, or turn the sound back on in the Audio section."
+    },
+    "compress": {
+      "title": "Make the file smaller",
+      "body": "Press Export, then type a target size in MB or pick a lower resolution."
+    },
+    "convert": {
+      "title": "Convert your video",
+      "body": "Press Export and pick the format you need: MP4, WebM, GIF or audio."
+    },
+    "add-text": {
+      "title": "Add text",
+      "body": "Open the Text panel and pick a style. Drag the text on the preview, and drag its edges on the timeline to set when it shows."
+    },
+    "add-music": {
+      "title": "Add music",
+      "body": "Add your audio file in the Audio panel. It goes under your video. Set its volume and fades on the right."
+    },
+    "speed": {
+      "title": "Change the speed",
+      "body": "Select the clip and set its speed on the right, from 0.1x to 16x."
+    },
+    "tiktok": {
+      "title": "Edit for TikTok",
+      "body": "The canvas is 9:16 at 1080×1920. The red areas show where TikTok's buttons go: keep text out of them."
+    },
+    "reels": {
+      "title": "Edit a Reel",
+      "body": "The canvas is 9:16 for Instagram Reels. Keep text out of the red areas, where Instagram puts its buttons."
+    },
+    "shorts": {
+      "title": "Make a Short",
+      "body": "The canvas is 9:16 for YouTube Shorts. Keep it under 60 seconds and keep text out of the red areas."
+    },
+    "reverse": {
+      "title": "Reverse your video",
+      "body": "Your clip is selected. Press Reverse clip in the Speed section on the right. Long clips take a moment."
+    },
+    "loop": {
+      "title": "Loop your video",
+      "body": "Your clip is selected. Press 2×, 3×, 4× or 6× next to Repeat on the right."
+    },
+    "add-subtitles": {
+      "title": "Add subtitles",
+      "body": "Move the playhead and press Add line, or import an SRT or VTT file. Pick a style for all lines."
+    },
+    "add-logo": {
+      "title": "Add your logo",
+      "body": "Press the button below and pick your logo image. It goes in the top-right corner for the whole video.",
+      "action": "Add logo image"
+    },
+    "filters": {
+      "title": "Add a filter",
+      "body": "Your clip is selected. Pick a look in the Filters panel and set its strength on the right."
+    },
+    "blur": {
+      "title": "Blur part of the video",
+      "body": "In the Effects panel press Blur an area, then drag and resize the box on the preview. For the whole clip, add the Blur effect."
+    },
+    "green-screen": {
+      "title": "Remove a green screen",
+      "body": "Put your green screen clip on a track above the background, turn on Green screen on the right and raise Similarity."
+    },
+    "split-screen": {
+      "title": "Make a split screen",
+      "body": "Add clips on different tracks at the same time, select them (Shift-click) and pick a layout in Effects > Layouts."
+    },
+    "pip": {
+      "title": "Picture-in-picture",
+      "body": "Put a second clip on the track above, select both (Shift-click) and pick a corner in Effects > Layouts."
+    },
+    "slideshow": {
+      "title": "Make a slideshow",
+      "body": "Add your photos, then press the button below: each photo gets 3 seconds, a slow zoom and a dissolve. Add music from the Audio panel.",
+      "action": "Make slideshow"
+    },
+    "screen-recorder": {
+      "title": "Record your screen",
+      "body": "Pick Screen or Screen and webcam on the left. Your browser asks what to share. Press Stop when you are done."
+    },
+    "webcam-recorder": {
+      "title": "Record your webcam",
+      "body": "Pick Webcam on the left and allow the camera and microphone. Press Stop when you are done."
+    },
+    "voice-over": {
+      "title": "Record a voice over",
+      "body": "Move the playhead to where you want to start, then pick Voice over. The video plays without sound while you speak."
+    },
+    "transitions": {
+      "title": "Add transitions",
+      "body": "Select a clip that starts right after another and pick a transition, or put one on every cut at the bottom of the panel."
+    },
+    "keyframes": {
+      "title": "Animate with keyframes",
+      "body": "Your clip is selected. Move the playhead, click the diamond next to Scale or X, move the playhead again and change the value."
+    },
+    "templates": {
+      "title": "Start from a template",
+      "body": "Pick a template on the left. It is added at the playhead; change the words on the right."
+    }
   },
   "import": {
     "errors": {
@@ -293,6 +641,372 @@
   },
   "missing": {
     "body": "{n, plural, one {# file is} other {# files are}} missing from this browser. Find them on your device to keep editing.",
-    "find": "Find {name}"
+    "find": "Find {name}",
+    "findAll": "Find files",
+    "mismatch": "{n, plural, one {# file didn't match} other {# files didn't match}} a missing file (name, size or length)."
+  },
+  "file": {
+    "menu": "Project file",
+    "export": "Save project file",
+    "exportHint": "An .avproj file with your edit (no media). Open it on another device.",
+    "import": "Open project file",
+    "importHint": "Opens a copy. You pick the media files again if this browser doesn't have them.",
+    "importFailed": "This isn't an AngCut project file, or it is from a newer version."
+  },
+  "trim": {
+    "label": "Edit mode",
+    "select": "Select",
+    "ripple": "Ripple",
+    "roll": "Roll",
+    "slip": "Slip",
+    "slide": "Slide",
+    "key": {
+      "select": "V",
+      "ripple": "B",
+      "roll": "R",
+      "slip": "Y",
+      "slide": "U"
+    }
+  },
+  "markers": {
+    "title": "Markers",
+    "jump": "Go to marker",
+    "label": "Label",
+    "remove": "Remove marker",
+    "untitled": "Marker"
+  },
+  "keys": {
+    "title": "Keyframes",
+    "add": "Add keyframe at the playhead",
+    "remove": "Remove keyframe at the playhead",
+    "clear": "Remove all",
+    "count": "{n, plural, one {# keyframe} other {# keyframes}}",
+    "prev": "Previous keyframe",
+    "next": "Next keyframe",
+    "easing": "Easing from this keyframe",
+    "hint": "Move the playhead onto a keyframe to change its easing. Click a diamond next to any slider to animate it.",
+    "drag": "Drag to move this keyframe"
+  },
+  "easing": {
+    "linear": "Linear",
+    "in": "Ease in",
+    "out": "Ease out",
+    "in-out": "Ease in and out",
+    "hold": "Hold",
+    "back": "Back",
+    "bounce": "Bounce",
+    "elastic": "Elastic",
+    "custom": "Custom curve",
+    "bezier": "Cubic bezier (x1, y1, x2, y2)"
+  },
+  "speed": {
+    "ramp": "Speed ramp",
+    "none": "Off",
+    "montage": "Montage",
+    "hero": "Hero",
+    "bullet": "Bullet",
+    "flash-in": "Flash in",
+    "flash-out": "Flash out",
+    "custom": "Custom",
+    "curve": "Speed curve",
+    "curveHint": "Drag points. Double-click to add one, Alt-click to remove. The line is normal speed.",
+    "keepPitch": "Keep voice pitch",
+    "keepPitchHint": "The sound keeps its pitch when the speed changes.",
+    "badge": "ramp"
+  },
+  "reverse": {
+    "on": "Reverse clip",
+    "off": "Play forwards again",
+    "working": "Reversing",
+    "progress": "Reversing… {n}%",
+    "failed": "This clip couldn't be reversed. Try a shorter clip or a different browser.",
+    "badge": "reversed"
+  },
+  "freeze": {
+    "seconds": "Hold",
+    "button": "Freeze frame",
+    "hint": "Move the playhead over the clip to freeze that frame.",
+    "failed": "Couldn't grab this frame."
+  },
+  "loop": {
+    "label": "Repeat"
+  },
+  "lut": {
+    "title": "LUT",
+    "import": "Import .cube",
+    "pick": "Look-up table",
+    "none": "None",
+    "amount": "LUT strength",
+    "hint": "Import a .cube LUT to grade this clip.",
+    "panelHint": "Select clips, then import a .cube file. It stays in this browser with the project.",
+    "failed": "This .cube file couldn't be read. AngCut reads 3D LUTs up to 65 points."
+  },
+  "chroma": {
+    "title": "Green screen",
+    "on": "Remove a colour",
+    "green": "Green",
+    "blue": "Blue",
+    "color": "Key colour",
+    "similarity": "Similarity",
+    "smoothness": "Edge softness",
+    "spill": "Remove colour spill",
+    "hint": "Put the clip on a track above your background. Raise similarity until the screen is gone, then soften the edge."
+  },
+  "effects": {
+    "title": "Effects",
+    "add": "Add an effect",
+    "pick": "Choose…",
+    "amount": "Amount",
+    "remove": "Remove effect",
+    "hint": "Select a clip to add an effect, or add an adjustment layer to change everything under it.",
+    "hintSelected": "Adds the effect to the selected clips.",
+    "blur": "Blur",
+    "sharpen": "Sharpen",
+    "vignette": "Vignette",
+    "grain": "Film grain",
+    "glow": "Glow",
+    "pixelate": "Pixelate",
+    "mirror": "Mirror",
+    "kaleidoscope": "Kaleidoscope",
+    "glitch": "Glitch",
+    "rgb-split": "RGB split",
+    "vhs": "VHS",
+    "old-film": "Old film",
+    "shake": "Shake",
+    "zoom-punch": "Zoom punch-in",
+    "light-leak": "Light leak"
+  },
+  "mask": {
+    "title": "Mask",
+    "on": "Use a mask",
+    "rect": "Rectangle",
+    "ellipse": "Ellipse",
+    "linear": "Linear",
+    "mirror": "Band",
+    "heart": "Heart",
+    "star": "Star",
+    "feather": "Feather",
+    "invert": "Invert"
+  },
+  "blend": {
+    "title": "Blend",
+    "mode": "Blend mode",
+    "normal": "Normal",
+    "multiply": "Multiply",
+    "screen": "Screen",
+    "overlay": "Overlay",
+    "soft-light": "Soft light",
+    "hard-light": "Hard light",
+    "add": "Add",
+    "difference": "Difference",
+    "exclusion": "Exclusion",
+    "darken": "Darken",
+    "lighten": "Lighten",
+    "color-dodge": "Colour dodge",
+    "color-burn": "Colour burn"
+  },
+  "adjustment": {
+    "title": "Adjustment layer",
+    "hint": "Changes everything on the tracks below while it is on the timeline.",
+    "strength": "Strength",
+    "region": "Area",
+    "full": "Whole frame",
+    "rect": "Rectangle",
+    "ellipse": "Ellipse",
+    "regionHint": "Drag the box on the preview, or animate it with keyframes to follow something.",
+    "addLayer": "Add adjustment layer",
+    "addBlur": "Blur an area",
+    "addPixelate": "Pixelate an area",
+    "panelHint": "Areas are useful for hiding faces, number plates or screens."
+  },
+  "layouts": {
+    "title": "Layouts",
+    "hint": "Select 2 to 4 clips that play at the same time on different tracks, then pick a layout.",
+    "failed": "Select video or photo clips on different tracks first.",
+    "pip-top-right": "Picture-in-picture, top right",
+    "pip-top-left": "Picture-in-picture, top left",
+    "pip-bottom-right": "Picture-in-picture, bottom right",
+    "pip-bottom-left": "Picture-in-picture, bottom left",
+    "split-2-side": "Side by side",
+    "split-2-stack": "Top and bottom",
+    "split-3-side": "Three columns",
+    "split-3-stack": "Three rows",
+    "split-3-main": "One on top, two below",
+    "grid-4": "Grid of four"
+  },
+  "textAnim": {
+    "none": "None",
+    "typewriter": "Typewriter",
+    "words": "Word by word",
+    "letters": "Letter by letter",
+    "highlight": "Highlight",
+    "bounce": "Bounce",
+    "slide": "Slide up"
+  },
+  "stickers": {
+    "new": "New",
+    "sale": "Sale",
+    "subscribe": "Subscribe",
+    "follow": "Follow",
+    "live": "Live",
+    "wow": "Wow",
+    "burst": "Burst",
+    "badge": "Badge",
+    "speech": "Speech",
+    "thought": "Thought",
+    "check": "Check",
+    "heart": "Heart",
+    "text": {
+      "new": "NEW",
+      "sale": "SALE",
+      "subscribe": "SUBSCRIBE",
+      "follow": "FOLLOW",
+      "live": "LIVE",
+      "wow": "WOW",
+      "burst": "50% OFF",
+      "badge": "NO. 1",
+      "speech": "Hello",
+      "thought": "Hmm…",
+      "check": "",
+      "heart": ""
+    }
+  },
+  "captions": {
+    "hint": "Add lines by hand at the playhead, or import an SRT or VTT file. Each line is a clip on the captions track.",
+    "add": "Add line",
+    "newLine": "New caption",
+    "import": "Import file",
+    "imported": "{n, plural, one {# line imported} other {# lines imported}}",
+    "importFailed": "No captions found in this file. Use an SRT or VTT file.",
+    "style": "Style for all lines",
+    "preset": {
+      "classic": "Classic",
+      "box": "Box",
+      "outline": "Outline",
+      "karaoke": "Word highlight",
+      "pop": "Pop",
+      "emoji": "Emoji"
+    },
+    "position": "Position",
+    "uppercase": "Capital letters",
+    "highlight": "Highlight colour",
+    "lines": "{n, plural, one {# line} other {# lines}}",
+    "split": "Split at playhead",
+    "merge": "Merge with next",
+    "removeAll": "Remove all captions",
+    "line": "Caption line",
+    "styleHint": "The look of every line is set in the Captions panel."
+  },
+  "record": {
+    "hint": "Recordings are saved in this browser and added to your timeline. Nothing is uploaded.",
+    "kind": {
+      "screen": "Screen",
+      "webcam": "Webcam",
+      "screen-webcam": "Screen and webcam",
+      "mic": "Microphone",
+      "voiceover": "Voice over"
+    },
+    "desc": {
+      "screen": "A tab, a window or your whole screen.",
+      "webcam": "Your camera with sound.",
+      "screen-webcam": "Your screen with a round webcam bubble in the corner.",
+      "mic": "Sound only, added to an audio track.",
+      "voiceover": "Speak over your video. Starts at the playhead after a 3 second countdown."
+    },
+    "systemAudio": "Record screen or tab sound",
+    "withMic": "Record my microphone too",
+    "privacy": "Your browser asks before AngCut can use the screen, camera or microphone.",
+    "stop": "Stop recording",
+    "level": "Input level",
+    "voiceover": "Record a voice over",
+    "fileScreen": "Screen recording",
+    "fileWebcam": "Webcam recording",
+    "fileMic": "Microphone recording",
+    "fileVoiceover": "Voice over",
+    "errors": {
+      "denied": "Permission was denied. Allow the camera, microphone or screen in your browser's site settings and try again.",
+      "unsupported": "This browser can't record here. Use a recent Chrome or Edge on a computer.",
+      "failed": "Recording couldn't start. Close other apps that use the camera or microphone and try again."
+    }
+  },
+  "templates": {
+    "hint": "Each template adds grouped text, shapes and motion at the playhead. Change the words on the right.",
+    "intro": {
+      "name": "Intro",
+      "hint": "Title and subtitle on a dark card",
+      "title": "Your channel",
+      "subtitle": "New video every week",
+      "extra": "",
+      "button": ""
+    },
+    "outro": {
+      "name": "Outro",
+      "hint": "Thanks and a subscribe button",
+      "title": "Thanks for watching",
+      "subtitle": "See you in the next one",
+      "extra": "",
+      "button": "SUBSCRIBE"
+    },
+    "title-card": {
+      "name": "Title card",
+      "hint": "Typed title with a line",
+      "title": "Chapter one",
+      "subtitle": "",
+      "extra": "",
+      "button": ""
+    },
+    "lower-third": {
+      "name": "Lower third",
+      "hint": "Name and role at the bottom",
+      "title": "Your name",
+      "subtitle": "Your role",
+      "extra": "",
+      "button": ""
+    },
+    "quote": {
+      "name": "Quote",
+      "hint": "A quote with its author",
+      "title": "Make it simple, but significant.",
+      "subtitle": "Author name",
+      "extra": "",
+      "button": ""
+    },
+    "product-promo": {
+      "name": "Product promo",
+      "hint": "Name, price, badge and a button",
+      "title": "Product name",
+      "subtitle": "Only 19.99",
+      "extra": "NEW",
+      "button": "Shop now"
+    },
+    "slideshow": {
+      "name": "Slideshow",
+      "hint": "Photos with slow zooms and dissolves",
+      "title": "Our trip",
+      "subtitle": "Summer 2026",
+      "extra": "",
+      "button": ""
+    },
+    "podcast-clip": {
+      "name": "Podcast clip",
+      "hint": "Vertical clip with a title and word captions",
+      "title": "Episode title",
+      "subtitle": "Show name",
+      "extra": "",
+      "button": ""
+    }
+  },
+  "guides": {
+    "safe": "Show app safe areas",
+    "safeOn": "Safe areas: {name}",
+    "safeLabel": "App buttons cover the red areas",
+    "platform": {
+      "tiktok": "TikTok",
+      "reels": "Reels",
+      "shorts": "Shorts"
+    },
+    "grid": "Show grid",
+    "thirds": "Rule of thirds",
+    "title-safe": "Title safe"
   }
 }

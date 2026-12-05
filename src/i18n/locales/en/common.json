@@ -6,7 +6,9 @@
     "accept": "Accept analytics",
     "reject": "Reject"
   },
-  "lang": { "label": "Language" },
+  "lang": {
+    "label": "Language"
+  },
   "nav": {
     "main": "Main",
     "tools": "Tools",
@@ -14,7 +16,8 @@
     "help": "Help",
     "openEditor": "Open the editor",
     "openMenu": "Open menu",
-    "closeMenu": "Close menu"
+    "closeMenu": "Close menu",
+    "templates": "Templates"
   },
   "footer": {
     "tagline": "A free video editor that runs in your browser. Your files stay on your device.",
@@ -72,5 +75,28 @@
     "pageErrorBody": "This page hit an error. Try again, and if it keeps happening, reload the page.",
     "tryAgain": "Try again",
     "reference": "Reference: {digest}"
+  },
+  "templatesPage": {
+    "breadcrumb": "Templates",
+    "usesTitle": "Good for",
+    "ratio": "Made for {ratio}, works on any size",
+    "howTitle": "How to use a template",
+    "steps": [
+      {
+        "title": "Open the template",
+        "body": "It opens a new project with the template's titles, shapes and motion already on the timeline."
+      },
+      {
+        "title": "Change the words and colours",
+        "body": "Click a text on the preview or the timeline and type. Change fonts, colours and timing on the right."
+      },
+      {
+        "title": "Add your media and export",
+        "body": "Drop your clips, photos and music in, then export an MP4 with no watermark."
+      }
+    ],
+    "allTitle": "All templates",
+    "open": "Open template",
+    "ctaTitle": "Start from a template"
   }
 }

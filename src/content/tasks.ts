@@ -1,3 +1,5 @@
+import { PHASE2_PAGES_A } from "./tasks-2a.ts";
+import { PHASE2_PAGES_B } from "./tasks-2b.ts";
 import type { TaskPage } from "./types.ts";
 
 /**
@@ -5,7 +7,7 @@ import type { TaskPage } from "./types.ts";
  * Ordered by expected search volume. Only claim features from docs/phase-1-features.md.
  * Checked by scripts/check-content.mjs.
  */
-export const TASK_PAGES: TaskPage[] = [
+const PHASE1_PAGES: TaskPage[] = [
   {
     slug: "video-maker",
     tool: "edit",
@@ -56,7 +58,7 @@ export const TASK_PAGES: TaskPage[] = [
           {
             icon: "layers",
             title: "Transitions and filters",
-            body: "6 transitions such as cross dissolve, wipe and slide, plus 10 colour filters with an intensity slider.",
+            body: "46 transitions such as cross dissolve, whip pan and light leak, plus 31 colour filters with an intensity slider.",
           },
           {
             icon: "music",
@@ -145,7 +147,7 @@ export const TASK_PAGES: TaskPage[] = [
           {
             icon: "layers",
             title: "ټرانزیشنونه او فلټرونه",
-            body: "6 ټرانزیشنونه لکه ورو بدلېدل، پاکول او ښوییدل، او 10 رنګي فلټرونه چې شدت یې کمولی او زیاتولی شئ.",
+            body: "46 ټرانزیشنونه لکه ورو بدلېدل، چټک څرخ او د رڼا څڅېدل، او 31 رنګي فلټرونه چې شدت یې کمولی او زیاتولی شئ.",
           },
           {
             icon: "music",
@@ -234,7 +236,7 @@ export const TASK_PAGES: TaskPage[] = [
           {
             icon: "layers",
             title: "ترانزیشن و فلتر",
-            body: "6 ترانزیشن مانند محوشدن، پاک‌شدن و لغزیدن، و 10 فلتر رنگ که شدت آن را کم و زیاد می‌کنید.",
+            body: "46 ترانزیشن مانند محوشدن، چرخش تند و نشت نور، و 31 فلتر رنگ که شدت آن را کم و زیاد می‌کنید.",
           },
           {
             icon: "music",
@@ -1314,7 +1316,7 @@ export const TASK_PAGES: TaskPage[] = [
         ],
         features: [
           { icon: "combine", title: "One after another", body: "Imported files line up on the timeline with no gaps, so a plain merge takes only a few clicks." },
-          { icon: "layers", title: "6 transitions", body: "Cross dissolve, fade through black, fade through white, wipe, slide and push, with a duration you set." },
+          { icon: "layers", title: "46 transitions", body: "Cross dissolve, fade through black, wipe, push, zoom, whip pan, glitch and more, with a duration you set. Put one on every cut in one click." },
           { icon: "ratio", title: "Mixed sizes in one video", body: "Merge vertical and horizontal clips. Choose fit or fill for each clip and fill empty space with a colour or a blurred copy of the video." },
           { icon: "file-video", title: "MP4, MOV, WebM and MKV", body: "Merge files of different formats, as long as your browser can decode them, and export one MP4 or WebM." },
           { icon: "lock", title: "No upload", body: "Your clips are joined in the browser on your device. Nothing goes to a server." },
@@ -1351,7 +1353,7 @@ export const TASK_PAGES: TaskPage[] = [
         ],
         features: [
           { icon: "combine", title: "یو په بل پسې", body: "راوړل شوي فایلونه په تایم‌لاین کې پرته له تشې یو په بل پسې درېږي، نو ساده یو ځای کول په څو کلیکونو کېږي." },
-          { icon: "layers", title: "6 ډوله لېږدونه", body: "ورو ګډېدل، له تور رنګ څخه تېرېدل، له سپین رنګ څخه تېرېدل، پاکېدل، ښوییدل او ټېله. موده یې پخپله ټاکلی شئ." },
+          { icon: "layers", title: "46 ډوله لېږدونه", body: "ورو ګډېدل، له تور رنګ څخه تېرېدل، پاکېدل، ټېله، زوم، چټک څرخ او نور. موده یې پخپله ټاکلی شئ او په یوه کلیک یې په ټولو پرېکېدنو ږدئ." },
           { icon: "ratio", title: "ګډې اندازې په یوه ویډیو کې", body: "ولاړ او پراخه کلیپونه یو ځای کړئ. د هر کلیپ لپاره fit یا fill وټاکئ او تش ځای په یو رنګ یا د ویډیو په تت (blur) شوي انځور ډک کړئ." },
           { icon: "file-video", title: "MP4، MOV، WebM او MKV", body: "د بېلابېلو بڼو فایلونه یو ځای کړئ، تر هغه چې براوزر یې خلاصولی شي، او یوه MP4 یا WebM ایکسپورټ کړئ." },
           { icon: "lock", title: "اپلوډ نشته", body: "کلیپونه ستاسو په وسیله کې په براوزر کې سره نښلي. هېڅ شی سرور ته نه ځي." },
@@ -1388,7 +1390,7 @@ export const TASK_PAGES: TaskPage[] = [
         ],
         features: [
           { icon: "combine", title: "پشت سر هم", body: "فایل‌های آورده‌شده بدون فاصله روی تایم‌لاین پشت سر هم قرار می‌گیرند، پس یکجا کردن ساده با چند کلیک تمام می‌شود." },
-          { icon: "layers", title: "6 انتقال", body: "محو شدن در هم، گذر از سیاه، گذر از سفید، پاک شدن، لغزیدن و هل دادن، با مدتی که خودتان تعیین می‌کنید." },
+          { icon: "layers", title: "46 انتقال", body: "محو شدن در هم، گذر از سیاه، پاک شدن، هل دادن، زوم، چرخش تند و بیشتر، با مدتی که خودتان تعیین می‌کنید. با یک کلیک روی همه برش‌ها بگذارید." },
           { icon: "ratio", title: "اندازه‌های مختلف در یک ویدیو", body: "کلیپ‌های ایستاده و افقی را یکجا کنید. برای هر کلیپ fit یا fill را انتخاب کنید و جای خالی را با یک رنگ یا کاپی تار ویدیو پر کنید." },
           { icon: "file-video", title: "MP4، MOV، WebM و MKV", body: "فایل‌هایی با فارمت‌های مختلف را یکجا کنید، تا وقتی مرورگر بتواند بازشان کند، و یک MP4 یا WebM خروجی بگیرید." },
           { icon: "lock", title: "بدون آپلود", body: "کلیپ‌ها در مرورگر و روی دستگاه خودتان به هم وصل می‌شوند. هیچ چیزی به سرور نمی‌رود." },
@@ -1804,7 +1806,7 @@ export const TASK_PAGES: TaskPage[] = [
         faqs: [
           { q: "Can I choose when text appears in my video?", a: "Yes. Each text is a clip on the timeline. Drag its left edge to where it should appear and its right edge to where it should disappear." },
           { q: "Which fonts can I use to add text to a video?", a: "AngCut has 16 free fonts built in. You can also set bold, italic, size, colour, letter spacing and line height." },
-          { q: "Can AngCut add subtitles to a video automatically?", a: "Not yet. Automatic captions are planned. For now you type text yourself with the caption or subtitle preset and place each line on the timeline." },
+          { q: "Can AngCut add subtitles to a video automatically?", a: "Not yet: automatic captions come later. Today you can type caption lines on a captions track, or import an SRT or VTT file, pick one style for every line and burn them in or export them as a file." },
           { q: "How do I make text on a video easier to read?", a: "Add an outline or a shadow, or turn on the background box behind the text. A larger size and a bold font help on small screens." },
           { q: "Can I add more than one text to the same video?", a: "Yes. Add as many text clips as you need. Put them on different tracks if you want two lines on screen at the same time." },
           { q: "Does adding text to a video reduce its quality?", a: "Exporting re-encodes the video. At the high quality setting and the same resolution, the difference is very hard to see." },
@@ -1841,7 +1843,7 @@ export const TASK_PAGES: TaskPage[] = [
         faqs: [
           { q: "ایا ټاکلی شم چې متن زما په ویډیو کې کله ښکاره شي؟", a: "هو. هر متن په تایم‌لاین کې یو کلیپ دی. کیڼه غاړه یې هغه ځای ته کش کړئ چې باید ښکاره شي او ښۍ غاړه یې هغه ځای ته چې باید پټ شي." },
           { q: "ویډیو ته د متن ورزیاتولو لپاره کوم فونټونه کارولی شم؟", a: "AngCut کې 16 وړیا فونټونه شته. همدارنګه پنډ، کوږ، اندازه، رنګ، د تورو ترمنځ واټن او د کرښو ترمنځ واټن ټاکلی شئ." },
-          { q: "ایا AngCut ویډیو ته په اتومات ډول زیرنویس ورزیاتولی شي؟", a: "تر اوسه نه. اتومات زیرنویس په پلان کې دی. اوس مهال متن پخپله د لیکنې یا فرعي سرلیک په بڼه لیکئ او هره کرښه په تایم‌لاین کې ځای پر ځای کوئ." },
+          { q: "ایا AngCut ویډیو ته په اتومات ډول زیرنویس ورزیاتولی شي؟", a: "تر اوسه نه: اتومات زیرنویس وروسته راځي. نن کولی شئ د لاندې لیکنو په ټریک کې کرښې ولیکئ، یا SRT او VTT فایل راوړئ، د ټولو کرښو لپاره یو ډول وټاکئ او پر ویډیو یې ولیکئ یا جلا فایل یې اېکسپورټ کړئ." },
           { q: "په ویډیو کې متن څنګه د لوستلو لپاره اسانه کړم؟", a: "Outline یا سیوري ورزیات کړئ، یا د متن شاته شالید بکس فعال کړئ. لویه اندازه او پنډ فونټ په کوچنیو سکرینونو کې مرسته کوي." },
           { q: "ایا یوې ویډیو ته له یوه ډېر متنونه ورزیاتولی شم؟", a: "هو. هر څومره چې اړتیا وي د متن کلیپونه ورزیات کړئ. که غواړئ دوه کرښې په یو وخت ښکاره شي، په بېلو پټو یې کېږدئ." },
           { q: "ایا ویډیو ته متن ورزیاتول کیفیت کموي؟", a: "ایکسپورټ ویډیو بیا کوډ کوي. په لوړ کیفیت او هماغه ریزولوشن کې توپیر ډېر په سختۍ لیدل کېږي." },
@@ -1878,7 +1880,7 @@ export const TASK_PAGES: TaskPage[] = [
         faqs: [
           { q: "آیا تعیین کرده می‌توانم متن چه وقت در ویدیوی من ظاهر شود؟", a: "بله. هر متن یک کلیپ روی تایم‌لاین است. کناره چپ آن را به جایی بکشید که باید ظاهر شود و کناره راستش را به جایی که باید پنهان شود." },
           { q: "برای افزودن متن به ویدیو کدام فونت‌ها را به کار برده می‌توانم؟", a: "AngCut 16 فونت رایگان دارد. ضخیم، کج، اندازه، رنگ، فاصله حروف و فاصله سطرها را هم تنظیم کرده می‌توانید." },
-          { q: "آیا AngCut به‌طور خودکار به ویدیو زیرنویس اضافه می‌کند؟", a: "هنوز نه. زیرنویس خودکار در برنامه است. فعلاً متن را خودتان با قالب نوشته یا زیرعنوان می‌نویسید و هر سطر را روی تایم‌لاین می‌گذارید." },
+          { q: "آیا AngCut به‌طور خودکار به ویدیو زیرنویس اضافه می‌کند؟", a: "هنوز نه: زیرنویس خودکار بعداً می‌آید. امروز می‌توانید خط‌های زیرنویس را روی تراک زیرنویس بنویسید یا فایل SRT و VTT وارد کنید، برای همه خط‌ها یک سبک بگذارید و آن را روی ویدیو بنویسید یا جداگانه خروجی بگیرید." },
           { q: "متن روی ویدیو را چطور خواناتر کنم؟", a: "Outline یا سایه اضافه کنید، یا جعبه پس‌زمینه پشت متن را روشن کنید. اندازه بزرگ‌تر و فونت ضخیم در صفحه‌های کوچک کمک می‌کند." },
           { q: "آیا به یک ویدیو بیشتر از یک متن اضافه کرده می‌توانم؟", a: "بله. هر تعداد کلیپ متن که لازم دارید اضافه کنید. اگر دو سطر را هم‌زمان می‌خواهید، آن‌ها را روی ترک‌های جدا بگذارید." },
           { q: "آیا افزودن متن به ویدیو کیفیت را کم می‌کند؟", a: "خروجی گرفتن ویدیو را دوباره کدگذاری می‌کند. با کیفیت بالا و همان رزولوشن، فرقش خیلی به سختی دیده می‌شود." },
@@ -2088,7 +2090,7 @@ export const TASK_PAGES: TaskPage[] = [
           { q: "How do I slow down a video for slow motion?", a: "Set the clip speed below 1x, for example 0.5x or 0.25x. Smooth slow motion depends on the source: clips filmed at 60 fps hold up better than 30 fps clips." },
           { q: "Why does the sound change pitch when I change video speed?", a: "AngCut plays the audio faster or slower along with the picture, which raises or lowers the pitch. If you want normal-sounding audio, mute the clip and add a music track." },
           { q: "Can I change the speed of just one part of a video?", a: "Yes. Split the clip at the start and end of that part, select the middle piece and set its speed. The rest stays at normal speed." },
-          { q: "Can I make a speed ramp or play the video in reverse?", a: "Not yet. Each clip has one steady speed for now. Speed ramps and reverse are planned for later." },
+          { q: "Can I make a speed ramp or play the video in reverse?", a: "Yes. Pick a ramp preset (montage, hero, bullet, flash in or out) or draw your own speed curve, and press Reverse clip to play it backwards. Keep voice pitch stops the sound going high or low." },
           { q: "Does changing video speed reduce quality?", a: "The picture keeps its resolution. Very slow speeds repeat frames, so 0.1x can look choppy if the source has a low frame rate." },
           { q: "Is there a length limit for videos I speed up or slow down?", a: "AngCut sets no limit. Your device's memory and browser storage are the practical limit, and a computer handles long files best." },
         ],
@@ -2136,7 +2138,7 @@ export const TASK_PAGES: TaskPage[] = [
           { q: "د ورو حرکت لپاره ویډیو څنګه ورو کړم؟", a: "د کلیپ سرعت له 1x کم کړئ، لکه 0.5x یا 0.25x. نرم ورو حرکت په اصلي ویډیو پورې اړه لري: په 60 fps اخیستل شوې ویډیو تر 30 fps ښه ښکاري." },
           { q: "د ویډیو سرعت بدلولو سره غږ ولې نری یا پیړ کېږي؟", a: "AngCut غږ هم د انځور سره ګړندی یا ورو چلوي، چې له امله یې اواز بدلېږي. که عادي غږ غواړئ، کلیپ بې‌غږه کړئ او د موسیقۍ ټریک ورزیات کړئ." },
           { q: "ایا یوازې د ویډیو د یوې برخې سرعت بدلولی شم؟", a: "هو. کلیپ د هغې برخې په پیل او پای کې ووېشئ، منځنۍ ټوټه وټاکئ او سرعت یې بدل کړئ. پاتې برخه په عادي سرعت پاتې کېږي." },
-          { q: "ایا د سرعت تدریجي بدلون یا شاته چلول (reverse) جوړولی شم؟", a: "لا نه. اوس لپاره هر کلیپ یو ثابت سرعت لري. د سرعت تدریجي بدلون او شاته چلول وروسته راځي." },
+          { q: "ایا د سرعت تدریجي بدلون یا شاته چلول (reverse) جوړولی شم؟", a: "هو. د سرعت یو چمتو بدلون (مونتاژ، اتل، ګولۍ، چټک ننوتل یا وتل) وټاکئ یا خپل منحني جوړ کړئ، او د شاته چلولو لپاره «کلیپ شاته وچلوئ» کېکاږئ. «د غږ لوړوالی وساتئ» غږ نه نری کوي او نه ډبل." },
           { q: "ایا د ویډیو سرعت بدلول یې کیفیت کموي؟", a: "انځور خپل ریزولوشن ساتي. ډېر ورو سرعتونه چوکاټونه تکراروي، نو 0.1x کېدای شي ټکان لرونکی ښکاره شي که اصلي ویډیو لږ fps ولري." },
           { q: "ایا د ګړندي یا ورو کولو لپاره د ویډیو اوږدوالي حد شته؟", a: "AngCut هېڅ حد نه ټاکي. د وسیلې حافظه او د براوزر ځای عملي حد دی، او کمپیوټر اوږده فایلونه تر ټولو ښه چلوي." },
         ],
@@ -2184,7 +2186,7 @@ export const TASK_PAGES: TaskPage[] = [
           { q: "چطور ویدیو را برای حرکت آهسته کند کنم؟", a: "سرعت کلیپ را کمتر از 1x بگذارید، مثلاً 0.5x یا 0.25x. نرمی حرکت آهسته به ویدیوی اصلی بستگی دارد: ویدیوی 60 fps از 30 fps بهتر است." },
           { q: "چرا با تغییر سرعت ویدیو صدا باریک یا کلفت می‌شود؟", a: "AngCut صدا را همراه تصویر تند یا آهسته پخش می‌کند و به همین خاطر صدا تغییر می‌کند. اگر صدای عادی می‌خواهید، کلیپ را بی‌صدا کنید و یک ترک موسیقی بیفزایید." },
           { q: "آیا می‌توانم سرعت فقط یک بخش ویدیو را تغییر دهم؟", a: "بله. کلیپ را در آغاز و پایان آن بخش جدا کنید، تکه میانی را انتخاب کنید و سرعتش را تغییر دهید. باقی ویدیو با سرعت عادی می‌ماند." },
-          { q: "آیا می‌توانم سرعت تدریجی بسازم یا ویدیو را برعکس (reverse) پخش کنم؟", a: "هنوز نه. فعلاً هر کلیپ یک سرعت ثابت دارد. سرعت تدریجی و پخش برعکس بعداً می‌آید." },
+          { q: "آیا می‌توانم سرعت تدریجی بسازم یا ویدیو را برعکس (reverse) پخش کنم؟", a: "بله. یکی از حالت‌های آماده (مونتاژ، قهرمان، گلوله، ورود یا خروج سریع) را بزنید یا منحنی سرعت خود را بکشید، و برای پخش برعکس «برعکس کردن کلیپ» را بزنید. «نگه‌داشتن زیر و بمی صدا» نمی‌گذارد صدا زیر یا بم شود." },
           { q: "آیا تغییر سرعت ویدیو کیفیت را کم می‌کند؟", a: "تصویر رزولوشن خود را نگه می‌دارد. سرعت‌های خیلی آهسته فریم‌ها را تکرار می‌کنند، پس 0.1x با ویدیوی کم‌فریم ممکن است تکان‌دار دیده شود." },
           { q: "آیا برای تند یا آهسته کردن ویدیو محدودیت طول وجود دارد؟", a: "AngCut محدودیتی نمی‌گذارد. حافظه دستگاه و جای مرورگر محدودیت عملی است و کمپیوتر فایل‌های طولانی را بهتر اجرا می‌کند." },
         ],
@@ -2345,6 +2347,8 @@ export const TASK_PAGES: TaskPage[] = [
   },
 ];
 
+/** Phase 1 pages first (by search volume), then Phase 2. */
+export const TASK_PAGES: TaskPage[] = [...PHASE1_PAGES, ...PHASE2_PAGES_A, ...PHASE2_PAGES_B];
 export const TASK_SLUGS: string[] = TASK_PAGES.map((p) => p.slug);
 
 export function getTaskPage(slug: string): TaskPage | undefined {

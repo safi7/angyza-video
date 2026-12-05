@@ -67,6 +67,7 @@ export function SliderRow({
   onStart,
   onEnd,
   format = (v) => v.toFixed(2),
+  extra,
 }: {
   label: string;
   value: number;
@@ -77,6 +78,8 @@ export function SliderRow({
   onStart?: () => void;
   onEnd?: () => void;
   format?: (v: number) => string;
+  /** Shown after the value (keyframe button). */
+  extra?: ReactNode;
 }) {
   const id = useId();
   return (
@@ -84,8 +87,9 @@ export function SliderRow({
       <label htmlFor={id} className="text-xs text-surface/75">
         {label}
       </label>
-      <span className="text-xs text-surface/60 tabular-nums" dir="ltr">
+      <span className="flex items-center gap-1 text-xs text-surface/60 tabular-nums" dir="ltr">
         {format(value)}
+        {extra}
       </span>
       <input
         id={id}
@@ -242,6 +246,65 @@ export function Chips<T extends string>({
         </button>
       ))}
     </div>
+  );
+}
+
+/** Diamond button: adds or removes a keyframe at the playhead. Filled when there is one, outlined when animated. */
+export function KeyButton({ state, onClick, label }: { state: "none" | "animated" | "key"; onClick: () => void; label: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      aria-pressed={state === "key"}
+      title={label}
+      className={cn("grid size-5 shrink-0 place-items-center rounded-[4px] hover:bg-surface/10", state === "none" ? "text-surface/35" : "text-sunset-1")}
+    >
+      <span className={cn("block size-2 rotate-45 rounded-[1px] border border-current", state === "key" && "bg-current")} />
+    </button>
+  );
+}
+
+export function Select<T extends string>({
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  label: string;
+  value: T;
+  onChange: (v: T) => void;
+  options: { value: T; label: string }[];
+}) {
+  const id = useId();
+  return (
+    <label htmlFor={id} className="grid gap-1 text-xs text-surface/75">
+      {label}
+      <select id={id} value={value} onChange={(e) => onChange(e.target.value as T)} className="rounded-card border border-night-border bg-ink px-2.5 py-2 text-sm text-surface">
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+export function SmallButton({ children, onClick, disabled, tone = "plain", className }: { children: ReactNode; onClick?: () => void; disabled?: boolean; tone?: "plain" | "accent"; className?: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      className={cn(
+        "inline-flex items-center justify-center gap-1.5 rounded-pill px-3 py-1.5 text-xs font-semibold transition-colors disabled:opacity-40",
+        tone === "accent" ? "bg-sunset-deep text-surface shadow-brand" : "border border-night-border text-surface hover:bg-surface/10",
+        className,
+      )}
+    >
+      {children}
+    </button>
   );
 }
 

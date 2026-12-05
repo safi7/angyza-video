@@ -11,3 +11,10 @@ export const VIDEO_SWATCHES = [
 export const DEFAULT_LIGHT = "#FFFFFF";
 export const DEFAULT_DARK = "#000000";
 export const DEFAULT_BACKGROUND = "#000000";
+
+/** Accent and highlight used by templates (users can change them after). */
+export const TEMPLATE_ACCENT = "#F97316";
+export const TEMPLATE_HIGHLIGHT = "#FACC15";
+/** Green and blue screen key colours. */
+export const KEY_GREEN = "#00FF00";
+export const KEY_BLUE = "#0047FF";

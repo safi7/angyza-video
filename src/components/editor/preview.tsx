@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronFirst, ChevronLast, Pause, Play, StepBack, StepForward, Upload } from "lucide-react";
+import { ChevronFirst, ChevronLast, Grid3x3, Pause, Play, Smartphone, StepBack, StepForward, Upload } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import { seek, stepFrames, togglePlay } from "@/editor/actions";
@@ -9,7 +9,10 @@ import { getRuntime } from "@/editor/session";
 import { useEditor } from "@/editor/store";
 import { Player } from "@/engine/player";
 import { Renderer } from "@/engine/render/renderer";
-import { clipEnd, projectDuration } from "@/engine/timeline";
+import { setKeyframe, setValue, valueOf } from "@/engine/keyframes";
+import { SAFE_AREAS } from "@/engine/presets";
+import { clipEnd, projectDuration, withGroups } from "@/engine/timeline";
+import type { Clip } from "@/engine/types";
 import { trackEdit, trackVideo } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 import { formatTime, IconButton } from "./controls";
@@ -101,7 +104,9 @@ export function Preview({ onPickFiles }: { onPickFiles: () => void }) {
       <div ref={wrapRef} className="relative grid min-h-0 flex-1 place-items-center overflow-hidden bg-night">
         <div className="relative shadow-device" style={{ width: box.w, height: box.h }}>
           <canvas ref={canvasRef} className="block size-full bg-ink" aria-label={t("preview.label")} />
+          <Guides />
           {!empty && box.w > 0 ? <TransformOverlay boxW={box.w} boxH={box.h} tick={tick} /> : null}
+          <Countdown />
           {empty ? (
             <button
               type="button"
@@ -137,7 +142,8 @@ export function Preview({ onPickFiles }: { onPickFiles: () => void }) {
           {formatTime(time, project?.settings.fps, true)} <span className="text-surface/40">/ {formatTime(duration, project?.settings.fps, true)}</span>
         </span>
         {project ? (
-          <span className="ms-auto text-xs text-surface/50 tabular-nums">
+          <span className="ms-auto flex items-center gap-1 text-xs text-surface/50 tabular-nums">
+            <GuideButtons />
             {project.settings.width}×{project.settings.height} · {project.settings.fps} fps
           </span>
         ) : null}
@@ -147,7 +153,7 @@ export function Preview({ onPickFiles }: { onPickFiles: () => void }) {
 }
 
 type Drag =
-  | { mode: "move"; id: string; startX: number; startY: number; x0: number; y0: number }
+  | { mode: "move"; id: string; startX: number; startY: number; x0: number; y0: number; group?: { id: string; x: number; y: number }[] }
   | { mode: "scale"; id: string; cx: number; cy: number; d0: number; s0: number }
   | { mode: "rotate"; id: string; cx: number; cy: number };
 
@@ -162,7 +168,10 @@ function TransformOverlay({ boxW, boxH, tick }: { boxW: number; boxH: number; ti
   const ref = useRef<HTMLDivElement>(null);
   void tick;
 
-  const id = selection.length === 1 ? selection[0]! : null;
+  // One clip, or one group: handles go on the first selected clip that is on screen now.
+  const selected = project ? project.clips.filter((c) => selection.includes(c.id)) : [];
+  const oneGroup = selected.length > 1 && selected[0]!.groupId && selected.every((c) => c.groupId === selected[0]!.groupId);
+  const id = selection.length === 1 ? selection[0]! : oneGroup ? (selected.find((c) => time >= c.start && time < clipEnd(c))?.id ?? null) : null;
   const clip = id && project ? project.clips.find((c) => c.id === id) : null;
   const media = clip?.type === "media" ? project?.media.find((m) => m.id === clip.mediaId) : null;
   const visible = clip && !playing && time >= clip.start && time < clipEnd(clip) && media?.kind !== "audio";
@@ -177,26 +186,38 @@ function TransformOverlay({ boxW, boxH, tick }: { boxW: number; boxH: number; ti
       const r = el.getBoundingClientRect();
       const px = (e.clientX - r.left) / r.width;
       const py = (e.clientY - r.top) / r.height;
+      const now = useEditor.getState().time;
       useEditor.getState().update(
         (draft) => {
-          const c = draft.clips.find((x) => x.id === d.id);
+          const c = draft.clips.find((x) => x.id === d.id) as Clip | undefined;
           if (!c) return;
+          const local = Math.min(Math.max(0, now - c.start), c.duration);
+          // Animated properties get a key at the playhead; others change for the whole clip.
+          const put = (path: string, v: number) => (c.keyframes[path]?.length ? setKeyframe(c, path, local, v) : setValue(c, path, v));
           if (d.mode === "move") {
             let x = d.x0 + (px - d.startX);
             let y = d.y0 + (py - d.startY);
             // Snap to the centre lines.
             if (Math.abs(x - 0.5) < 0.012) x = 0.5;
             if (Math.abs(y - 0.5) < 0.012) y = 0.5;
-            c.transform.x = x;
-            c.transform.y = y;
+            put("x", x);
+            put("y", y);
+            // Grouped clips follow.
+            for (const o of draft.clips) {
+              if (o.id === c.id || !c.groupId || o.groupId !== c.groupId) continue;
+              const base = d.group?.find((g) => g.id === o.id);
+              if (!base) continue;
+              o.transform.x = base.x + (x - d.x0);
+              o.transform.y = base.y + (y - d.y0);
+            }
           } else if (d.mode === "scale") {
             const dist = Math.hypot((px - d.cx) * r.width, (py - d.cy) * r.height);
-            c.transform.scale = Math.max(0.05, Math.min(10, (d.s0 * dist) / Math.max(1, d.d0)));
+            put("scale", Math.max(0.05, Math.min(10, (d.s0 * dist) / Math.max(1, d.d0))));
           } else {
             const a = (Math.atan2((py - d.cy) * r.height, (px - d.cx) * r.width) * 180) / Math.PI + 90;
             let rot = ((a + 540) % 360) - 180;
             for (const snap of [-180, -90, 0, 90, 180]) if (Math.abs(rot - snap) < 3) rot = snap;
-            c.transform.rotation = Math.round(rot * 10) / 10;
+            put("rotation", Math.round(rot * 10) / 10);
           }
         },
         { history: false },
@@ -219,10 +240,15 @@ function TransformOverlay({ boxW, boxH, tick }: { boxW: number; boxH: number; ti
 
   const W = project.settings.width;
   const H = project.settings.height;
+  const local = Math.min(Math.max(0, time - clip.start), clip.duration);
+  const tx = valueOf(clip, "x", local) ?? clip.transform.x;
+  const ty = valueOf(clip, "y", local) ?? clip.transform.y;
+  const ts = valueOf(clip, "scale", local) ?? clip.transform.scale;
+  const tr = valueOf(clip, "rotation", local) ?? clip.transform.rotation;
   const w = (boxInfo.w / W) * boxW;
   const h = (boxInfo.h / H) * boxH;
-  const cx = clip.transform.x * boxW;
-  const cy = clip.transform.y * boxH;
+  const cx = tx * boxW;
+  const cy = (clip.type === "caption" ? (project.tracks.find((x) => x.id === clip.trackId)?.captionStyle?.y ?? 0.84) + (ty - 0.5) : ty) * boxH;
 
   const start = (mode: Drag["mode"], e: RPointerEvent) => {
     e.stopPropagation();
@@ -233,10 +259,13 @@ function TransformOverlay({ boxW, boxH, tick }: { boxW: number; boxH: number; ti
     const px = (e.clientX - r.left) / r.width;
     const py = (e.clientY - r.top) / r.height;
     useEditor.getState().beginGesture();
-    if (mode === "move") drag.current = { mode, id: clip.id, startX: px, startY: py, x0: clip.transform.x, y0: clip.transform.y };
-    else if (mode === "scale")
-      drag.current = { mode, id: clip.id, cx: clip.transform.x, cy: clip.transform.y, d0: Math.hypot((px - clip.transform.x) * r.width, (py - clip.transform.y) * r.height), s0: clip.transform.scale };
-    else drag.current = { mode, id: clip.id, cx: clip.transform.x, cy: clip.transform.y };
+    const group = withGroups(project, [clip.id])
+      .filter((id) => id !== clip.id)
+      .map((id) => project.clips.find((c) => c.id === id)!)
+      .map((c) => ({ id: c.id, x: c.transform.x, y: c.transform.y }));
+    if (mode === "move") drag.current = { mode, id: clip.id, startX: px, startY: py, x0: tx, y0: ty, group };
+    else if (mode === "scale") drag.current = { mode, id: clip.id, cx: tx, cy: ty, d0: Math.hypot((px - tx) * r.width, (py - ty) * r.height), s0: ts };
+    else drag.current = { mode, id: clip.id, cx: tx, cy: ty };
     const listeners = new AbortController();
     window.addEventListener("pointermove", onPointerMove, { signal: listeners.signal });
     window.addEventListener(
@@ -254,7 +283,7 @@ function TransformOverlay({ boxW, boxH, tick }: { boxW: number; boxH: number; ti
     <div ref={ref} className="absolute inset-0 overflow-visible" onPointerDown={() => useEditor.getState().select([])}>
       <div
         className="absolute cursor-move border border-sunset-2 outline outline-1 outline-ink/40"
-        style={{ left: cx - w / 2, top: cy - h / 2, width: w, height: h, transform: `rotate(${clip.transform.rotation}deg)` }}
+        style={{ left: cx - w / 2, top: cy - h / 2, width: w, height: h, transform: `rotate(${tr}deg)` }}
         onPointerDown={(e) => start("move", e)}
         aria-label={t("preview.moveHandle")}
         role="presentation"
@@ -278,15 +307,85 @@ function CanvasPicker() {
       className="absolute inset-0"
       onPointerDown={() => {
         if (!project) return;
-        const visualTracks = project.tracks.filter((tr) => tr.kind === "visual" && !tr.hidden).map((tr) => tr.id);
+        const visualTracks = project.tracks.filter((tr) => tr.kind !== "audio" && !tr.hidden && !tr.locked).map((tr) => tr.id);
         for (const trackId of visualTracks) {
           const c = project.clips.find((x) => x.trackId === trackId && time >= x.start && time < clipEnd(x));
           if (c) {
-            useEditor.getState().select([c.id]);
+            useEditor.getState().select(withGroups(project, [c.id]));
             return;
           }
         }
       }}
     />
+  );
+}
+
+/** Safe-area and grid guides (preview only, never exported). */
+function Guides() {
+  const safe = useEditor((s) => s.safeArea);
+  const grid = useEditor((s) => s.grid);
+  const t = useTranslations("editor");
+  if (safe === "none" && grid === "none") return null;
+  const a = safe !== "none" ? SAFE_AREAS[safe] : null;
+  return (
+    <div className="pointer-events-none absolute inset-0 z-10" aria-hidden="true">
+      {grid === "thirds" ? (
+        <>
+          {[1 / 3, 2 / 3].map((f) => (
+            <span key={`v${f}`} className="absolute inset-y-0 w-px bg-surface/40" style={{ left: `${f * 100}%` }} />
+          ))}
+          {[1 / 3, 2 / 3].map((f) => (
+            <span key={`h${f}`} className="absolute inset-x-0 h-px bg-surface/40" style={{ top: `${f * 100}%` }} />
+          ))}
+        </>
+      ) : null}
+      {grid === "title-safe" ? (
+        <>
+          <span className="absolute border border-dashed border-surface/40" style={{ inset: "5%" }} />
+          <span className="absolute border border-dashed border-sunset-1/60" style={{ inset: "10%" }} />
+        </>
+      ) : null}
+      {a ? (
+        <>
+          <span className="absolute inset-x-0 top-0 bg-error/25" style={{ height: `${a.top * 100}%` }} />
+          <span className="absolute inset-x-0 bottom-0 bg-error/25" style={{ height: `${a.bottom * 100}%` }} />
+          <span className="absolute end-0 bg-error/25" style={{ top: `${a.top * 100}%`, bottom: `${a.bottom * 100}%`, width: `${a.right * 100}%` }} />
+          <span className="absolute start-0 bg-error/15" style={{ top: `${a.top * 100}%`, bottom: `${a.bottom * 100}%`, width: `${a.left * 100}%` }} />
+          <span className="absolute start-2 bottom-2 rounded bg-ink/70 px-1.5 py-0.5 text-[10px] text-surface">{t("guides.safeLabel")}</span>
+        </>
+      ) : null}
+    </div>
+  );
+}
+
+function GuideButtons() {
+  const t = useTranslations("editor");
+  const safe = useEditor((s) => s.safeArea);
+  const grid = useEditor((s) => s.grid);
+  const nextSafe = { none: "tiktok", tiktok: "reels", reels: "shorts", shorts: "none" } as const;
+  const nextGrid = { none: "thirds", thirds: "title-safe", "title-safe": "none" } as const;
+  return (
+    <>
+      <IconButton
+        icon={Smartphone}
+        size="sm"
+        active={safe !== "none"}
+        label={safe === "none" ? t("guides.safe") : t("guides.safeOn", { name: t(`guides.platform.${safe}`) })}
+        onClick={() => useEditor.setState({ safeArea: nextSafe[safe] })}
+      />
+      <IconButton icon={Grid3x3} size="sm" active={grid !== "none"} label={grid === "none" ? t("guides.grid") : t(`guides.${grid}`)} onClick={() => useEditor.setState({ grid: nextGrid[grid] })} />
+      <span className="mx-1 h-4 w-px bg-night-border" />
+    </>
+  );
+}
+
+/** 3-2-1 before a voice over starts. */
+function Countdown() {
+  const rec = useEditor((s) => s.recording);
+  if (!rec || rec.countdown <= 0) return null;
+  return (
+    <div className="pointer-events-none absolute inset-0 z-20 grid place-items-center bg-ink/50" role="status">
+      <span className="text-7xl font-semibold text-surface tabular-nums">{rec.countdown}</span>
+    </div>
   );
 }

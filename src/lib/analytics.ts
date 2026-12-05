@@ -10,6 +10,7 @@ export type VideoEvent =
   | "video_project_created"
   | "video_project_opened"
   | "video_project_action"
+  | "video_project_file"
   | "video_media_imported"
   | "video_media_import_failed"
   | "video_edit"
@@ -19,6 +20,11 @@ export type VideoEvent =
   | "video_text_added"
   | "video_element_added"
   | "video_aspect_changed"
+  | "video_keyframe_added"
+  | "video_captions"
+  | "video_recording"
+  | "video_smart_tool"
+  | "video_template_used"
   | "video_panel_opened"
   | "video_export_started"
   | "video_export_completed"
@@ -56,12 +62,17 @@ export type VideoParams = Partial<{
   code: string;
   area: string;
   platform: string;
+  property: string;
+  method: string;
+  language: string;
+  status: string;
+  template: string;
 }>;
 
 const ALLOWED = new Set([
   "page", "placement", "entry", "tool", "authenticated", "ratio", "resolution", "fps", "source", "storage", "kind", "count",
   "duration_bucket", "format", "reason", "action", "transition", "effect", "preset", "panel", "engine", "speed_ratio_bucket",
-  "size_bucket", "code", "area", "platform",
+  "size_bucket", "code", "area", "platform", "property", "method", "language", "status", "template",
 ]);
 
 declare global {

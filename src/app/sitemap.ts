@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { absoluteUrl } from "@/config/site";
 import { TASK_PAGES } from "@/content/tasks";
+import { TEMPLATE_PAGES } from "@/content/templates";
 import { LOCALES } from "@/content/types";
 import { hreflang, localePath } from "@/lib/structured-data";
 
@@ -28,5 +29,23 @@ export default function sitemap(): MetadataRoute.Sitemap {
       alternates: alternates(`/${p.slug}`),
     })),
   );
-  return [...home, ...tasks];
+  const templates = [
+    ...LOCALES.map((l) => ({
+      url: absoluteUrl(localePath(l, "/templates")),
+      lastModified: HOME_UPDATED,
+      changeFrequency: "monthly" as const,
+      priority: l === "en" ? 0.7 : 0.6,
+      alternates: alternates("/templates"),
+    })),
+    ...TEMPLATE_PAGES.flatMap((p) =>
+      LOCALES.map((l) => ({
+        url: absoluteUrl(localePath(l, `/templates/${p.slug}`)),
+        lastModified: p.updated,
+        changeFrequency: "monthly" as const,
+        priority: l === "en" ? 0.6 : 0.5,
+        alternates: alternates(`/templates/${p.slug}`),
+      })),
+    ),
+  ];
+  return [...home, ...tasks, ...templates];
 }

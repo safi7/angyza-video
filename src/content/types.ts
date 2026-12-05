@@ -25,6 +25,26 @@ export const TASK_TOOLS = [
   "add-text",
   "add-music",
   "speed",
+  // Phase 2
+  "tiktok",
+  "reels",
+  "shorts",
+  "reverse",
+  "loop",
+  "add-subtitles",
+  "add-logo",
+  "filters",
+  "blur",
+  "green-screen",
+  "split-screen",
+  "pip",
+  "slideshow",
+  "screen-recorder",
+  "webcam-recorder",
+  "voice-over",
+  "transitions",
+  "keyframes",
+  "templates",
 ] as const;
 export type TaskTool = (typeof TASK_TOOLS)[number];
 
@@ -34,6 +54,9 @@ export const PAGE_ICONS = [
   "music", "volume-x", "file-down", "repeat", "type", "gauge", "film", "layers", "sparkles", "wand", "shield",
   "zap", "smartphone", "monitor", "globe", "languages", "download", "upload", "timer", "palette", "sliders",
   "audio-lines", "file-video", "gift", "lock", "heart", "infinity",
+  // Phase 2
+  "captions", "rewind", "stamp", "droplets", "picture-in-picture", "columns", "mic", "camera", "screen-share", "blend",
+  "spline", "layout-template", "images", "eraser", "subtitles", "keyboard",
 ] as const;
 export type PageIcon = (typeof PAGE_ICONS)[number];
 

@@ -1,27 +1,40 @@
 /**
- * Fetches what each frame needs (decoded video frames, images, icons) and hands a synchronous lookup to the
- * renderer. Used by the preview player and by export (with its own readers).
+ * Fetches what each frame needs (decoded video frames, images, icons, fonts, LUTs) and hands a synchronous lookup
+ * to the renderer. Used by the preview player and by export (with its own readers).
  */
 import type { VideoSample } from "mediabunny";
 import { AudioPreview } from "./audio/preview";
 import { layersAt, type ClipLayer, type Layer } from "./evaluate";
 import type { MediaRuntime } from "./media/runtime";
 import { loadIcon } from "./render/draw2d";
-import { Renderer, type Lookup } from "./render/renderer";
+import { Renderer, type Lookup, type LutData } from "./render/renderer";
 import { getMedia, projectDuration } from "./timeline";
 import type { Project, Us } from "./types";
+
+async function ensureFont(family: string, bold: boolean, italic: boolean, text: string) {
+  if (typeof document === "undefined" || !document.fonts) return;
+  const spec = `${italic ? "italic " : ""}${bold ? 700 : 400} 32px "${family}"`;
+  if (!document.fonts.check(spec, text || "A")) await document.fonts.load(spec, text || "A").catch(() => undefined);
+}
 
 export class FrameProvider {
   private frames = new Map<string, VideoSample | null>();
   private bitmaps = new Map<string, ImageBitmap>();
   private icons = new Map<string, HTMLImageElement>();
+  private luts = new Map<string, LutData>();
+  private runtime: MediaRuntime;
+  private keyPrefix: string;
   readonly lookup: Lookup = {
     video: (id) => this.frames.get(id) ?? null,
     image: (id) => this.bitmaps.get(id) ?? null,
     icon: (name, color) => this.icons.get(`${name}|${color}`) ?? null,
+    lut: (id) => this.luts.get(id) ?? null,
   };
 
-  constructor(private runtime: MediaRuntime, private keyPrefix = "") {}
+  constructor(runtime: MediaRuntime, keyPrefix = "") {
+    this.runtime = runtime;
+    this.keyPrefix = keyPrefix;
+  }
 
   /** Load everything the layers need. `sequential` = playback / export (decode forward). */
   async prepare(p: Project, layers: Layer[], sequential: boolean) {
@@ -30,14 +43,29 @@ export class FrameProvider {
       if (l.kind === "clip") clips.push(l);
       else clips.push(l.a, l.b);
     }
-    // The blurred background reads the main-track clip, which is already in the list.
     const keep = new Set<string>();
-    await Promise.all(
-      clips.map(async (l) => {
+    const bg = p.settings.background;
+    const jobs: Promise<void>[] = [];
+    if (bg.kind === "image" && !this.bitmaps.has(bg.mediaId)) {
+      const m = getMedia(p, bg.mediaId);
+      if (m)
+        jobs.push(
+          this.runtime.bitmap(m).then((bmp) => {
+            if (bmp) this.bitmaps.set(m.id, bmp);
+          }),
+        );
+    }
+    jobs.push(
+      ...clips.map(async (l) => {
         const c = l.clip;
         if (c.type === "media") {
           const media = getMedia(p, c.mediaId);
           if (!media) return;
+          if (c.lut && !this.luts.has(c.lut.id)) {
+            const item = p.luts.find((x) => x.id === c.lut!.id);
+            const data = item ? await this.runtime.lut(item) : null;
+            if (data) this.luts.set(item!.id, data);
+          }
           if (media.kind === "image") {
             if (!this.bitmaps.has(media.id)) {
               const bmp = await this.runtime.bitmap(media);
@@ -51,18 +79,24 @@ export class FrameProvider {
           const reader = await this.runtime.reader(key, media);
           const frame = reader ? await reader.frameAt(l.sourceTime / 1_000_000, sequential) : null;
           this.frames.set(c.id, frame);
-        } else if (c.type === "text" && typeof document !== "undefined" && document.fonts) {
-          const spec = `${c.style.italic ? "italic " : ""}${c.style.bold ? 700 : 400} 32px "${c.style.font}"`;
-          if (!document.fonts.check(spec, c.text)) await document.fonts.load(spec, c.text).catch(() => undefined);
-        } else if (c.type === "element" && c.element.kind === "icon") {
-          const k = `${c.element.name}|${c.element.color}`;
-          if (!this.icons.has(k)) {
-            const img = await loadIcon(c.element.name, c.element.color);
-            if (img) this.icons.set(k, img);
-          }
+        } else if (c.type === "text") {
+          await ensureFont(c.style.font, c.style.bold || c.style.rich, c.style.italic || c.style.rich, c.text);
+        } else if (c.type === "caption") {
+          const s = l.track.captionStyle;
+          if (s) await ensureFont(s.font, s.bold, false, c.text);
+        } else if (c.type === "element") {
+          if (c.element.kind === "icon") {
+            const k = `${c.element.name}|${c.element.color}`;
+            if (!this.icons.has(k)) {
+              const img = await loadIcon(c.element.name, c.element.color);
+              if (img) this.icons.set(k, img);
+            }
+          } else if (c.element.kind === "countdown") await ensureFont(c.element.font, true, false, "0123456789");
+          else if (c.element.kind === "sticker") await ensureFont("Poppins", true, false, c.element.text);
         }
       }),
     );
+    await Promise.all(jobs);
     // Readers for clips that left the screen are released (frees decoders).
     await this.runtime.releaseExcept(keep, this.keyPrefix);
     for (const id of [...this.frames.keys()]) if (!keep.has(this.keyPrefix + id)) this.frames.delete(id);
@@ -70,6 +104,10 @@ export class FrameProvider {
 
   forgetImage(mediaId: string) {
     this.bitmaps.delete(mediaId);
+  }
+
+  forgetLut(id: string) {
+    this.luts.delete(id);
   }
 }
 
@@ -83,6 +121,8 @@ export type PlayerEvents = {
 export class Player {
   readonly frames: FrameProvider;
   readonly audio: AudioPreview;
+  readonly renderer: Renderer;
+  private events: PlayerEvents;
   private project: Project | null = null;
   private time: Us = 0;
   private playing = false;
@@ -90,13 +130,12 @@ export class Player {
   private busy = false;
   private pending: { t: Us; sequential: boolean } | null = null;
   private endAt: Us = 0;
-  private loopFrom: Us | null = null;
+  /** Mute the project sound (while recording a voice over). */
+  muted = false;
 
-  constructor(
-    readonly renderer: Renderer,
-    private runtime: MediaRuntime,
-    private events: PlayerEvents,
-  ) {
+  constructor(renderer: Renderer, runtime: MediaRuntime, events: PlayerEvents) {
+    this.renderer = renderer;
+    this.events = events;
     this.frames = new FrameProvider(runtime, "preview:");
     this.audio = new AudioPreview(runtime);
   }
@@ -142,7 +181,7 @@ export class Player {
         const p = this.project;
         const layers = layersAt(p, t);
         await this.frames.prepare(p, layers, sequential);
-        this.renderer.render(p, layers, this.frames.lookup);
+        this.renderer.render(p, layers, this.frames.lookup, t / 1_000_000);
         this.events.onRendered?.();
       }
     } catch (e) {
@@ -155,9 +194,8 @@ export class Player {
   async play(range?: { from: Us; to: Us }) {
     if (!this.project) return;
     const duration = projectDuration(this.project);
-    if (duration <= 0) return;
     this.endAt = range?.to ?? duration;
-    this.loopFrom = null;
+    if (this.endAt <= 0) return;
     let from = range?.from ?? this.time;
     if (from >= this.endAt - 10_000) from = 0;
     this.playing = true;
@@ -165,10 +203,20 @@ export class Player {
     await this.startPlayback(from);
   }
 
+  /** Play past the end of the project (for recording over silence), up to `until`. */
+  async playThrough(until: Us) {
+    if (!this.project) return;
+    this.endAt = until;
+    this.playing = true;
+    this.events.onPlayingChange(true);
+    await this.startPlayback(this.time);
+  }
+
   private async startPlayback(from: Us) {
     if (!this.project) return;
     cancelAnimationFrame(this.raf);
     this.time = from;
+    this.audio.setVolume(this.muted ? 0 : 1);
     await this.audio.start(this.project, from);
     const tick = () => {
       if (!this.playing) return;

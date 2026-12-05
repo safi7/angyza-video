@@ -37,6 +37,11 @@ export async function SiteFooter() {
           <p className="text-sm font-semibold">{t("footer.angyza")}</p>
           <ul className="mt-3 space-y-2 text-sm text-muted">
             <li>
+              <Link href="/templates" className="hover:text-ink">
+                {t("nav.templates")}
+              </Link>
+            </li>
+            <li>
               <a href={docsUrl} className="hover:text-ink">
                 {t("footer.help")}
               </a>
