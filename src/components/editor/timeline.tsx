@@ -60,6 +60,7 @@ import {
 import type { Clip, MediaItem, Project, Track } from "@/engine/types";
 import { trackEdit } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
+import { useToast } from "@/components/ui/toast";
 import { IconButton } from "./controls";
 
 const RULER_H = 26;
@@ -68,7 +69,7 @@ const ROW: Record<Track["kind"], number> = { visual: 58, audio: 46, caption: 38 
 export const MEDIA_DRAG_TYPE = "application/x-angcut-media";
 
 type Drag =
-  | { mode: "move"; ids: string[]; x0: number; base: Project; lead: string; last: { delta: number; shift: number } }
+  | { mode: "move"; ids: string[]; x0: number; y0: number; at: number; moved: boolean; base: Project; lead: string; last: { delta: number; shift: number } }
   | { mode: "trim-start" | "trim-end"; id: string; base: Project; x0: number }
   | { mode: "slip" | "slide"; id: string; base: Project; x0: number }
   | { mode: "key"; id: string; from: number; x0: number; base: Project }
@@ -79,6 +80,7 @@ const MODES: TrimMode[] = ["select", "ripple", "roll", "slip", "slide"];
 
 export function Timeline() {
   const t = useTranslations("editor");
+  const toast = useToast();
   const project = useEditor((s) => s.project);
   const zoom = useEditor((s) => s.zoom);
   const snapping = useEditor((s) => s.snapping);
@@ -129,6 +131,8 @@ export function Timeline() {
       }
       const dx = ((e.clientX - d.x0) / zoom) * 1_000_000;
       if (d.mode === "move") {
+        if (!d.moved && Math.abs(e.clientX - d.x0) <= 3 && Math.abs(e.clientY - d.y0) <= 3) return;
+        d.moved = true;
         const lead = d.base.clips.find((c) => c.id === d.lead)!;
         let delta = dx;
         if (s.snapping) {
@@ -218,6 +222,12 @@ export function Timeline() {
     const d = drag.current;
     drag.current = null;
     const s = useEditor.getState();
+    // A click on a clip, with no drag, puts the pink line where you clicked.
+    if (d?.mode === "move" && !d.moved) {
+      s.set({ gestureBase: null });
+      seek(d.at);
+      return;
+    }
     if (d && d.mode !== "scrub") {
       s.update((draft) => pruneTracks(draft as Project), { history: false });
       s.endGesture();
@@ -263,7 +273,7 @@ export function Timeline() {
     if (edge) beginDrag({ mode: edge === "start" ? "trim-start" : "trim-end", id: clip.id, base: p, x0: e.clientX });
     else if (s.trimMode === "slip" && clip.type === "media") beginDrag({ mode: "slip", id: clip.id, base: p, x0: e.clientX });
     else if (s.trimMode === "slide") beginDrag({ mode: "slide", id: clip.id, base: p, x0: e.clientX });
-    else beginDrag({ mode: "move", ids: withGroups(p, ids), x0: e.clientX, base: p, lead: clip.id, last: { delta: 0, shift: 0 } });
+    else beginDrag({ mode: "move", ids: withGroups(p, ids), x0: e.clientX, y0: e.clientY, at: xToTime(e.clientX), moved: false, base: p, lead: clip.id, last: { delta: 0, shift: 0 } });
   };
 
   const onKeyDown = (e: RPointerEvent, clip: Clip, local: number) => {
@@ -327,7 +337,15 @@ export function Timeline() {
   return (
     <div className="flex h-full min-h-0 flex-col border-t border-night-border bg-night">
       <div className="flex h-10 shrink-0 items-center gap-0.5 overflow-x-auto border-b border-night-border px-2">
-        <IconButton icon={Scissors} label={t("timeline.split")} onClick={split} size="sm" shortcut="S" />
+        <IconButton
+          icon={Scissors}
+          label={t("timeline.split")}
+          onClick={() => {
+            if (!split()) toast({ title: t("timeline.splitMiss"), description: t("timeline.splitMissHint") });
+          }}
+          size="sm"
+          shortcut="S"
+        />
         <IconButton icon={Trash2} label={t("timeline.delete")} onClick={() => removeSelected(false)} disabled={!selection.length} size="sm" shortcut="Delete" />
         <IconButton icon={ArrowLeftToLine} label={t("timeline.rippleDelete")} onClick={() => removeSelected(true)} disabled={!selection.length} size="sm" shortcut="Shift+Delete" />
         <IconButton icon={Copy} label={t("timeline.duplicate")} onClick={duplicateSelected} disabled={!selection.length} size="sm" shortcut="Ctrl+D" />
@@ -382,7 +400,20 @@ export function Timeline() {
             }}
           />
           {project.tracks.map((track) => (
-            <TrackRow key={track.id} track={track} project={project} zoom={zoom} selection={selection} onClipDown={onClipDown} onKeyDown={onKeyDown} />
+            <TrackRow
+              key={track.id}
+              track={track}
+              project={project}
+              zoom={zoom}
+              selection={selection}
+              onClipDown={onClipDown}
+              onKeyDown={onKeyDown}
+              onLaneDown={(e) => {
+                useEditor.getState().select([]);
+                seek(xToTime(e.clientX));
+                beginDrag({ mode: "scrub" });
+              }}
+            />
           ))}
           <Playhead zoom={zoom} />
           {dropHint != null ? <div className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-sunset-1" style={{ left: HEAD_W + (dropHint / 1_000_000) * zoom }} /> : null}
@@ -457,6 +488,7 @@ function TrackRow({
   selection,
   onClipDown,
   onKeyDown,
+  onLaneDown,
 }: {
   track: Track;
   project: Project;
@@ -464,6 +496,7 @@ function TrackRow({
   selection: string[];
   onClipDown: (e: RPointerEvent, clip: Clip, edge?: "start" | "end") => void;
   onKeyDown: (e: RPointerEvent, clip: Clip, local: number) => void;
+  onLaneDown: (e: RPointerEvent) => void;
 }) {
   const t = useTranslations("editor");
   const clips = project.clips.filter((c) => c.trackId === track.id);
@@ -491,7 +524,13 @@ function TrackRow({
         ) : null}
         <IconButton icon={track.locked ? Lock : LockOpen} label={track.locked ? t("timeline.unlockTrack") : t("timeline.lockTrack")} active={track.locked} onClick={() => setTrack({ locked: !track.locked })} size="sm" className="size-6" />
       </div>
-      <div className={cn("relative flex-1", track.hidden && "opacity-40", track.locked && "bg-[repeating-linear-gradient(135deg,transparent_0_6px,var(--night-border)_6px_7px)]")}>
+      <div
+        className={cn("relative flex-1", track.hidden && "opacity-40", track.locked && "bg-[repeating-linear-gradient(135deg,transparent_0_6px,var(--night-border)_6px_7px)]")}
+        onPointerDown={(e) => {
+          if (e.button !== 0) return;
+          onLaneDown(e);
+        }}
+      >
         {clips.map((c) => (
           <ClipBlock
             key={c.id}

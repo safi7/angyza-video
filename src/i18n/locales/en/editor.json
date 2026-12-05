@@ -76,6 +76,8 @@
   },
   "timeline": {
     "split": "Split at playhead",
+    "splitMiss": "The pink line is not on the clip.",
+    "splitMissHint": "Click the clip where you want the cut, away from its edges, then click the scissors again.",
     "delete": "Delete",
     "rippleDelete": "Delete and close gap",
     "duplicate": "Duplicate",

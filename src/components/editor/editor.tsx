@@ -212,7 +212,11 @@ export function Editor() {
       const MODE_KEYS: Record<string, TrimMode> = { v: "select", b: "ripple", r: "roll", y: "slip", u: "slide" };
       if (MODE_KEYS[k.toLowerCase()]) return handled(), useEditor.setState({ trimMode: MODE_KEYS[k.toLowerCase()]! });
       if (k === "j" || k === "J") return handled(), stepFrames(-Math.round((s.project?.settings.fps ?? 30) / 2));
-      if (k === "s" || k === "S") return handled(), split();
+      if (k === "s" || k === "S") {
+        handled();
+        if (!split()) toast({ title: t("timeline.splitMiss"), description: t("timeline.splitMissHint") });
+        return;
+      }
       if (k === "Delete" || k === "Backspace") return handled(), removeSelected(e.shiftKey);
       if (k === "ArrowLeft") return handled(), e.shiftKey ? seek(s.time - 1_000_000) : stepFrames(-1);
       if (k === "ArrowRight") return handled(), e.shiftKey ? seek(s.time + 1_000_000) : stepFrames(1);
@@ -230,7 +234,7 @@ export function Editor() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [t, toast]);
 
   if (ok === false) {
     return (

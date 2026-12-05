@@ -64,13 +64,17 @@ export function togglePlay() {
   player.toggle();
 }
 
+/** Split at the playhead. Returns false when the pink line is not on a clip, away from its edges. */
 export function split() {
   const { time, selection } = S();
   let created: string[] = [];
   S().update((d) => {
     created = splitAt(d as Project, time, selection.length ? selection : undefined);
   });
-  if (created.length) trackEdit("split");
+  if (!created.length) return false;
+  S().select(created);
+  trackEdit("split");
+  return true;
 }
 
 export function removeSelected(ripple = false) {
