@@ -1,7 +1,7 @@
 /**
  * Builds a reversed copy of part of a video, off the main thread. Frames are decoded in short segments from the end
  * backwards (so only one segment is in memory at a time), re-encoded in reverse order, and the sound is reversed too.
- * The result streams straight into the browser's private storage (OPFS) when it can, else comes back as bytes.
+ * The finished file is handed back as bytes. The editor stores it in the browser's private storage.
  * Nothing leaves the device.
  */
 import {
@@ -17,33 +17,20 @@ import {
   Mp4OutputFormat,
   Output,
   QUALITY_HIGH,
-  StreamTarget,
   WebMOutputFormat,
   canEncodeAudio,
   canEncodeVideo,
-  type StreamTargetChunk,
 } from "mediabunny";
 
 export type ReverseRequest = { file: File; start: number; end: number; key: string };
 export type ReverseMessage =
   | { type: "progress"; value: number }
   | { type: "done"; key: string; mime: string; ext: string; bytes?: ArrayBuffer }
-  | { type: "error"; reason: "codec" | "memory" | "read" | "canceled" };
+  | { type: "error"; reason: "codec" | "memory" | "read" | "canceled"; detail?: string };
 
 let canceled = false;
 
 const post = (m: ReverseMessage, transfer: Transferable[] = []) => (self as unknown as { postMessage(m: ReverseMessage, t: Transferable[]): void }).postMessage(m, transfer);
-
-async function opfsWritable(key: string): Promise<FileSystemWritableFileStream | null> {
-  try {
-    const root = await navigator.storage.getDirectory();
-    const dir = await root.getDirectoryHandle("angcut-media", { create: true });
-    const handle = await dir.getFileHandle(key, { create: true });
-    return "createWritable" in handle ? await handle.createWritable() : null;
-  } catch {
-    return null;
-  }
-}
 
 async function run({ file, start, end, key }: ReverseRequest) {
   const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
@@ -51,8 +38,10 @@ async function run({ file, start, end, key }: ReverseRequest) {
   if (!video || !(await video.canDecode())) throw new Error("read");
   const audio = await input.getPrimaryAudioTrack();
   const audioOk = Boolean(audio && (await audio.canDecode()));
-  const width = await video.getDisplayWidth();
-  const height = await video.getDisplayHeight();
+  // H.264 needs even sizes. Phone videos are often rotated, and the displayed size can be odd.
+  const even = (n: number) => Math.max(2, 2 * Math.round(n / 2));
+  const width = even(await video.getDisplayWidth());
+  const height = even(await video.getDisplayHeight());
   const stats = await video.computePacketStats(200).catch(() => null);
   const fps = Math.min(120, Math.max(1, stats?.averagePacketRate || 30));
 
@@ -61,11 +50,13 @@ async function run({ file, start, end, key }: ReverseRequest) {
   if (!codec) throw new Error("codec");
   const audioCodec = audioOk ? (mp4 ? ((await canEncodeAudio("aac")) ? "aac" : null) : (await canEncodeAudio("opus")) ? "opus" : null) : null;
 
-  const writable = await opfsWritable(key);
-  const target = writable ? new StreamTarget(writable as unknown as WritableStream<StreamTargetChunk>, { chunked: true }) : new BufferTarget();
-  const output = new Output({ format: mp4 ? new Mp4OutputFormat({ fastStart: false }) : new WebMOutputFormat(), target });
+  // Keep the finished file in memory and hand the bytes back. Streaming into private storage with seeking
+  // produced files the editor could not open (common for rotated phone videos).
+  const target = new BufferTarget();
+  const output = new Output({ format: mp4 ? new Mp4OutputFormat({ fastStart: "in-memory" }) : new WebMOutputFormat(), target });
   const canvas = new OffscreenCanvas(width, height);
-  const ctx = canvas.getContext("2d")!;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("read");
   const videoSource = new CanvasSource(canvas, { codec, bitrate: QUALITY_HIGH, keyFrameInterval: 1 });
   output.addVideoTrack(videoSource, { frameRate: fps });
   const audioSource = audioCodec ? new AudioSampleSource({ codec: audioCodec, bitrate: 192_000 }) : null;
@@ -77,30 +68,32 @@ async function run({ file, start, end, key }: ReverseRequest) {
   const perFrame = width * height * 4;
   const framesPerSegment = Math.max(4, Math.min(30, Math.floor((250 * 1024 * 1024) / perFrame)));
   const segment = framesPerSegment / fps;
-  const sink = new CanvasSink(video, { poolSize: 0 });
+  const sink = new CanvasSink(video, { poolSize: 0, width, height, fit: "fill" });
 
   try {
     let done = 0;
+    let outTs = 0;
     for (let segEnd = end; segEnd > start + 1e-4; segEnd -= segment) {
       if (canceled) throw new Error("canceled");
       const segStart = Math.max(start, segEnd - segment);
-      const frames: { canvas: OffscreenCanvas | HTMLCanvasElement; timestamp: number; duration: number }[] = [];
+      // Half-open window so a frame on the boundary is not encoded twice. Timestamps step forward from 0;
+      // mapping them as `end - frameEnd` repeated the same timestamp at each segment join.
+      const frames: { canvas: OffscreenCanvas | HTMLCanvasElement; duration: number }[] = [];
       for await (const wc of sink.canvases(segStart, segEnd)) {
-        if (wc.timestamp >= segEnd - 1e-6) break;
-        if (wc.timestamp + wc.duration <= segStart + 1e-6) continue;
-        frames.push({ canvas: wc.canvas, timestamp: wc.timestamp, duration: wc.duration || 1 / fps });
+        if (wc.timestamp < segStart - 1e-4 || wc.timestamp >= segEnd - 1e-6) continue;
+        frames.push({ canvas: wc.canvas, duration: wc.duration || 1 / fps });
       }
       for (let i = frames.length - 1; i >= 0; i--) {
         const f = frames[i]!;
-        const fEnd = Math.min(end, f.timestamp + f.duration);
-        const ts = Math.max(0, end - fEnd);
+        const duration = Math.max(1 / fps / 4, Math.min(f.duration, 1));
         ctx.drawImage(f.canvas as CanvasImageSource, 0, 0, width, height);
-        await videoSource.add(ts, Math.max(1 / fps / 4, Math.min(f.duration, fEnd - Math.max(start, f.timestamp))));
+        await videoSource.add(outTs, duration);
+        outTs += duration;
       }
-      frames.length = 0;
       done += segEnd - segStart;
       post({ type: "progress", value: Math.min(0.95, (done / total) * (audioSource ? 0.85 : 0.95)) });
     }
+    if (outTs <= 0) throw new Error("read");
 
     if (audioSource && audio) {
       // Sound: read the range, reverse every channel, write it in 1 s pieces.
@@ -149,10 +142,9 @@ async function run({ file, start, end, key }: ReverseRequest) {
     await output.finalize();
     const mime = mp4 ? "video/mp4" : "video/webm";
     const ext = mp4 ? "mp4" : "webm";
-    if (target instanceof BufferTarget) {
-      const bytes = target.buffer!;
-      post({ type: "done", key, mime, ext, bytes }, [bytes]);
-    } else post({ type: "done", key, mime, ext });
+    const bytes = target.buffer;
+    if (!bytes) throw new Error("read");
+    post({ type: "done", key, mime, ext, bytes }, [bytes]);
   } catch (e) {
     await output.cancel().catch(() => undefined);
     throw e;
@@ -169,6 +161,6 @@ self.onmessage = (e: MessageEvent<ReverseRequest | { type: "cancel" }>) => {
   canceled = false;
   run(e.data as ReverseRequest).catch((err: unknown) => {
     const msg = err instanceof Error ? err.message : "";
-    post({ type: "error", reason: msg === "canceled" ? "canceled" : msg === "codec" ? "codec" : err instanceof RangeError ? "memory" : "read" });
+    post({ type: "error", reason: msg === "canceled" ? "canceled" : msg === "codec" ? "codec" : err instanceof RangeError ? "memory" : "read", detail: msg.slice(0, 400) });
   });
 };

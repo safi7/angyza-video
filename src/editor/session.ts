@@ -245,15 +245,25 @@ export async function toggleReverse(clipId: string, onProgress?: (f: number) => 
     reverseWorker ??= new Worker(new URL("../engine/media/reverse.worker.ts", import.meta.url), { type: "module" });
     const worker = reverseWorker;
     const started = performance.now();
-    const result = await new Promise<ReverseMessage>((resolve) => {
-      worker.onmessage = (e: MessageEvent<ReverseMessage>) => {
-        if (e.data.type === "progress") onProgress?.(e.data.value);
-        else resolve(e.data);
-      };
-      worker.onerror = () => resolve({ type: "error", reason: "read" });
-      worker.postMessage({ file, start: from / 1_000_000, end: to / 1_000_000, key } satisfies ReverseRequest);
-    });
+    let result: ReverseMessage;
+    try {
+      result = await new Promise<ReverseMessage>((resolve) => {
+        worker.onmessage = (e: MessageEvent<ReverseMessage>) => {
+          if (e.data.type === "progress") onProgress?.(e.data.value);
+          else resolve(e.data);
+        };
+        worker.onerror = () => {
+          reverseWorker = null;
+          resolve({ type: "error", reason: "read" });
+        };
+        worker.postMessage({ file, start: from / 1_000_000, end: to / 1_000_000, key } satisfies ReverseRequest);
+      });
+    } catch {
+      reverseWorker = null;
+      return "error";
+    }
     if (result.type !== "done") {
+      reverseWorker = null;
       trackVideo("video_tool_used", { tool: "reverse", reason: result.type === "error" ? result.reason : "unknown" });
       return "error";
     }
