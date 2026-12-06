@@ -38,6 +38,7 @@ import { getPlayer } from "@/editor/player-ref";
 import { getRuntime, importFiles } from "@/editor/session";
 import { useEditor, type TrimMode } from "@/editor/store";
 import { keyTimes, moveKeysAt } from "@/engine/keyframes";
+import { onClipKeyDown, tabStopId } from "./timeline-keys";
 import { sourceOffset } from "@/engine/speed";
 import {
   addMediaToTimeline,
@@ -63,7 +64,7 @@ import type { Clip, MediaItem, Project, Track } from "@/engine/types";
 import { trackEdit } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/components/ui/toast";
-import { IconButton, Tooltip } from "./controls";
+import { formatTime, IconButton, Tooltip } from "./controls";
 import { useLayout } from "./use-layout";
 
 const RULER_H = 26;
@@ -363,9 +364,13 @@ export function Timeline() {
   const compound = Boolean(one && isCompound(project, one));
   const canDetach = one?.type === "media" && !one.audioMuted && getMedia(project, one.mediaId)?.kind === "video" && getMedia(project, one.mediaId)?.hasAudio;
   const grouped = selection.some((id) => project.clips.find((c) => c.id === id)?.groupId);
+  const tabStop = tabStopId(project.clips, project.tracks.map((tr) => tr.id), selection);
 
   return (
     <div className="flex h-full min-h-0 flex-col border-t border-night-border bg-night">
+      <p id="timeline-keys-help" className="sr-only">
+        {t("timeline.keysHelp")}
+      </p>
       <div className="flex h-10 shrink-0 items-center gap-0.5 overflow-x-auto border-b border-night-border px-2">
         <IconButton
           icon={Scissors}
@@ -418,7 +423,12 @@ export function Timeline() {
       </div>
       <div
         ref={scrollRef}
-        className="relative min-h-0 flex-1 overflow-auto"
+        data-timeline
+        tabIndex={-1}
+        role="group"
+        aria-label={t("timeline.label")}
+        aria-describedby="timeline-keys-help"
+        className="relative min-h-0 flex-1 overflow-auto outline-none"
         dir="ltr"
         onDragOver={(e) => {
           e.preventDefault();
@@ -445,6 +455,7 @@ export function Timeline() {
               project={project}
               zoom={zoom}
               selection={selection}
+              tabStop={tabStop}
               onClipDown={onClipDown}
               onKeyDown={onKeyDown}
               onLaneDown={(e) => {
@@ -543,6 +554,7 @@ function TrackRow({
   project,
   zoom,
   selection,
+  tabStop,
   onClipDown,
   onKeyDown,
   onLaneDown,
@@ -551,6 +563,7 @@ function TrackRow({
   project: Project;
   zoom: number;
   selection: string[];
+  tabStop?: string;
   onClipDown: (e: RPointerEvent, clip: Clip, edge?: "start" | "end") => void;
   onKeyDown: (e: RPointerEvent, clip: Clip, local: number) => void;
   onLaneDown: (e: RPointerEvent) => void;
@@ -596,6 +609,7 @@ function TrackRow({
             zoom={zoom}
             height={h}
             selected={selection.includes(c.id)}
+            tabStop={tabStop === c.id}
             locked={track.locked}
             onDown={onClipDown}
             onKeyDown={onKeyDown}
@@ -612,6 +626,7 @@ const ClipBlock = memo(function ClipBlock({
   zoom,
   height,
   selected,
+  tabStop,
   locked,
   onDown,
   onKeyDown,
@@ -621,6 +636,7 @@ const ClipBlock = memo(function ClipBlock({
   zoom: number;
   height: number;
   selected: boolean;
+  tabStop: boolean;
   locked: boolean;
   onDown: (e: RPointerEvent, clip: Clip, edge?: "start" | "end") => void;
   onKeyDown: (e: RPointerEvent, clip: Clip, local: number) => void;
@@ -673,10 +689,18 @@ const ClipBlock = memo(function ClipBlock({
   return (
     <div
       role="button"
-      tabIndex={-1}
-      aria-label={name}
+      data-clip-id={clip.id}
+      tabIndex={tabStop ? 0 : -1}
+      aria-roledescription={t("timeline.clipRole")}
+      aria-label={t("timeline.clipLabel", { name, start: formatTime(clip.start), end: formatTime(clip.start + clip.duration) })}
+      aria-describedby="timeline-keys-help"
       aria-pressed={selected}
       onPointerDown={(e) => onDown(e, clip)}
+      onKeyDown={(e) => onClipKeyDown(e, clip)}
+      onFocus={(e) => {
+        // Keyboard focus selects the clip, so S, Delete and the inspector act on it. Clicks select on pointer down.
+        if (!selected && e.currentTarget.matches(":focus-visible")) useEditor.getState().select([clip.id]);
+      }}
       className={cn(
         "group absolute top-1 bottom-1 overflow-hidden rounded-[8px] border text-surface select-none",
         locked ? "cursor-not-allowed" : "cursor-grab active:cursor-grabbing",
@@ -693,6 +717,7 @@ const ClipBlock = memo(function ClipBlock({
         <Icon className="size-3 shrink-0" aria-hidden="true" />
         <span className="truncate">{name}</span>
         {clip.type === "media" && clip.reversed ? <span className="shrink-0 rounded bg-ink/60 px-1">{t("reverse.badge")}</span> : null}
+        {clip.type === "media" && clip.stabilize && clip.stabilize.mediaId === clip.mediaId ? <span className="shrink-0 rounded bg-ink/60 px-1">{t("smart.stabilize.badge")}</span> : null}
         {clip.type === "media" && (clip.speed !== 1 || clip.speedCurve) ? <span className="ms-auto shrink-0 rounded bg-ink/60 px-1">{clip.speedCurve ? t("speed.badge") : `${Math.round(clip.speed * 100) / 100}x`}</span> : null}
       </div>
       {clip.transitionIn ? <span className="pointer-events-none absolute inset-y-0 start-0 w-2 bg-surface/60" title={t(`transitions.${clip.transitionIn.type}`)} /> : null}

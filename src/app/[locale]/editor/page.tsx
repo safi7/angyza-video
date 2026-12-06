@@ -19,12 +19,12 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   setRequestLocale(locale);
   const t = await getTranslations("editorPage");
   return (
-    <>
+    <main>
       <h1 className="sr-only">{t("title")}</h1>
       <Suspense fallback={<EditorFallback label={t("loading")} />}>
         <EditorLoader />
       </Suspense>
-    </>
+    </main>
   );
 }
 

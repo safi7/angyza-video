@@ -395,7 +395,7 @@ parameters, so new events need no GTM change. Add the parameter names as data-la
 | `video_project_opened` | Existing project opened | `storage` (local, cloud) |
 | `video_project_saved` | Cloud save, first per session plus every 10th | `storage` |
 | `video_project_file` | Project file exported / imported | `action` |
-| `video_media_imported` | Files added | `kind` (video, audio, image, gif), `count`, `duration_bucket`, `format` (mp4, mov, ...) |
+| `video_media_imported` | Files added | `kind` (video, audio, image, gif), `count`, `duration_bucket`, `format` (mp4, mov, ...), `first` |
 | `video_media_import_failed` | A file is rejected | `kind`, `reason` |
 | `video_recording` | Screen / webcam / mic recording started or finished | `source`, `action`, `duration_bucket` |
 | `video_edit` | Any timeline edit | `action` (split, trim, delete, ripple_delete, duplicate, move, detach_audio, ...) |
@@ -407,13 +407,16 @@ parameters, so new events need no GTM change. Add the parameter names as data-la
 | `video_keyframe_added` | | `property` |
 | `video_aspect_changed` | | `ratio`, `platform` |
 | `video_captions` | Captions created | `method` (manual, import, auto), `language`, `status` |
-| `video_smart_tool` | Silence removal, scene detect, background removal, noise reduction, beat detect, reframe | `tool`, `status`, `duration_bucket` |
+| `video_smart_tool` | Silence removal, scene detect, background removal, noise reduction, beat detect, reframe, face blur, stabilize, motion tracking, text to speech | `tool`, `status`, `duration_bucket` |
 | `video_model_download` | An in-browser model downloads the first time | `model`, `status` |
 | `video_panel_opened` | Left panel tab opened | `panel` |
 | `video_template_used` | | `template` |
 | `video_library_opened` / `video_library_item_added` | | `count_bucket` |
+| `video_stock_added` | One of AngCut's own music tracks or sound effects added | `kind` (music, sfx), `preset` (item id) |
 | `video_export_started` | | `format`, `resolution`, `fps`, `ratio`, `duration_bucket`, `engine` (webcodecs, wasm) |
-| `video_export_completed` | Key event | same plus `speed_ratio_bucket`, `size_bucket` |
+| `video_export_completed` | Key event | same plus `speed_ratio_bucket`, `speed_ratio` (number), `size_bucket`, `device`, `first` |
+| `video_editor_ready` | Project open and painted (time to interactive) | `metric` (ready), `metric_value` (ms), `device`, `storage` |
+| `video_web_vital` | Core Web Vital on a public page | `metric`, `metric_value`, `rating`, `page` (type), `device` |
 | `video_export_failed` / `video_export_cancelled` | | `format`, `reason` |
 | `video_audio_extracted` | | `format` |
 | `video_shortcuts_opened` | | none |

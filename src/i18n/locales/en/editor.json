@@ -128,7 +128,11 @@
       "soloTrack": "Plays only this track's sound.",
       "hideTrack": "Hides this track from the video.",
       "lockTrack": "Stops clips on this track from being changed."
-    }
+    },
+    "label": "Timeline",
+    "clipRole": "clip",
+    "clipLabel": "{name}, {start} to {end}",
+    "keysHelp": "Use the arrow keys to move between clips. Comma and period move the clip by one frame, with Shift by one second. Q and W trim the start or end to the pink line. S splits, Delete removes, Enter moves the pink line to the clip."
   },
   "panels": {
     "label": "Panels",
@@ -516,7 +520,11 @@
     "marker": "Add a marker",
     "markerJump": "Previous or next marker",
     "trimModes": "Select, ripple, roll, slip, slide",
-    "selectAfter": "Select everything after the playhead"
+    "selectAfter": "Select everything after the playhead",
+    "clipFocus": "Go to the timeline, then move between clips",
+    "nudge": "Move the clip 1 frame (Shift: 1 second)",
+    "trimToPlayhead": "Trim clip start or end to the playhead",
+    "jumpToClip": "Move the playhead to the clip"
   },
   "task": {
     "addFirst": "Add your video first: drop it on the preview or press Add files.",
@@ -968,7 +976,7 @@
     "fileVoiceover": "Voice over",
     "errors": {
       "denied": "Permission was denied. Allow the camera, microphone or screen in your browser's site settings and try again.",
-      "unsupported": "This browser can't record here. Use a recent Chrome or Edge on a computer.",
+      "unsupported": "This browser can't record here. Use a recent Chrome, Edge, Firefox or Safari on a computer.",
       "failed": "Recording couldn't start. Close other apps that use the camera or microphone and try again."
     }
   },
@@ -1064,7 +1072,8 @@
       "duck": "Listening for speech…",
       "cutout": "Removing the background…",
       "faces": "Looking for faces…",
-      "reframe": "Following the face…"
+      "reframe": "Following the face…",
+      "stabilize": "Measuring the shake…"
     },
     "pauses": {
       "title": "Remove pauses",
@@ -1172,6 +1181,56 @@
       "apply": "Reframe to 9:16",
       "done": "Reframed. The clip now follows the face.",
       "none": "No face found, so nothing was changed."
+    },
+    "stabilize": {
+      "title": "Stabilize",
+      "hint": "Smooths out shaky handheld video. It zooms in a little to hide the moving edges. Works best on one continuous shot; Strong smooths more and zooms in more.",
+      "reversed": "Turn off reverse and background removal first, then stabilize.",
+      "strength": "Strength",
+      "light": "Light",
+      "medium": "Medium",
+      "strong": "Strong",
+      "apply": "Stabilize",
+      "update": "Use this strength",
+      "off": "Turn off",
+      "done": "Stabilized. Play the clip to check it.",
+      "error": {
+        "no-video": "This clip has no video to stabilize.",
+        "read": "This video couldn't be read to stabilize it.",
+        "missing": "The file for this clip is missing. Add it again first.",
+        "reversed": "Turn off reverse and background removal first, then stabilize."
+      },
+      "badge": "Steady"
+    },
+    "track": {
+      "title": "Follow motion",
+      "hint": "Pick something that moves, like a face, a car or a ball. A blur, a text or a sticker follows it from the pink line to the end of the clip.",
+      "attach": "Add",
+      "kind": {
+        "blur": "Blur",
+        "text": "Text",
+        "sticker": "Sticker"
+      },
+      "pick": "Draw a box to follow",
+      "cancel": "Cancel",
+      "pickHelp": "Drag a box around what to follow. Press Esc to cancel.",
+      "tooSmall": "Drag a bigger box around the thing to follow.",
+      "defaultText": "Your text",
+      "working": "Following it…",
+      "done": {
+        "blur": "The blur follows it now. Play the clip to check.",
+        "text": "The text follows it now. Type your own words in the panel on the right.",
+        "sticker": "The sticker follows it now. Pick another emoji in the panel on the right."
+      },
+      "error": {
+        "no-video": "This clip has no video to follow.",
+        "read": "This video couldn't be read.",
+        "missing": "The file for this clip is missing. Add it again first.",
+        "reversed": "Turn off reverse and background removal first.",
+        "outside": "Put the pink line on this clip, then draw the box on it.",
+        "lost": "It couldn't be followed. Try a bigger box around something with clear detail."
+      },
+      "partly": "It was followed for {s} s, then lost (a cut, or it left the picture). Draw a new box there to go on."
     }
   },
   "autoCaptions": {
@@ -1307,5 +1366,75 @@
     "edit": "Edit",
     "settings": "Settings",
     "close": "Close"
+  },
+  "storage": {
+    "memoryOnly": "This browser won’t keep your files after you close the tab",
+    "memoryOnlyHint": "Your edits are saved. Next time AngCut will ask you to pick the same files again. Export before you close the tab to be safe."
+  },
+  "voice": {
+    "title": "Voice from text",
+    "hint": "Type what you want said and pick a voice. The speech is made in this browser and added at the playhead. English only for now.",
+    "textLabel": "Text to speak",
+    "placeholder": "Type the words to speak, in English",
+    "voiceLabel": "Voice",
+    "voices": {
+      "af_heart": "Heart (American, female)",
+      "am_michael": "Michael (American, male)",
+      "bf_emma": "Emma (British, female)",
+      "bm_george": "George (British, male)"
+    },
+    "speed": "Speed",
+    "make": "Make voice",
+    "cancel": "Cancel",
+    "speaking": "Making the voice…",
+    "downloading": "Downloading the voice model ({mb} MB, once)…",
+    "firstTime": "The first time, the voice model downloads once ({mb} MB). After that it works offline.",
+    "done": "Voice added: {s} s at the playhead",
+    "fileName": "Voice",
+    "error": {
+      "download": "Couldn't download the voice model. Check your connection and try again.",
+      "model": "Couldn't make the voice in this browser. Try Chrome or Edge.",
+      "empty": "Type some words first."
+    }
+  },
+  "stock": {
+    "title": "Free music and sounds",
+    "hint": "Made by AngCut. Press play to hear it, + to add it at the playhead.",
+    "music": "Music",
+    "sfx": "Sound effects",
+    "play": "Play {name}",
+    "stop": "Stop {name}",
+    "add": "Add {name}",
+    "added": "{name} added at the playhead",
+    "failed": "Couldn't make this sound in this browser.",
+    "licence": "Free to use in any video, also for work and monetised channels. No credit needed.",
+    "mood": {
+      "upbeat": "Upbeat",
+      "lofi": "Lo-fi",
+      "calm": "Calm",
+      "cinematic": "Cinematic",
+      "corporate": "Bright",
+      "hiphop": "Hip-hop"
+    },
+    "items": {
+      "sunny-steps": "Sunny Steps",
+      "late-night": "Late Night",
+      "calm-waters": "Calm Waters",
+      "big-moment": "Big Moment",
+      "clean-slate": "Clean Slate",
+      "street-pulse": "Street Pulse",
+      "whoosh": "Whoosh",
+      "swish": "Swish",
+      "pop": "Pop",
+      "click": "Click",
+      "ding": "Ding",
+      "chime": "Chime",
+      "riser": "Riser",
+      "impact": "Impact",
+      "glitch": "Glitch",
+      "shutter": "Camera shutter",
+      "typing": "Typing",
+      "success": "Success"
+    }
   }
 }

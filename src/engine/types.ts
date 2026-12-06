@@ -243,6 +243,24 @@ export type MediaClip = ClipBase & {
   reversed: { mediaId: string; in: Us } | null;
   /** Set while the clip plays a copy with the background removed: the original media and in-point, to turn it off. */
   cutout?: { mediaId: string; in: Us } | null;
+  /** Stabilization of shaky video (see engine/stabilize.ts). Applies only while the clip plays `mediaId`. */
+  stabilize?: Stabilization | null;
+};
+
+export type StabilizeStrength = "light" | "medium" | "strong";
+/**
+ * Per-frame correction in source time: from `from` (µs) at `rate` samples a second. `tx` / `ty` are fractions of the
+ * frame (as displayed, file rotation applied), `rot` radians; the frame is read through the correction at `zoom`.
+ */
+export type Stabilization = {
+  mediaId: string;
+  strength: StabilizeStrength;
+  from: Us;
+  rate: number;
+  zoom: number;
+  tx: number[];
+  ty: number[];
+  rot: number[];
 };
 
 export const TEXT_ANIM_IN = ["none", "typewriter", "words", "letters", "highlight", "bounce", "slide"] as const;

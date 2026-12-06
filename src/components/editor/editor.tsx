@@ -37,12 +37,12 @@ import { loadProject } from "@/engine/storage/projects";
 import { createProject, projectDuration } from "@/engine/timeline";
 import type { MediaItem } from "@/engine/types";
 import { DEFAULT_BACKGROUND } from "@/config/video-palette";
-import { trackVideo } from "@/lib/analytics";
+import { deviceClass, trackVideo } from "@/lib/analytics";
 import { hasSessionCookie } from "@/lib/supabase/cookie";
 import { openCloud } from "@/editor/cloud";
 import { addLibraryById } from "@/editor/library";
 import { TaskCard, ShortcutsDialog, TopBar } from "./chrome";
-import { ExportDialog } from "./export-dialog";
+import { ExportDialog, preloadEditorParts } from "./lazy";
 import { Inspector } from "./inspector";
 import { MobileBar, Sheet } from "./mobile";
 import { useLayout } from "./use-layout";
@@ -69,6 +69,14 @@ export function Editor() {
   const [dragging, setDragging] = useState(false);
   const [timelineH, setTimelineH] = useState(300);
   const layout = useLayout();
+  // The export dialog loads the first time it opens, then stays mounted (it keeps the chosen settings).
+  const exportOpen = useEditor((s) => s.exportOpen);
+  const [exportUsed, setExportUsed] = useState(false);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (exportOpen) setExportUsed(true);
+  }, [exportOpen]);
+  useEffect(() => preloadEditorParts(), []);
 
   // Load or create the project once (the ref stops React's development double run from doing it twice).
   const started = useRef(false);
@@ -149,6 +157,10 @@ export function Editor() {
       const exportPreset =
         tool === "to-gif" ? { kind: "gif" as const } : tool === "to-mp3" ? { kind: "audio" as const, format: "mp3" } : tool === "compress" ? { kind: "video" as const, compress: true } : tool === "convert" ? { kind: "video" as const } : {};
       useEditor.setState({ tool, panel, exportPreset });
+      // Time to interactive: from the start of navigation to the project open and painted (PRD 12, P75 < 2.5 s).
+      requestAnimationFrame(() =>
+        setTimeout(() => trackVideo("video_editor_ready", { metric: "ready", metric_value: Math.round(performance.now()), device: deviceClass(), storage: projectId ? "local" : "new" }), 0),
+      );
       const libraryParam = params.get("library");
       if (libraryParam) {
         // Opened from Angyza AI ("Edit in AngCut"): add that Library item and show the Library.
@@ -214,6 +226,13 @@ export function Editor() {
     if (!files || !files.length) return;
     showFailures(await importFiles([...files]));
   };
+
+  // Browsers without private file storage (some private windows) keep files only until the tab closes: say so once.
+  useEffect(() => {
+    return useEditor.subscribe((s, prev) => {
+      if (s.memoryOnly && !prev.memoryOnly) toast({ tone: "info", title: t("storage.memoryOnly"), description: t("storage.memoryOnlyHint") });
+    });
+  }, [t, toast]);
 
   // Keyboard shortcuts.
   useEffect(() => {
@@ -347,7 +366,7 @@ export function Editor() {
           </div>
         </div>
       ) : null}
-      <ExportDialog />
+      {exportUsed ? <ExportDialog /> : null}
       <ShortcutsDialog />
     </div>
   );

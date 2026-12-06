@@ -17,7 +17,7 @@ import { sourceAt, sourceOffset } from "@/engine/speed";
 import { saveProject } from "@/engine/storage/projects";
 import { addMediaToTimeline, insertFreeze, projectDuration, uid } from "@/engine/timeline";
 import type { FontItem, LutItem, MediaItem, Project, Us } from "@/engine/types";
-import { durationBucket, speedBucket, trackVideo } from "@/lib/analytics";
+import { durationBucket, firstTime, speedBucket, trackVideo } from "@/lib/analytics";
 import { useEditor } from "./store";
 
 let runtime: MediaRuntime | null = null;
@@ -53,7 +53,7 @@ export async function importFiles(files: File[], opts: { addToTimeline?: boolean
   for (const file of files) {
     try {
       const { item, file: stored } = await probeFile(file);
-      await putFile(item.storeKey, stored);
+      if ((await putFile(item.storeKey, stored)) === "memory" && !useEditor.getState().memoryOnly) useEditor.setState({ memoryOnly: true });
       rt.register(item, stored);
       const state = useEditor.getState();
       // First visual clip in an empty project: the canvas takes its shape, unless the user picked a size.
@@ -77,7 +77,7 @@ export async function importFiles(files: File[], opts: { addToTimeline?: boolean
       });
       if (matchCanvas) useEditor.setState({ canvasChosen: true });
       counts[item.kind] = (counts[item.kind] ?? 0) + 1;
-      trackVideo("video_media_imported", { kind: item.kind, count: 1, format: formatOf(file.name), duration_bucket: durationBucket(item.duration) });
+      trackVideo("video_media_imported", { kind: item.kind, count: 1, format: formatOf(file.name), duration_bucket: durationBucket(item.duration), first: firstTime("import") });
     } catch (e) {
       const reason = e instanceof ImportError ? e.reason : "read";
       failures.push({ name: file.name, reason });

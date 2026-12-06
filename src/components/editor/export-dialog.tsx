@@ -342,7 +342,7 @@ export function ExportDialog() {
             </button>
           )}
         </div>
-        <p className="px-5 pb-4 text-[11px] text-surface/45">{t("export.privacy")}</p>
+        <p className="px-5 pb-4 text-[11px] text-surface/65">{t("export.privacy")}</p>
       </div>
     </div>
   );

@@ -3,7 +3,6 @@
  * output scale, then uploaded as textures. Sizes in the project are "pixels at a 1080 px tall canvas" (`unit`),
  * so a title looks the same at any resolution. Animated text is redrawn per frame; static text is cached.
  */
-import { icons as lucideIcons } from "lucide";
 import { activeWord, wordsOf } from "../captions";
 import { ease } from "../keyframes";
 import type { CaptionClip, CaptionStyle, ElementClip, ShapeClip, StickerId, TextClip, TextStyle, Us } from "../types";
@@ -505,8 +504,12 @@ export function drawShape(clip: ShapeClip, projectW: number, projectH: number, k
 
 type IconNode = [string, Record<string, string | number>][];
 
-function iconSvg(name: string, color: string) {
-  const node = (lucideIcons as Record<string, IconNode>)[name];
+/** The icon set (about 1,500 icons) loads the first time an icon is drawn, not with the editor. */
+let iconSet: Promise<Record<string, IconNode>> | null = null;
+const loadIconSet = () => (iconSet ??= import("lucide").then((m) => m.icons as unknown as Record<string, IconNode>));
+
+async function iconSvg(name: string, color: string) {
+  const node = (await loadIconSet())[name];
   if (!node) return null;
   const inner = node
     .map(([tag, attrs]) => `<${tag} ${Object.entries(attrs).map(([k, v]) => `${k}="${String(v).replace(/"/g, "")}"`).join(" ")}/>`)
@@ -521,7 +524,7 @@ export function loadIcon(name: string, color: string) {
   let p = iconImages.get(key);
   if (!p) {
     p = (async () => {
-      const svg = iconSvg(name, color);
+      const svg = await iconSvg(name, color);
       if (!svg) return null;
       const img = new Image();
       img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;

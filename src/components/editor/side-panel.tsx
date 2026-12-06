@@ -75,8 +75,7 @@ import {
 } from "@/engine/types";
 import { trackVideo } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
-import { AutoCaptions } from "./auto-captions-panel";
-import { LibraryPanel } from "./library-panel";
+import { AutoCaptions, LibraryPanel, StockSounds, VoiceFromText } from "./lazy";
 import { ColorField, formatTime, PanelTitle, Select, SliderRow, SmallButton, Toggle } from "./controls";
 import { MEDIA_DRAG_TYPE } from "./timeline";
 
@@ -289,7 +288,7 @@ function MediaPanel({ onPickFiles }: { onPickFiles: () => void }) {
         {importing > 0 ? <p className="animate-pulse text-xs text-sunset-1">{t("media.importing", { n: importing })}</p> : null}
         <div className="flex items-center gap-2 rounded-card border border-night-border bg-surface/5 px-2.5">
           <Search className="size-3.5 text-surface/40" aria-hidden="true" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.stopPropagation()} placeholder={t("media.search")} aria-label={t("media.search")} className="w-full bg-transparent py-1.5 text-xs text-surface outline-none placeholder:text-surface/40" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.stopPropagation()} placeholder={t("media.search")} aria-label={t("media.search")} className="w-full bg-transparent py-1.5 text-xs text-surface outline-none placeholder:text-surface/60" />
         </div>
         <div className="flex items-center gap-1 text-[11px]">
           {(["all", "unused"] as const).map((f) => (
@@ -484,6 +483,8 @@ function AudioPanel({ onPickAudio }: { onPickAudio: () => void }) {
           {t("record.voiceover")}
         </SmallButton>
       </div>
+      <StockSounds />
+      <VoiceFromText />
       {audio.length ? (
         <ul className="grid gap-2 p-4">
           {audio.map((m) => (

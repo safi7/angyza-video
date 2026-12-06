@@ -1,6 +1,6 @@
 "use client";
 
-import { AudioLines, AudioWaveform, Loader2, Music2, ScanFace, Scissors, Smartphone, UserRound, Volume1 } from "lucide-react";
+import { AudioLines, AudioWaveform, Crosshair, Loader2, Music2, ScanFace, Scissors, Smartphone, UserRound, Vibrate, Volume1 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useToast } from "@/components/ui/toast";
@@ -25,12 +25,14 @@ import {
   type PauseResult,
   type SmartError,
 } from "@/editor/smart";
+import { pickTrackBox } from "@/editor/motion-track";
+import { cancelStabilize, removeStabilization, stabilizeClip, type StabilizeError } from "@/editor/stabilize";
 import { useEditor } from "@/editor/store";
 import { blurFaces, cancelVision, reframeVertical, toggleCutout, visionModelsReady, type VisionError } from "@/editor/vision";
 import { VISION_DOWNLOAD_MB } from "@/engine/ml/models";
 import type { SceneSensitivity, SilencePreset } from "@/engine/analysis";
 import { getMedia, mainTrack } from "@/engine/timeline";
-import { DENOISE_STRENGTHS, type DenoiseStrength, type MediaClip, type Project, type Us } from "@/engine/types";
+import { DENOISE_STRENGTHS, type DenoiseStrength, type MediaClip, type Project, type StabilizeStrength, type Us } from "@/engine/types";
 import { Chips, Section, SmallButton } from "./controls";
 
 const secs = (us: number) => `${(us / 1_000_000).toFixed(1)}s`;
@@ -44,7 +46,10 @@ export function SmartSection({ clip, project }: { clip: MediaClip; project: Proj
   const toast = useToast();
   const media = getMedia(project, clip.mediaId);
   const busy = useEditor((s) => s.busy);
-  const [working, setWorking] = useState<null | "pauses" | "beats" | "scenes" | "noise" | "duck" | "cutout" | "faces" | "reframe">(null);
+  const [working, setWorking] = useState<null | "pauses" | "beats" | "scenes" | "noise" | "duck" | "cutout" | "faces" | "reframe" | "stabilize">(null);
+  const [trackKind, setTrackKind] = useState<"blur" | "text" | "sticker">("blur");
+  const picking = useEditor((s) => s.trackPick?.clipId === clip.id);
+  const [stabStrength, setStabStrength] = useState<StabilizeStrength>(clip.stabilize?.strength ?? "medium");
   const [faceFx, setFaceFx] = useState<"blur" | "pixelate">("blur");
   const [duck, setDuck] = useState<DuckLevel>("medium");
   const [preset, setPreset] = useState<SilencePreset>("normal");
@@ -77,7 +82,7 @@ export function SmartSection({ clip, project }: { clip: MediaClip; project: Proj
         <div className="flex items-center gap-2 rounded-card border border-night-border bg-ink px-3 py-2 text-xs">
           <Loader2 className="size-3.5 animate-spin" />
           <span className="flex-1">{t(`working.${working}`)}{busy?.progress != null ? ` ${Math.round(busy.progress * 100)}%` : ""}</span>
-          <button type="button" className="text-surface/60 hover:text-surface" onClick={working === "noise" ? cancelDenoise : working === "cutout" || working === "faces" || working === "reframe" ? cancelVision : cancelSmart}>
+          <button type="button" className="text-surface/60 hover:text-surface" onClick={working === "noise" ? cancelDenoise : working === "stabilize" ? cancelStabilize : working === "cutout" || working === "faces" || working === "reframe" ? cancelVision : cancelSmart}>
             {t("cancel")}
           </button>
         </div>
@@ -293,6 +298,70 @@ export function SmartSection({ clip, project }: { clip: MediaClip; project: Proj
               {t("scenes.find")}
             </SmallButton>
           )}
+        </div>
+      ) : null}
+
+      {hasVideo ? (
+        <div className="grid gap-2 border-t border-night-border pt-3" data-smart-tool="stabilize">
+          <p className="flex items-center gap-1.5 text-xs font-semibold text-surface/80">
+            <Vibrate className="size-3.5" aria-hidden="true" />
+            {t("stabilize.title")}
+          </p>
+          <p className="text-[11px] leading-relaxed text-surface/50">{clip.reversed || clip.cutout ? t("stabilize.reversed") : t("stabilize.hint")}</p>
+          <Chips
+            label={t("stabilize.strength")}
+            value={stabStrength}
+            onChange={setStabStrength}
+            options={(["light", "medium", "strong"] as const).map((v) => ({ value: v, label: t(`stabilize.${v}`) }))}
+          />
+          {working === "stabilize" ? workingBlock : null}
+          <div className="flex gap-2">
+            <SmallButton
+              tone="accent"
+              disabled={working != null || Boolean(clip.reversed || clip.cutout) || clip.stabilize?.strength === stabStrength}
+              onClick={async () => {
+                reset();
+                setWorking("stabilize");
+                const r = await stabilizeClip(clip.id, stabStrength, t("working.stabilize"));
+                setWorking(null);
+                if (r === "done") toast({ tone: "success", title: t("stabilize.done") });
+                else if (r !== "canceled") toast({ tone: "error", title: t(`stabilize.error.${r as Exclude<StabilizeError, "canceled">}`) });
+              }}
+            >
+              <Vibrate className="size-3.5" />
+              {clip.stabilize ? t("stabilize.update") : t("stabilize.apply")}
+            </SmallButton>
+            {clip.stabilize ? (
+              <SmallButton disabled={working != null} onClick={() => removeStabilization(clip.id)}>
+                {t("stabilize.off")}
+              </SmallButton>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+
+      {hasVideo ? (
+        <div className="grid gap-2 border-t border-night-border pt-3" data-smart-tool="track">
+          <p className="flex items-center gap-1.5 text-xs font-semibold text-surface/80">
+            <Crosshair className="size-3.5" aria-hidden="true" />
+            {t("track.title")}
+          </p>
+          <p className="text-[11px] leading-relaxed text-surface/50">{t("track.hint")}</p>
+          <Chips label={t("track.attach")} value={trackKind} onChange={setTrackKind} options={(["blur", "text", "sticker"] as const).map((v) => ({ value: v, label: t(`track.kind.${v}`) }))} />
+          <SmallButton
+            tone={picking ? "plain" : "accent"}
+            disabled={working != null || busy != null}
+            onClick={() => {
+              if (picking) return pickTrackBox(null);
+              // The box is drawn on the frame at the playhead: bring the playhead onto this clip first.
+              const { time } = useEditor.getState();
+              if (time < clip.start || time >= clip.start + clip.duration) seek(clip.start);
+              pickTrackBox(clip.id, trackKind);
+            }}
+          >
+            <Crosshair className="size-3.5" />
+            {picking ? t("track.cancel") : t("track.pick")}
+          </SmallButton>
         </div>
       ) : null}
 

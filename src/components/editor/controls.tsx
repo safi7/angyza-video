@@ -319,7 +319,7 @@ export function KeyButton({ state, onClick, label }: { state: "none" | "animated
       aria-label={label}
       aria-pressed={state === "key"}
       title={label}
-      className={cn("grid size-5 shrink-0 place-items-center rounded-[4px] hover:bg-surface/10", state === "none" ? "text-surface/35" : "text-sunset-1")}
+      className={cn("grid size-5 shrink-0 place-items-center rounded-[4px] hover:bg-surface/10", state === "none" ? "text-surface/55" : "text-sunset-1")}
     >
       <span className={cn("block size-2 rotate-45 rounded-[1px] border border-current", state === "key" && "bg-current")} />
     </button>

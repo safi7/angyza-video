@@ -7,7 +7,7 @@
 import { cuesOf, toSrt, toVtt } from "@/engine/captions";
 import { ExportCanceled, ExportError, Exporter, type ExportSettings } from "@/engine/export/export";
 import type { Project } from "@/engine/types";
-import { durationBucket, sizeBucket, speedBucket, trackVideo } from "@/lib/analytics";
+import { deviceClass, durationBucket, firstTime, sizeBucket, speedBucket, trackVideo } from "@/lib/analytics";
 import { getRuntime } from "./session";
 import { useEditor } from "./store";
 
@@ -97,7 +97,17 @@ export async function startExport(project: Project, settings: ExportSettings, la
     }
     notify(msg.doneTitle, msg.done(formatBytes(res.blob.size)));
     const seconds = (performance.now() - started) / 1000;
-    trackVideo("video_export_completed", { ...common, engine: res.engine, size_bucket: sizeBucket(res.blob.size), speed_ratio_bucket: speedBucket((to - from) / 1_000_000 / Math.max(0.1, seconds)) });
+    const ratio = (to - from) / 1_000_000 / Math.max(0.1, seconds);
+    trackVideo("video_export_completed", {
+      ...common,
+      resolution: settings.kind === "video" ? Math.min(settings.width, settings.height) : undefined,
+      engine: res.engine,
+      size_bucket: sizeBucket(res.blob.size),
+      speed_ratio_bucket: speedBucket(ratio),
+      speed_ratio: Math.round(ratio * 100) / 100,
+      device: deviceClass(),
+      first: firstTime("export"),
+    });
     if (settings.kind === "audio") trackVideo("video_audio_extracted", { format: settings.format });
   } catch (e) {
     if (e instanceof ExportCanceled) {

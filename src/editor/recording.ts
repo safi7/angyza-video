@@ -30,7 +30,8 @@ export type RecordKind = "screen" | "webcam" | "screen-webcam" | "mic" | "voiceo
 export type RecordOptions = { systemAudio: boolean; mic: boolean };
 export type RecordError = "denied" | "unsupported" | "failed";
 
-type Track = { output: Output; key: string | null; target: BufferTarget | null; ext: string; mime: string; name: string };
+/** One file being recorded: Mediabunny + WebCodecs, or the browser's MediaRecorder (Safari, see `preferMediaRecorder`). */
+type Track = { start: () => Promise<void>; finish: () => Promise<File | null>; key: string | null };
 
 type Session = {
   kind: RecordKind;
@@ -75,8 +76,38 @@ async function opfsTarget(key: string) {
   }
 }
 
+/**
+ * Safari has no MediaStreamTrackProcessor on the page, and live video encoding through Mediabunny's fallback is not
+ * reliable there; its MediaRecorder writes good MP4, so video recordings use that. Firefox (no processor, no MP4
+ * MediaRecorder) and Chrome keep the WebCodecs path.
+ */
+function preferMediaRecorder(hasVideo: boolean) {
+  return hasVideo && typeof MediaStreamTrackProcessor === "undefined" && typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported("video/mp4");
+}
+
+function recorderTrack(name: string, video: MediaStreamVideoTrack, audio: MediaStreamAudioTrack | null): Track {
+  const stream = new MediaStream(audio ? [video, audio] : [video]);
+  const mime = audio && MediaRecorder.isTypeSupported("video/mp4;codecs=avc1,mp4a.40.2") ? "video/mp4;codecs=avc1,mp4a.40.2" : "video/mp4";
+  const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 8_000_000, audioBitsPerSecond: 160_000 });
+  const chunks: Blob[] = [];
+  rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+  return {
+    key: null,
+    start: async () => rec.start(1000),
+    finish: () =>
+      new Promise<File | null>((resolve) => {
+        const done = () => resolve(chunks.length ? new File(chunks, `${name}.mp4`, { type: "video/mp4" }) : null);
+        if (rec.state === "inactive") return done();
+        rec.onstop = done;
+        rec.onerror = () => resolve(null);
+        rec.stop();
+      }),
+  };
+}
+
 /** One output file from a video track and / or an audio track. */
 async function makeOutput(name: string, video: MediaStreamVideoTrack | null, audio: MediaStreamAudioTrack | null): Promise<Track> {
+  if (video && preferMediaRecorder(true)) return recorderTrack(name, video, audio);
   const c = await container(Boolean(video));
   if (!c) throw new Error("unsupported");
   const key = uid("rec_");
@@ -87,7 +118,16 @@ async function makeOutput(name: string, video: MediaStreamVideoTrack | null, aud
   if (audio && c.audio) output.addAudioTrack(new MediaStreamAudioTrackSource(audio, { codec: c.audio, bitrate: 160_000 }));
   const ext = video ? (c.mp4 ? "mp4" : "webm") : c.mp4 ? "m4a" : "webm";
   const mime = video ? (c.mp4 ? "video/mp4" : "video/webm") : c.mp4 ? "audio/mp4" : "audio/webm";
-  return { output, key: stream ? key : null, target: buffer, ext, mime, name };
+  return {
+    key: stream ? key : null,
+    start: () => output.start(),
+    finish: async () => {
+      await output.finalize();
+      if (buffer?.buffer) return new File([buffer.buffer], `${name}.${ext}`, { type: mime });
+      const f = stream ? await getFile(key, `${name}.${ext}`, mime) : null;
+      return f ? new File([f], f.name, { type: mime }) : null;
+    },
+  };
 }
 
 /** Mix several audio tracks into one (screen sound + microphone). */
@@ -158,7 +198,7 @@ export async function startRecording(kind: RecordKind, opts: RecordOptions, labe
       await new Promise((r) => setTimeout(r, 1000));
     }
     const timelineStart = useEditor.getState().time;
-    for (const t of tracks) await t.output.start();
+    for (const t of tracks) await t.start();
     session = { kind, streams, tracks, audioCtx, analyser, startedAt: performance.now(), timelineStart };
     useEditor.setState({ recording: { kind, startedAt: Date.now(), countdown: 0 } });
     if (kind === "voiceover") {
@@ -209,20 +249,13 @@ export async function stopRecording(): Promise<boolean> {
     player?.pause();
     if (player) player.muted = false;
   }
-  s.streams.forEach((st) => st.getTracks().forEach((t) => t.stop()));
+  // Finish the files before the devices stop, so a MediaRecorder doesn't end on its own first.
   const files: File[] = [];
   for (const t of s.tracks) {
-    try {
-      await t.output.finalize();
-    } catch {
-      continue;
-    }
-    if (t.target?.buffer) files.push(new File([t.target.buffer], `${t.name}.${t.ext}`, { type: t.mime }));
-    else if (t.key) {
-      const f = await getFile(t.key, `${t.name}.${t.ext}`, t.mime);
-      if (f) files.push(new File([f], f.name, { type: t.mime }));
-    }
+    const f = await t.finish().catch(() => null);
+    if (f) files.push(f);
   }
+  s.streams.forEach((st) => st.getTracks().forEach((t) => t.stop()));
   await s.audioCtx?.close().catch(() => undefined);
   useEditor.setState({ recording: null });
   trackVideo("video_recording", { source: s.kind, action: "stop", duration_bucket: durationBucket(seconds * 1_000_000) });

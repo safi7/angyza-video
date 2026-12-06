@@ -62,6 +62,11 @@ async function networkFirst(request) {
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
+  // Worker scripts: never answer them here. Turbopack passes each worker its setup in the URL fragment
+  // (#params=...), and a worker answered by a service worker takes its address from the response, which never keeps
+  // the fragment, so the worker would fail with "Missing worker bootstrap config". The browser's own HTTP cache
+  // still serves these hashed files offline.
+  if (request.destination === "worker" || request.destination === "sharedworker") return;
   const url = new URL(request.url);
   if (sameOrigin(url) && url.pathname.startsWith("/api/")) return;
   if (request.mode === "navigate" && sameOrigin(url)) {

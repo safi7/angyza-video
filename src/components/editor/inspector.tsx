@@ -70,8 +70,7 @@ import {
   type TransitionId,
 } from "@/engine/types";
 import { trackVideo } from "@/lib/analytics";
-import { SmartSection } from "./smart-tools";
-import { BezierEditor, GradeSection } from "./grade-tools";
+import { BezierEditor, GradeSection, SmartSection } from "./lazy";
 import { Chips, ColorField, IconButton, KeyButton, NumberField, Section, Select, SliderRow, SmallButton, Toggle } from "./controls";
 
 type Updater<T extends Clip> = (fn: (c: Draft<T>) => void, opts?: { history?: boolean }) => void;

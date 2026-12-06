@@ -2,7 +2,7 @@
 
 import { ChevronFirst, ChevronLast, Grid3x3, Pause, Play, Smartphone, StepBack, StepForward, Upload } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useRef, useState, type PointerEvent as RPointerEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import { seek, stepFrames, togglePlay } from "@/editor/actions";
 import { setPlayer, getPlayer } from "@/editor/player-ref";
 import { getRuntime } from "@/editor/session";
@@ -16,6 +16,7 @@ import type { Clip } from "@/engine/types";
 import { trackEdit, trackVideo } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 import { formatTime, IconButton } from "./controls";
+import { TrackPicker } from "./track-picker";
 
 /** Longest side of the preview canvas. Export always renders at full size. */
 const PREVIEW_MAX = 1280;
@@ -73,7 +74,7 @@ export function Preview({ onPickFiles }: { onPickFiles: () => void }) {
 
   // Fit the canvas into the available space, keeping the project's shape.
   const settings = project?.settings;
-  useEffect(() => {
+  useLayoutEffect(() => {
     const wrap = wrapRef.current;
     if (!wrap || !settings) return;
     const fit = () => {
@@ -107,6 +108,7 @@ export function Preview({ onPickFiles }: { onPickFiles: () => void }) {
           <canvas ref={canvasRef} className="block size-full bg-ink" aria-label={t("preview.label")} />
           <Guides />
           {!empty && box.w > 0 ? <TransformOverlay boxW={box.w} boxH={box.h} tick={tick} /> : null}
+          {!empty && box.w > 0 ? <TrackPicker boxW={box.w} boxH={box.h} /> : null}
           <Countdown />
           {empty ? (
             <button
@@ -140,7 +142,7 @@ export function Preview({ onPickFiles }: { onPickFiles: () => void }) {
         <IconButton icon={StepForward} label={t("transport.nextFrame")} onClick={() => stepFrames(1)} size="sm" shortcut="→" />
         <IconButton icon={ChevronLast} label={t("transport.end")} onClick={() => seek(duration)} size="sm" shortcut="End" />
         <span className="ms-3 text-xs whitespace-nowrap text-surface/80 tabular-nums">
-          {formatTime(time, project?.settings.fps, true)} <span className="text-surface/40">/ {formatTime(duration, project?.settings.fps, true)}</span>
+          {formatTime(time, project?.settings.fps, true)} <span className="text-surface/65">/ {formatTime(duration, project?.settings.fps, true)}</span>
         </span>
         {project ? (
           <span className="ms-auto hidden items-center gap-1 text-xs text-surface/50 tabular-nums sm:flex">

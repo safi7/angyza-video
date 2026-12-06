@@ -35,3 +35,19 @@ export const VISION_MODELS = {
 } as const;
 /** First-use download for the vision tools (runtime + models), in MB, shown before it starts. */
 export const VISION_DOWNLOAD_MB = 16;
+
+/**
+ * Text to speech: Kokoro-82M v1.0 (Apache-2.0), 8-bit ONNX, about 92 MB, plus one 0.5 MB file per voice. English only.
+ * Pronunciations come from the CMU Pronouncing Dictionary (BSD-style licence, 3.6 MB), pinned to one commit.
+ */
+export const TTS_MODEL = { repo: "onnx-community/Kokoro-82M-v1.0-ONNX", revision: "1939ad2a8e416c0acfeecc08a694d14ef25f2231", mb: 96 } as const;
+export const TTS_DICT_URL = "https://cdn.jsdelivr.net/gh/cmusphinx/cmudict@74790861f652b15e4ac49015a90074ad62a27690/cmudict.dict";
+
+/** Voices offered (American and British English, two of each). Names are the model's voice files. */
+export const TTS_VOICES = [
+  { id: "af_heart", accent: "us", gender: "f" },
+  { id: "am_michael", accent: "us", gender: "m" },
+  { id: "bf_emma", accent: "gb", gender: "f" },
+  { id: "bm_george", accent: "gb", gender: "m" },
+] as const;
+export type TtsVoiceId = (typeof TTS_VOICES)[number]["id"];

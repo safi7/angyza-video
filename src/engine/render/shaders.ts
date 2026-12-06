@@ -98,21 +98,37 @@ uniform mat3 uModel;      // unit quad -> canvas pixels
 uniform vec2 uCanvas;     // canvas size in pixels
 uniform vec4 uCrop;       // left, top, right, bottom (display space fractions)
 uniform vec2 uFlip;       // 1 = flip x / y (display space)
-uniform int uRot;         // source rotation 0..3 (x90 clockwise)
+uniform int uRot;         // total rotation 0..3 (x90 clockwise): the file's plus the user's
+uniform int uRotSrc;      // the file's own rotation 0..3 (stabilization works in the file's display orientation)
+uniform vec4 uStab;       // stabilization: shift x, y (frame fractions), rotation (rad), zoom; zoom 0 = off
+uniform float uStabAspect; // frame width / height in the file's display orientation
+vec2 quarter(vec2 d, int r) {
+  if (r == 1) return vec2(d.y, 1.0 - d.x);
+  if (r == 2) return vec2(1.0 - d.x, 1.0 - d.y);
+  if (r == 3) return vec2(1.0 - d.y, d.x);
+  return d;
+}
+/** Display-space corner (0..1) → texture coordinate: crop, flip, the user's quarter turns, stabilization, file rotation. */
+vec2 orient(vec2 c) {
+  vec2 d = mix(uCrop.xy, vec2(1.0) - uCrop.zw, c);
+  if (uFlip.x > 0.5) d.x = 1.0 - d.x;
+  if (uFlip.y > 0.5) d.y = 1.0 - d.y;
+  if (uStab.w <= 0.0) return quarter(d, uRot);
+  vec2 u = quarter(d, (uRot - uRotSrc + 4) % 4);
+  vec2 q = (u - 0.5) * vec2(uStabAspect, 1.0);
+  float cs = cos(uStab.z);
+  float sn = sin(uStab.z);
+  q = vec2(cs * q.x - sn * q.y, sn * q.x + cs * q.y) / uStab.w;
+  u = q / vec2(uStabAspect, 1.0) + 0.5 + uStab.xy;
+  return quarter(u, uRotSrc);
+}
 out vec2 vUv;
 out vec2 vLocal;
 void main() {
   vec3 p = uModel * vec3(aCorner, 1.0);
   gl_Position = vec4(p.x / uCanvas.x * 2.0 - 1.0, 1.0 - p.y / uCanvas.y * 2.0, 0.0, 1.0);
   vLocal = aCorner;
-  vec2 d = mix(uCrop.xy, vec2(1.0) - uCrop.zw, aCorner);
-  if (uFlip.x > 0.5) d.x = 1.0 - d.x;
-  if (uFlip.y > 0.5) d.y = 1.0 - d.y;
-  vec2 t = d;
-  if (uRot == 1) t = vec2(d.y, 1.0 - d.x);
-  else if (uRot == 2) t = vec2(1.0 - d.x, 1.0 - d.y);
-  else if (uRot == 3) t = vec2(1.0 - d.y, d.x);
-  vUv = t;
+  vUv = orient(aCorner);
 }`;
 
 export const LAYER_FS = `#version 300 es
@@ -192,19 +208,35 @@ export const NORMALIZE_FS = `#version 300 es
 precision highp float;
 in vec2 vUv;
 uniform sampler2D uTex;
-uniform vec4 uCrop;
-uniform vec2 uFlip;
-uniform int uRot;
-out vec4 outColor;
-void main() {
-  vec2 d = mix(uCrop.xy, vec2(1.0) - uCrop.zw, vUv);
+uniform vec4 uCrop;       // left, top, right, bottom (display space fractions)
+uniform vec2 uFlip;       // 1 = flip x / y (display space)
+uniform int uRot;         // total rotation 0..3 (x90 clockwise): the file's plus the user's
+uniform int uRotSrc;      // the file's own rotation 0..3 (stabilization works in the file's display orientation)
+uniform vec4 uStab;       // stabilization: shift x, y (frame fractions), rotation (rad), zoom; zoom 0 = off
+uniform float uStabAspect; // frame width / height in the file's display orientation
+vec2 quarter(vec2 d, int r) {
+  if (r == 1) return vec2(d.y, 1.0 - d.x);
+  if (r == 2) return vec2(1.0 - d.x, 1.0 - d.y);
+  if (r == 3) return vec2(1.0 - d.y, d.x);
+  return d;
+}
+// Display-space corner (0..1) → texture coordinate: crop, flip, the user's quarter turns, stabilization, file rotation. 
+vec2 orient(vec2 c) {
+  vec2 d = mix(uCrop.xy, vec2(1.0) - uCrop.zw, c);
   if (uFlip.x > 0.5) d.x = 1.0 - d.x;
   if (uFlip.y > 0.5) d.y = 1.0 - d.y;
-  vec2 t = d;
-  if (uRot == 1) t = vec2(d.y, 1.0 - d.x);
-  else if (uRot == 2) t = vec2(1.0 - d.x, 1.0 - d.y);
-  else if (uRot == 3) t = vec2(1.0 - d.y, d.x);
-  outColor = texture(uTex, t);
+  if (uStab.w <= 0.0) return quarter(d, uRot);
+  vec2 u = quarter(d, (uRot - uRotSrc + 4) % 4);
+  vec2 q = (u - 0.5) * vec2(uStabAspect, 1.0);
+  float cs = cos(uStab.z);
+  float sn = sin(uStab.z);
+  q = vec2(cs * q.x - sn * q.y, sn * q.x + cs * q.y) / uStab.w;
+  u = q / vec2(uStabAspect, 1.0) + 0.5 + uStab.xy;
+  return quarter(u, uRotSrc);
+}
+out vec4 outColor;
+void main() {
+  outColor = texture(uTex, orient(vUv));
 }`;
 
 /** 9-tap separable gaussian. */

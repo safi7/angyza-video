@@ -105,4 +105,5 @@ Each tool first marks what it found on the timeline, then applies it in one step
 
 ## Still coming later (do not claim yet)
 Caption translation, music library, stabilization, motion tracking (other than face blur),
-text to speech, sharing media through the cloud.
+text to speech, sharing media through the cloud. (Phase 4 ships stabilization, motion tracking, text to speech and
+a small music and sound set: see [phase-4-features.md](phase-4-features.md).)

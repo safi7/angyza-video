@@ -53,7 +53,7 @@ export function LocaleMenu({ compact = false, className }: { compact?: boolean; 
           "inline-flex items-center gap-1.5 rounded-pill border border-border bg-surface font-semibold text-ink transition-colors hover:bg-ink-soft",
           compact ? "h-9 gap-1 px-2.5 text-xs" : "h-9 px-3 text-sm",
         )}
-        aria-label={label}
+        aria-label={`${LOCALE_META[current].name}, ${label}`}
         aria-expanded={open}
         aria-haspopup="listbox"
         aria-controls={menuId}
@@ -63,7 +63,7 @@ export function LocaleMenu({ compact = false, className }: { compact?: boolean; 
         <span className={cn(compact && "hidden sm:inline")} lang={LOCALE_META[current].htmlLang}>
           {LOCALE_META[current].name}
         </span>
-        <ChevronDown className={cn("text-muted transition-transform", open && "rotate-180", compact ? "size-3.5" : "size-4")} />
+        <ChevronDown className={cn("text-muted transition-transform", open && "rotate-180", compact ? "size-3.5" : "size-4")} aria-hidden="true" />
       </button>
       {open ? (
         <div

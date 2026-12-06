@@ -23,6 +23,7 @@ import {
   groupClips,
   loopClip,
   makeSlideshow,
+  moveClips,
   newAdjustmentClip,
   newElementClip,
   newShapeClip,
@@ -33,6 +34,8 @@ import {
   pruneTracks,
   replaceMedia,
   splitAt,
+  trimEnd,
+  trimStart,
   uid,
   ungroupClips,
   withGroups,
@@ -317,6 +320,35 @@ export function breakApartSelected() {
   S().update((d) => void (ids = breakApart(d as Project, one.id)));
   S().select(ids);
   trackEdit("break_apart");
+  return true;
+}
+
+/** Move the selected clips by whole frames (keyboard nudge). Returns false when they can't move there. */
+export function nudgeSelected(frames: number) {
+  const p = S().project;
+  const ids = p ? withGroups(p, S().selection) : [];
+  if (!p || !ids.length) return false;
+  let ok = false;
+  S().update((d) => {
+    ok = moveClips(d as Project, ids, frames * frameDuration(p.settings.fps));
+  });
+  if (ok) trackEdit("move");
+  return ok;
+}
+
+/** Trim the selected clips' start or end to the playhead (keyboard trim). */
+export function trimSelectedToPlayhead(edge: "start" | "end") {
+  const { project: p, time, selection } = S();
+  if (!p || !selection.length) return false;
+  S().update((d) => {
+    for (const id of selection) {
+      const c = getClip(d as Project, id);
+      if (!c || time <= c.start || time >= c.start + c.duration) continue;
+      if (edge === "start") trimStart(d as Project, id, time);
+      else trimEnd(d as Project, id, time);
+    }
+  });
+  trackEdit("trim");
   return true;
 }
 

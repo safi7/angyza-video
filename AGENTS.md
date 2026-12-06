@@ -2,8 +2,8 @@
 
 AngCut (video.angyza.com) is Angyza's free, in-browser video editor. Next.js 16 App Router, React 19, TypeScript strict,
 Tailwind v4, next-intl (en, ps, fa). Port 3103. Product spec: `docs/PRD.md`; phases: `docs/PLAN.md`;
-Phase 1 and 2 claims and task pages: `docs/phase-1-features.md` and `docs/phase-2-features.md` (the source of truth
-for public copy). **Phase 3 is in progress in slices: read `docs/phase-3-progress.md` first and continue from "Next up".**
+Feature claims and task pages: `docs/phase-1-features.md` to `docs/phase-4-features.md` (the source of truth
+for public copy). Phase 4 work log: `docs/phase-4-progress.md` (continue from "Next up").
 
 ## Ground rules
 

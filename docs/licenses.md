@@ -29,8 +29,17 @@ models from this site), then cached. Nothing the user records or imports is sent
 | --- | --- | --- |
 | OpenAI Whisper base, ONNX 8-bit (`onnx-community/whisper-base_timestamped` @ `608c49e`) | MIT | Auto captions, "Fast" (80 MB) |
 | OpenAI Whisper small, ONNX 8-bit (`onnx-community/whisper-small_timestamped` @ `65caa70`) | MIT | Auto captions, "Accurate" (252 MB) |
+| Kokoro-82M v1.0, ONNX 8-bit (`onnx-community/Kokoro-82M-v1.0-ONNX` @ `1939ad2`, model and `voices/*.bin`) | Apache-2.0 | Voice from text (92 MB, plus 0.5 MB a voice) |
+| CMU Pronouncing Dictionary (`cmusphinx/cmudict` @ `7479086`, via jsDelivr) | BSD-style (CMU) | Voice from text: how English words are said (3.6 MB) |
 | MediaPipe BlazeFace short range, float16 v1 (`public/models/mediapipe/blaze_face_short_range.tflite`, sha256 `b4578f35…`) | Apache-2.0 | Face blur, reframe to 9:16 (230 KB) |
 | MediaPipe Selfie Segmenter, float16 v1 (`public/models/mediapipe/selfie_segmenter.tflite`, sha256 `191ac952…`) | Apache-2.0 | Background removal (250 KB) |
+
+Music and sound effects in the Audio panel ("Free music and sounds") are synthesised in the browser by AngCut's own
+code (`src/engine/audio/stock.ts`): oscillators, filtered noise and a generated reverb, with no samples or recordings
+from anyone else. Users may use them in any video, including commercial and monetised ones, without credit.
+
+The voice tool turns text into speech sounds with AngCut's own code (`src/engine/tts/g2p.ts`); it does not use
+espeak-ng or any phonemizer under the GPL.
 
 Pause, beat and scene detection (`src/engine/analysis.ts`) are AngCut's own code; the beat tracker follows the
 published method of Ellis (2007). Transition and effect shaders, stickers, templates and the audio effects (EQ, compressor, echo, reverb, pitch,

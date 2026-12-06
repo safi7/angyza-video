@@ -13,6 +13,7 @@ export type VideoEvent =
   | "video_project_saved"
   | "video_library_opened"
   | "video_library_item_added"
+  | "video_stock_added"
   | "video_project_file"
   | "video_media_imported"
   | "video_media_import_failed"
@@ -37,6 +38,8 @@ export type VideoEvent =
   | "video_audio_extracted"
   | "video_shortcuts_opened"
   | "video_error"
+  | "video_web_vital"
+  | "video_editor_ready"
   | "tool_open";
 
 export type VideoParams = Partial<{
@@ -73,13 +76,38 @@ export type VideoParams = Partial<{
   template: string;
   model: string;
   count_bucket: string;
+  /** Web vital name (LCP, INP, CLS, FCP, TTFB) or "ready" for the editor. */
+  metric: string;
+  /** Milliseconds (CLS: score x 1000), rounded. A number, so GA4 / BigQuery can take percentiles. */
+  metric_value: number;
+  rating: string;
+  device: string;
+  /** Exported seconds per second of work, 2 decimals. */
+  speed_ratio: number;
+  /** First event of its kind since the page loaded (for "opens that import", "imports that export"). */
+  first: boolean;
 }>;
 
 const ALLOWED = new Set([
   "page", "placement", "entry", "tool", "authenticated", "ratio", "resolution", "fps", "source", "storage", "kind", "count",
   "duration_bucket", "format", "reason", "action", "transition", "effect", "preset", "panel", "engine", "speed_ratio_bucket",
   "size_bucket", "code", "area", "platform", "property", "method", "language", "status", "template", "model", "count_bucket",
+  "metric", "metric_value", "rating", "device", "speed_ratio", "first",
 ]);
+
+const firsts = new Set<string>();
+/** True the first time it's called with `key` since the page loaded. */
+export function firstTime(key: string) {
+  if (firsts.has(key)) return false;
+  firsts.add(key);
+  return true;
+}
+
+/** "mobile" for touch-first small screens, else "desktop" (for P75 by device). */
+export function deviceClass() {
+  if (typeof window === "undefined") return "desktop";
+  return window.matchMedia?.("(pointer: coarse)").matches && window.innerWidth < 1024 ? "mobile" : "desktop";
+}
 
 declare global {
   interface Window {

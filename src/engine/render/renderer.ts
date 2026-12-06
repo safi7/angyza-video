@@ -10,6 +10,7 @@ import { gradeIsNeutral, gradeTable } from "../grade";
 import type { VideoSample } from "mediabunny";
 import type { ClipLayer, Layer } from "../evaluate";
 import { FILTERS, captionStyle } from "../presets";
+import { stabAt } from "../stabilize";
 import { getMedia, mainTrack, newMediaClip } from "../timeline";
 import { BLEND_MODES, type Adjust, type AdjustmentClip, type Clip, type Direction, type Effect, type FilterId, type Grade, type MediaClip, type Project, type TransitionId } from "../types";
 import { cssColor, drawCaption, drawElement, drawShape, drawText, elementPhase, textAnimating, type Drawn } from "./draw2d";
@@ -342,7 +343,8 @@ export class Renderer {
    */
   render(p: Project, layers: Layer[], lookup: Lookup, time = 0, opts: { transparent?: boolean } = {}) {
     const gl = this.gl;
-    if (this.lost) return;
+    // Nothing to draw into before the first resize (the preview box is still being measured).
+    if (this.lost || !this.width || !this.height) return;
     this.time = time;
     this.used.clear();
     this.usedTargets.clear();
@@ -387,9 +389,21 @@ export class Renderer {
     this.pass();
   }
 
+  /** Stabilization for the clip being drawn (set in bindSource, read by setStab). */
+  private stab: { tx: number; ty: number; rot: number; zoom: number; aspect: number } | null = null;
+
+  private setStab(prog: Program, srcRot: number, off = false) {
+    const gl = this.gl;
+    const s = off ? null : this.stab;
+    gl.uniform1i(this.u(prog, "uRotSrc"), srcRot);
+    gl.uniform4f(this.u(prog, "uStab"), s?.tx ?? 0, s?.ty ?? 0, s?.rot ?? 0, s?.zoom ?? 0);
+    gl.uniform1f(this.u(prog, "uStabAspect"), s?.aspect ?? 1);
+  }
+
   /** Source for a clip: texture bound to unit 0, plus its size and rotation. Effects make a processed copy. */
   private bindSource(p: Project, layer: ClipLayer, lookup: Lookup): Source | null {
     const clip = layer.clip;
+    this.stab = null;
     let raw: Source;
     let texW: number;
     let texH: number;
@@ -419,6 +433,9 @@ export class Renderer {
         raw = { w, h, rot: Math.round((sample.rotation ?? 0) / 90) % 4, processed: false };
         texW = w;
         texH = h;
+        // Look up by the decoded frame's own time (the analysis used the same timestamps), not the playhead's.
+        const st = clip.stabilize && clip.stabilize.mediaId === clip.mediaId ? stabAt(clip.stabilize, sample.timestamp * 1_000_000) : null;
+        if (st) this.stab = { ...st, aspect: raw.rot % 2 ? h / w : w / h };
       }
     } else {
       const d = this.drawnFor(p, layer, lookup);
@@ -493,6 +510,7 @@ export class Renderer {
     gl.uniform4f(this.u(this.normProg, "uCrop"), crop.left, crop.top, crop.right, crop.bottom);
     gl.uniform2f(this.u(this.normProg, "uFlip"), media?.flipH ? 1 : 0, media?.flipV ? 1 : 0);
     gl.uniform1i(this.u(this.normProg, "uRot"), rot);
+    this.setStab(this.normProg, raw.rot);
     this.pass();
     for (const e of fx) {
       if (e.type === "blur") {
@@ -602,6 +620,8 @@ export class Renderer {
     gl.uniform4f(this.u(prog, "uCrop"), crop.left, crop.top, crop.right, crop.bottom);
     gl.uniform2f(this.u(prog, "uFlip"), flipH ? 1 : 0, flipV ? 1 : 0);
     gl.uniform1i(this.u(prog, "uRot"), rot);
+    // A processed source already went through the correction in runClipEffects.
+    this.setStab(prog, src.rot, src.processed);
     gl.uniform1i(this.u(prog, "uTex"), 0);
     gl.uniform1f(this.u(prog, "uOpacity"), override ? 1 : Math.max(0, Math.min(1, s.opacity)));
     gl.uniform2f(this.u(prog, "uClipPx"), pw * k, ph * k);
@@ -809,6 +829,7 @@ export class Renderer {
     gl.uniform4f(this.u(this.normProg, "uCrop"), 0, 0, 0, 0);
     gl.uniform2f(this.u(this.normProg, "uFlip"), 0, 1);
     gl.uniform1i(this.u(this.normProg, "uRot"), 0);
+    this.setStab(this.normProg, 0, true);
     this.pass();
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, out.tex);

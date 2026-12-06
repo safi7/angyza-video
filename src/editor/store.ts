@@ -53,6 +53,10 @@ export type EditorState = {
   exportPreset: ExportPreset;
   exportJob: ExportJob | null;
   shortcutsOpen: boolean;
+  /** True when this browser can't keep imported files (no OPFS): they're held in memory until the tab closes. */
+  memoryOnly: boolean;
+  /** Motion tracking: the person is drawing the box to follow on the preview. */
+  trackPick: { clipId: string; kind: "text" | "sticker" | "blur" } | null;
   clipboard: Clip[];
   /** True once the user chose a canvas size (then the first clip doesn't change it). */
   canvasChosen: boolean;
@@ -107,6 +111,8 @@ export const useEditor = create<EditorState>((set, get) => ({
   exportPreset: {},
   exportJob: null,
   shortcutsOpen: false,
+  memoryOnly: false,
+  trackPick: null,
   clipboard: [],
   canvasChosen: false,
   importing: 0,
