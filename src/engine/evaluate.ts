@@ -2,6 +2,7 @@
  * What to draw at time t: a bottom-to-top list of layers with keyframes and animation applied. Pure, unit-tested.
  * Preview and export both render from this list, so they always match.
  */
+import { innerProject } from "./compound.ts";
 import { ease, resolveClip } from "./keyframes.ts";
 import { sourceAt } from "./speed.ts";
 import { activeRange, clipEnd, getMedia, previousTouching } from "./timeline.ts";
@@ -25,6 +26,8 @@ export type ClipLayer = {
   /** Source time for media clips (µs), clamped to the media. */
   sourceTime: Us;
   state: ClipState;
+  /** Compound clip: what is inside it at this moment (inner clip ids prefixed "<outer>~"). */
+  inner?: { project: Project; layers: Layer[] };
 };
 
 export type TransitionLayer = {
@@ -229,14 +232,16 @@ function layerFor(p: Project, clip: Clip, track: Track, t: Us): ClipLayer {
   const at = Math.min(Math.max(t, clip.start), clipEnd(clip));
   const local = at - clip.start;
   const resolved = resolveClip(clip, local);
-  return {
-    kind: "clip",
-    clip: resolved,
-    track,
-    local,
-    sourceTime: resolved.type === "media" ? mediaSourceTime(p, resolved, t) : 0,
-    state: clipState(resolved, at),
-  };
+  const sourceTime = resolved.type === "media" ? mediaSourceTime(p, resolved, t) : 0;
+  const layer: ClipLayer = { kind: "clip", clip: resolved, track, local, sourceTime, state: clipState(resolved, at) };
+  const media = resolved.type === "media" ? getMedia(p, resolved.mediaId) : undefined;
+  if (media?.kind === "sequence") {
+    const project = innerProject(p, media);
+    const rename = (l: ClipLayer): ClipLayer => ({ ...l, clip: { ...l.clip, id: `${clip.id}~${l.clip.id}` } });
+    const layers = layersAt(project, sourceTime).map((l) => (l.kind === "clip" ? rename(l) : { ...l, a: rename(l.a), b: rename(l.b) }));
+    layer.inner = { project, layers };
+  }
+  return layer;
 }
 
 /** Tracks that show: not hidden, and solo tracks only when any visual track is solo. */

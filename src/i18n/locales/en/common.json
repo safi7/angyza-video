@@ -46,7 +46,7 @@
   "projects": {
     "title": "My projects",
     "meta": "Video projects saved in this browser.",
-    "intro": "Projects are saved in this browser on this device. They are not uploaded, so they won't show up on another computer.",
+    "intro": "Projects are saved in this browser on this device. Sign in and the timeline (never your videos) is also kept in your Angyza account, so you can open it on another device.",
     "new": "New project",
     "emptyTitle": "No projects yet",
     "emptyBody": "Open the editor and add a video. Your project is saved here as you work.",
@@ -58,7 +58,20 @@
     "deleted": "Project deleted",
     "copyOf": "{name} (copy)",
     "loadError": "We couldn't read your saved projects.",
-    "storageNote": "Clearing your browser's site data deletes these projects. Export anything you want to keep."
+    "storageNote": "Clearing your browser's site data deletes these projects. Export anything you want to keep.",
+    "cloud": {
+      "title": "In your Angyza account",
+      "body": "Timelines only: on another device, AngCut asks for the same video files again.",
+      "count": "{count} of {limit} used.",
+      "noOthers": "All your cloud projects are already in this browser.",
+      "open": "Open",
+      "deleteLabel": "Delete {name} from your account",
+      "confirmDelete": "Delete \"{name}\" from your Angyza account? Copies in your browsers stay.",
+      "signedOutBody": "Sign in with your Angyza account to keep project timelines in the cloud and open them on another device. Free, and your videos never leave your device.",
+      "signIn": "Sign in",
+      "inAccount": "Also in your Angyza account",
+      "error": "Something went wrong. Try again."
+    }
   },
   "editorPage": {
     "title": "Video editor",

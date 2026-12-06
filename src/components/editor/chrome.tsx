@@ -1,14 +1,17 @@
 "use client";
 
-import { ChevronDown, Download, FileDown, FileUp, FolderOpen, Keyboard, Lightbulb, Loader2, Menu, Redo2, Square, Undo2, X } from "lucide-react";
+import { MonitorDown, SlidersHorizontal, AlertTriangle, Cloud, CloudOff, ChevronDown, Download, FileDown, FileUp, FolderOpen, Keyboard, Lightbulb, Loader2, Menu, Redo2, Square, Undo2, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { LogoMark } from "@/components/brand/logo";
 import { useToast } from "@/components/ui/toast";
+import { installApp, useInstall } from "@/components/pwa/service-worker";
 import { makeSlideshowNow, setCanvas } from "@/editor/actions";
 import { cancelExport, clearExportJob } from "@/editor/export-job";
 import { stopRecording } from "@/editor/recording";
 import { exportProjectFile, importProjectFile } from "@/editor/session";
+import { isSignedIn, keepMine, takeCloud } from "@/editor/cloud";
+import { absoluteToolUrl, hubAuthUrl } from "@/lib/hub-auth";
 import { useEditor } from "@/editor/store";
 import { Link } from "@/i18n/navigation";
 import { RATIOS } from "@/engine/presets";
@@ -21,6 +24,7 @@ export function TopBar() {
   const project = useEditor((s) => s.project);
   const canUndo = useEditor((s) => s.past.length > 0);
   const canRedo = useEditor((s) => s.future.length > 0);
+  const sheet = useEditor((s) => s.sheet);
   const [title, setTitle] = useState(project?.title ?? "");
   const [ratioOpen, setRatioOpen] = useState(false);
   useEffect(() => {
@@ -53,11 +57,11 @@ export function TopBar() {
         }}
         aria-label={t("projectName")}
         dir="auto"
-        className="w-40 min-w-0 rounded-card border border-transparent bg-transparent px-2 py-1 text-sm font-medium hover:border-night-border focus:border-sunset-2/60 focus:outline-none sm:w-52"
+        className="w-24 min-w-0 rounded-card border border-transparent bg-transparent px-2 py-1 text-sm font-medium min-[420px]:w-32 hover:border-night-border focus:border-sunset-2/60 focus:outline-none sm:w-52"
       />
       <IconButton icon={Undo2} label={t("undo")} onClick={() => useEditor.getState().undo()} disabled={!canUndo} shortcut="Ctrl+Z" />
       <IconButton icon={Redo2} label={t("redo")} onClick={() => useEditor.getState().redo()} disabled={!canRedo} shortcut="Ctrl+Shift+Z" />
-      <div className="relative">
+      <div className="relative hidden sm:block">
         <button
           type="button"
           onClick={() => setRatioOpen((o) => !o)}
@@ -89,7 +93,12 @@ export function TopBar() {
         ) : null}
       </div>
       <StatusPills />
+      <CloudStatus />
       <div className="ms-auto flex items-center gap-1">
+        <span className="hidden md:flex lg:hidden">
+          <IconButton icon={SlidersHorizontal} label={t("inspector.label")} active={sheet === "inspector"} onClick={() => useEditor.setState({ sheet: sheet === "inspector" ? null : "inspector" })} />
+        </span>
+        <span className="hidden md:contents">
         <IconButton
           icon={Keyboard}
           label={t("shortcuts.title")}
@@ -99,6 +108,7 @@ export function TopBar() {
           }}
           shortcut="?"
         />
+        </span>
         <Link href="/projects" className="hidden items-center gap-1.5 rounded-card px-2.5 py-2 text-xs font-medium text-surface/80 hover:bg-surface/10 hover:text-surface sm:flex">
           <FolderOpen className="size-4" aria-hidden="true" />
           {t("projects")}
@@ -106,10 +116,11 @@ export function TopBar() {
         <button
           type="button"
           onClick={() => useEditor.setState({ exportOpen: true })}
-          className="bg-sunset-deep ms-1 inline-flex items-center gap-2 rounded-pill px-4 py-2 text-sm font-semibold text-surface shadow-brand"
+          aria-label={t("export.button")}
+          className="bg-sunset-deep ms-1 inline-flex items-center gap-2 rounded-pill px-3 py-2 text-sm font-semibold text-surface shadow-brand sm:px-4"
         >
           <Download className="size-4" aria-hidden="true" />
-          {t("export.button")}
+          <span className="hidden min-[380px]:inline">{t("export.button")}</span>
         </button>
       </div>
     </header>
@@ -121,6 +132,7 @@ function FileMenu() {
   const toast = useToast();
   const [open, setOpen] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const canInstall = useInstall((s) => Boolean(s.prompt));
   return (
     <div className="relative">
       <IconButton icon={Menu} label={t("file.menu")} onClick={() => setOpen((o) => !o)} active={open} />
@@ -169,6 +181,24 @@ function FileMenu() {
               }
             }}
           />
+          {canInstall ? (
+            <button
+              type="button"
+              className="flex items-center gap-2 rounded-[8px] px-2.5 py-2 text-start text-xs hover:bg-surface/10"
+              data-install-app
+              onClick={async () => {
+                setOpen(false);
+                const ok = await installApp();
+                trackVideo("video_project_action", { action: ok ? "install_app" : "install_dismissed" });
+              }}
+            >
+              <MonitorDown className="size-4" aria-hidden="true" />
+              <span>
+                <span className="block font-semibold">{t("file.install")}</span>
+                <span className="block text-[11px] text-surface/55">{t("file.installHint")}</span>
+              </span>
+            </button>
+          ) : null}
         </div>
       ) : null}
     </div>
@@ -322,5 +352,77 @@ export function TaskCard({ onPickLogo }: { onPickLogo: () => void }) {
         </button>
       </div>
     </div>
+  );
+}
+
+/**
+ * Where the project is kept: this browser only (signed out), or also the user's Angyza account. A newer cloud
+ * version saved on another device opens a small prompt to pick one.
+ */
+function CloudStatus() {
+  const t = useTranslations("editor");
+  const toast = useToast();
+  const cloud = useEditor((s) => s.cloud);
+  const [signedIn, setSignedIn] = useState(false);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSignedIn(isSignedIn());
+  }, []);
+  const chip = "hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-pill px-2.5 py-1 text-xs md:flex";
+  if (!signedIn || cloud.status === "off") {
+    return (
+      <a
+        href={hubAuthUrl("login", absoluteToolUrl(typeof window === "undefined" ? "/editor" : window.location.pathname + window.location.search))}
+        className={cn(chip, "text-surface/60 hover:bg-surface/10 hover:text-surface")}
+        title={t("cloud.signInHint")}
+        data-cloud-status="local"
+      >
+        <CloudOff className="size-3.5" aria-hidden="true" />
+        <span className="max-xl:sr-only">{t("cloud.local")}</span>
+      </a>
+    );
+  }
+  if (cloud.status === "conflict") {
+    const pick = async (fn: () => Promise<unknown>) => {
+      setBusy(true);
+      const res = await fn();
+      setBusy(false);
+      if (res === false) toast({ tone: "error", title: t("cloud.openFailed") });
+    };
+    return (
+      <div className="relative" data-cloud-status="conflict">
+        <span className={cn(chip, "flex border border-warning/60 text-warning")}>
+          <AlertTriangle className="size-3.5" aria-hidden="true" />
+          {t("cloud.conflict")}
+        </span>
+        <div role="dialog" aria-label={t("cloud.conflict")} className="absolute start-0 top-full z-50 mt-2 w-72 rounded-card border border-night-border bg-night-raised p-3 text-xs shadow-float">
+          <p className="leading-relaxed text-surface/80">{t("cloud.conflictBody")}</p>
+          <div className="mt-3 grid gap-1.5">
+            <SmallButton onClick={() => void pick(keepMine)} disabled={busy} tone="accent">
+              {t("cloud.keepMine")}
+            </SmallButton>
+            <SmallButton onClick={() => void pick(takeCloud)} disabled={busy}>
+              {t("cloud.takeCloud")}
+            </SmallButton>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  const label = {
+    saving: t("cloud.saving"),
+    saved: t("cloud.saved"),
+    offline: t("cloud.offline"),
+    limit: t("cloud.limit"),
+    too_large: t("cloud.tooLarge"),
+    error: t("cloud.error"),
+  }[cloud.status];
+  const warn = cloud.status === "limit" || cloud.status === "too_large" || cloud.status === "error";
+  return (
+    <span className={cn(chip, warn ? "text-warning" : "text-surface/60")} title={warn ? t("cloud.localSafe") : undefined} data-cloud-status={cloud.status} aria-live="polite">
+      {cloud.status === "saving" ? <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> : cloud.status === "saved" ? <Cloud className="size-3.5" aria-hidden="true" /> : warn ? <AlertTriangle className="size-3.5" aria-hidden="true" /> : <CloudOff className="size-3.5" aria-hidden="true" />}
+      <span className="max-xl:sr-only">{label}</span>
+    </span>
   );
 }

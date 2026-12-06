@@ -86,6 +86,7 @@ export async function importFiles(files: File[], opts: { addToTimeline?: boolean
       useEditor.setState((s) => ({ importing: Math.max(0, s.importing - 1) }));
     }
   }
+  void import("./proxy").then((m) => m.ensureProxies());
   return failures;
 }
 
@@ -93,7 +94,9 @@ export async function importFiles(files: File[], opts: { addToTimeline?: boolean
 export async function openProjectMedia(p: Project): Promise<MediaItem[]> {
   const rt = getRuntime();
   const missing: MediaItem[] = [];
-  for (const m of p.media) if (!(await rt.isAvailable(m))) missing.push(m);
+  // A missing light copy (proxy) is not the user's problem: it is made again.
+  for (const m of p.media) if (m.derived?.kind !== "proxy" && !(await rt.isAvailable(m))) missing.push(m);
+  void import("./proxy").then((x) => x.ensureProxies());
   return missing;
 }
 
@@ -360,6 +363,7 @@ export async function saveNow(p: Project) {
       duration: projectDuration(p),
       cover: await coverFor(p),
     });
+    void import("./cloud").then((c) => c.scheduleCloudSave(p));
   } catch {
     /* storage full or blocked (private mode): the editor keeps working */
   }

@@ -18,3 +18,6 @@ export const TEMPLATE_HIGHLIGHT = "#FACC15";
 /** Green and blue screen key colours. */
 export const KEY_GREEN = "#00FF00";
 export const KEY_BLUE = "#0047FF";
+
+/** Red, green and blue as the colour-grading tools draw them (curve lines for each channel). Not brand colours. */
+export const CHANNEL_COLORS = { master: "#F5F2EE", r: "#FF5A5A", g: "#4CD07D", b: "#5A9BFF" } as const;

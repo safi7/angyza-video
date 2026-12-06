@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { sora, vazirmatn } from "@/assets/fonts";
 import { AnalyticsBody, AnalyticsHead } from "@/components/analytics/analytics";
 import { ToastProvider } from "@/components/ui/toast";
+import { ServiceWorker } from "@/components/pwa/service-worker";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { brand, pageTitle } from "@/config/brand";
 import { siteUrl } from "@/config/site";
@@ -61,6 +62,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
         <NextIntlClientProvider locale={locale} messages={messages}>
           <ToastProvider>{children}</ToastProvider>
           <AnalyticsBody />
+          <ServiceWorker />
           <SpeedInsights />
         </NextIntlClientProvider>
       </body>

@@ -6,10 +6,10 @@
 import type { AudioBufferSink, WrappedAudioBuffer } from "mediabunny";
 import type { MediaRuntime } from "../media/runtime";
 import { speedAt, sourceOffset } from "../speed";
-import { clipEnd, getMedia } from "../timeline";
+import { clipEnd } from "../timeline";
 import type { MediaClip, Project, Us } from "../types";
 import { FxChain, Limiter, LoudnessMeter, panGains, voicePitch } from "./dsp";
-import { audibleClips, gainAt, panAt } from "./envelope";
+import { audibleClips, audioMediaOf, gainAt, panAt } from "./envelope";
 
 type Chunk = { start: number; end: number; rate: number; l: Float32Array; r: Float32Array };
 
@@ -194,7 +194,7 @@ export class OfflineMixer {
   async open(from: Us = 0) {
     for (const clip of audibleClips(this.p)) {
       if (clipEnd(clip) <= from) continue;
-      const media = getMedia(this.p, clip.mediaId)!;
+      const media = audioMediaOf(this.p, clip)!;
       const sink = await this.runtime.audioSink(media);
       this.streams.push({ clip, reader: sink ? new ClipReader(sink, clip, this.rate) : null });
     }
@@ -230,7 +230,7 @@ export class OfflineMixer {
 
 /** Integrated loudness (LUFS) of a clip's own sound, before volume and effects. Used by "Normalize". */
 export async function measureClipLoudness(runtime: MediaRuntime, p: Project, clip: MediaClip, onProgress?: (f: number) => void): Promise<number | null> {
-  const media = getMedia(p, clip.mediaId);
+  const media = audioMediaOf(p, clip);
   if (!media) return null;
   const sink = await runtime.audioSink(media);
   if (!sink) return null;

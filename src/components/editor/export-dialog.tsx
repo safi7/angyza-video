@@ -38,6 +38,9 @@ export function ExportDialog() {
   const [available, setAvailable] = useState<VideoCodecChoice[]>([]);
   const [audioFormat, setAudioFormat] = useState<AudioFormat>("mp3");
   const [frameFormat, setFrameFormat] = useState<"png" | "jpg">("png");
+  const [frameMode, setFrameMode] = useState<"one" | "sequence">("one");
+  const [seqFps, setSeqFps] = useState(24);
+  const [transparent, setTransparent] = useState(false);
   const [quality, setQuality] = useState<Quality>("balanced");
   const [short, setShort] = useState(1080);
   const [fps, setFps] = useState(30);
@@ -87,12 +90,13 @@ export function ExportDialog() {
     const s = project.settings;
     if (kind === "video") {
       const sz = evenSize(s.width, s.height, short);
-      return { kind, format, codec, quality, fps, from, to, ...sz, targetMB: compress ? targetMB : undefined, burnCaptions: burn };
+      return { kind, format, codec, quality, fps, from, to, ...sz, targetMB: compress ? targetMB : undefined, burnCaptions: burn, transparent: format === "webm" && transparent };
     }
     if (kind === "gif") return { kind, width: Math.min(gifWidth, s.width), fps: gifFps, from, to };
     if (kind === "audio") return { kind, format: audioFormat, from, to };
+    if (frameMode === "sequence") return { kind: "frames", width: s.width, height: s.height, fps: seqFps, from, to, transparent };
     return { kind, format: frameFormat, width: s.width, height: s.height, at: Math.min(time, Math.max(0, duration - 1000)) };
-  }, [project, kind, format, codec, quality, fps, from, to, short, compress, targetMB, gifWidth, gifFps, audioFormat, frameFormat, time, duration, burn]);
+  }, [project, kind, format, codec, quality, fps, from, to, short, compress, targetMB, gifWidth, gifFps, audioFormat, frameFormat, time, duration, burn, frameMode, seqFps, transparent]);
 
   if (!open || !project || !settings) return null;
 
@@ -172,7 +176,13 @@ export function ExportDialog() {
                   ]}
                 />
               </Row>
-              {codecOptions.length > 2 ? (
+              {format === "webm" ? (
+                <div className="grid gap-1 rounded-card border border-night-border px-3 py-2.5" data-export-transparent>
+                  <Toggle label={t("export.transparent")} checked={transparent} onChange={setTransparent} />
+                  <p className="text-[11px] leading-relaxed text-surface/50">{t("export.transparentHint")}</p>
+                </div>
+              ) : null}
+              {codecOptions.length > 2 && !(format === "webm" && transparent) ? (
                 <Row label={t("export.codec")}>
                   <Chips value={codec} onChange={setCodec} options={codecOptions.map((c) => ({ value: c, label: c === "auto" ? t("export.codecAuto") : CODEC_LABEL[c] }))} />
                 </Row>
@@ -238,19 +248,41 @@ export function ExportDialog() {
           ) : null}
 
           {kind === "frame" ? (
-            <Row label={t("export.format")}>
-              <Chips
-                value={frameFormat}
-                onChange={setFrameFormat}
-                options={[
-                  { value: "png", label: "PNG" },
-                  { value: "jpg", label: "JPG" },
-                ]}
-              />
-            </Row>
+            <>
+              <Row label={t("export.frameMode")}>
+                <Chips
+                  value={frameMode}
+                  onChange={setFrameMode}
+                  options={[
+                    { value: "one", label: t("export.frameOne") },
+                    { value: "sequence", label: t("export.frameSequence") },
+                  ]}
+                />
+              </Row>
+              {frameMode === "one" ? (
+                <Row label={t("export.format")}>
+                  <Chips
+                    value={frameFormat}
+                    onChange={setFrameFormat}
+                    options={[
+                      { value: "png", label: "PNG" },
+                      { value: "jpg", label: "JPG" },
+                    ]}
+                  />
+                </Row>
+              ) : (
+                <>
+                  <Row label={t("export.fps")}>
+                    <Chips value={String(seqFps)} onChange={(v) => setSeqFps(Number(v))} options={[12, 24, 25, 30].map((f) => ({ value: String(f), label: String(f) }))} />
+                  </Row>
+                  <Toggle label={t("export.transparent")} checked={transparent} onChange={setTransparent} />
+                  <p className="text-[11px] leading-relaxed text-surface/50">{t("export.sequenceHint", { n: Math.max(1, Math.round(((to - from) / 1_000_000) * seqFps)) })}</p>
+                </>
+              )}
+            </>
           ) : null}
 
-          {kind !== "frame" ? (
+          {kind !== "frame" || frameMode === "sequence" ? (
             <div className="rounded-card border border-night-border px-3 py-2.5">
               <Toggle label={t("export.rangeOnly")} checked={useRange} onChange={setUseRange} />
               <p className="mt-1 text-[11px] text-surface/50">{useRange ? t("export.rangeInfo", { from: (from / 1_000_000).toFixed(1), to: (to / 1_000_000).toFixed(1) }) : t("export.rangeHint")}</p>
@@ -281,7 +313,7 @@ export function ExportDialog() {
           {job?.phase === "error" ? <p className="rounded-card bg-error/25 px-3 py-2 text-sm">{job.message}</p> : null}
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-night-border px-5 py-4">
-          <span className="text-xs text-surface/60">{kind !== "frame" ? t("export.estimate", { size: formatBytes(estimate), duration: ((to - from) / 1_000_000).toFixed(1) }) : null}</span>
+          <span className="text-xs text-surface/60">{kind !== "frame" || frameMode === "sequence" ? t("export.estimate", { size: formatBytes(estimate), duration: ((to - from) / 1_000_000).toFixed(1) }) : null}</span>
           {running ? (
             <div className="flex gap-2">
               <button

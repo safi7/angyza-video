@@ -58,6 +58,7 @@ export function Preview({ onPickFiles }: { onPickFiles: () => void }) {
       onRendered: () => setTick((x) => (x + 1) % 1_000_000),
     });
     setPlayer(player);
+    player.setProxies(useEditor.getState().proxies);
     const p = useEditor.getState().project;
     if (p) player.setProject(p);
     const unsub = useEditor.subscribe((s, prev) => {
@@ -138,11 +139,12 @@ export function Preview({ onPickFiles }: { onPickFiles: () => void }) {
         </button>
         <IconButton icon={StepForward} label={t("transport.nextFrame")} onClick={() => stepFrames(1)} size="sm" shortcut="→" />
         <IconButton icon={ChevronLast} label={t("transport.end")} onClick={() => seek(duration)} size="sm" shortcut="End" />
-        <span className="ms-3 text-xs text-surface/80 tabular-nums">
+        <span className="ms-3 text-xs whitespace-nowrap text-surface/80 tabular-nums">
           {formatTime(time, project?.settings.fps, true)} <span className="text-surface/40">/ {formatTime(duration, project?.settings.fps, true)}</span>
         </span>
         {project ? (
-          <span className="ms-auto flex items-center gap-1 text-xs text-surface/50 tabular-nums">
+          <span className="ms-auto hidden items-center gap-1 text-xs text-surface/50 tabular-nums sm:flex">
+            <ProxyChip />
             <GuideButtons />
             {project.settings.width}×{project.settings.height} · {project.settings.fps} fps
           </span>
@@ -387,5 +389,17 @@ function Countdown() {
     <div className="pointer-events-none absolute inset-0 z-20 grid place-items-center bg-ink/50" role="status">
       <span className="text-7xl font-semibold text-surface tabular-nums">{rec.countdown}</span>
     </div>
+  );
+}
+
+/** Small chip while light copies of big videos are being made. */
+function ProxyChip() {
+  const t = useTranslations("editor");
+  const job = useEditor((s) => s.proxyJob);
+  if (!job) return null;
+  return (
+    <span data-proxy-chip className="me-2 rounded-pill border border-night-border px-2 py-0.5 text-[11px] text-surface/75" title={t("proxy.hint")}>
+      {t("proxy.chip", { percent: Math.round(job.progress * 100) })}
+    </span>
   );
 }

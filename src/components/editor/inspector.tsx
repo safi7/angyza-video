@@ -21,13 +21,15 @@ import {
   Undo2,
   Upload,
   X,
+  SquareStack,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { Draft } from "immer";
 import { useRef, useState } from "react";
 import { useToast } from "@/components/ui/toast";
+import { needsProxy, setProxies } from "@/editor/proxy";
 import { DEFAULT_BACKGROUND, KEY_BLUE, KEY_GREEN, TEMPLATE_ACCENT } from "@/config/video-palette";
-import { jumpKeyframe, loopSelected, mergeCaption, seek, setCanvas, splitCaptionAtPlayhead } from "@/editor/actions";
+import { breakApartSelected, jumpKeyframe, loopSelected, mergeCaption, seek, setCanvas, splitCaptionAtPlayhead } from "@/editor/actions";
 import { freezeFrame, importFont, importLut, normaliseClip, toggleReverse } from "@/editor/session";
 import { useEditor, useSelectedClip } from "@/editor/store";
 import { easingAt, isKeyAt, removeKeyframe, setEasingAt, setKeyframe, setValue, valueOf } from "@/engine/keyframes";
@@ -68,6 +70,8 @@ import {
   type TransitionId,
 } from "@/engine/types";
 import { trackVideo } from "@/lib/analytics";
+import { SmartSection } from "./smart-tools";
+import { BezierEditor, GradeSection } from "./grade-tools";
 import { Chips, ColorField, IconButton, KeyButton, NumberField, Section, Select, SliderRow, SmallButton, Toggle } from "./controls";
 
 type Updater<T extends Clip> = (fn: (c: Draft<T>) => void, opts?: { history?: boolean }) => void;
@@ -156,21 +160,20 @@ function Keyed({
 
 export function Inspector() {
   const t = useTranslations("editor");
+  return (
+    <aside aria-label={t("inspector.label")} className="hidden w-80 shrink-0 overflow-y-auto border-s border-night-border bg-night-raised lg:block">
+      <InspectorBody />
+    </aside>
+  );
+}
+
+/** What the inspector shows: the selected clip, several clips, or the project settings. Also used in the sheet on phones and tablets. */
+export function InspectorBody() {
   const selection = useEditor((s) => s.selection);
   const clip = useSelectedClip();
   const project = useEditor((s) => s.project);
   if (!project) return null;
-  return (
-    <aside aria-label={t("inspector.label")} className="hidden w-80 shrink-0 overflow-y-auto border-s border-night-border bg-night-raised lg:block">
-      {selection.length > 1 ? (
-        <ManyInspector count={selection.length} />
-      ) : clip ? (
-        <ClipInspector key={clip.id} clip={clip} project={project} />
-      ) : (
-        <ProjectInspector project={project} />
-      )}
-    </aside>
-  );
+  return selection.length > 1 ? <ManyInspector count={selection.length} /> : clip ? <ClipInspector key={clip.id} clip={clip} project={project} /> : <ProjectInspector project={project} />;
 }
 
 function ManyInspector({ count }: { count: number }) {
@@ -277,6 +280,7 @@ function ProjectInspector({ project }: { project: Project }) {
         <Toggle label={t("inspector.limiter")} checked={s.limiter !== false} onChange={(v) => useEditor.getState().update((d) => void (d.settings.limiter = v))} />
         <p className="text-[11px] leading-relaxed text-surface/50">{t("inspector.limiterHint")}</p>
       </Section>
+      <ProxySection project={project} />
       <MarkersSection project={project} />
       <p className="p-4 text-[11px] leading-relaxed text-surface/50">{t("inspector.nothingSelected")}</p>
     </>
@@ -322,6 +326,7 @@ function ClipInspector({ clip, project }: { clip: Clip; project: Project }) {
   const t = useTranslations("editor");
   const media = clip.type === "media" ? getMedia(project, clip.mediaId) : undefined;
   const isAudio = media?.kind === "audio";
+  const isSeq = media?.kind === "sequence";
   const visual = !isAudio && clip.type !== "caption";
   const track = project.tracks.find((x) => x.id === clip.trackId);
   return (
@@ -336,10 +341,13 @@ function ClipInspector({ clip, project }: { clip: Clip; project: Project }) {
       {visual && clip.type !== "adjustment" ? <TransformSection clip={clip} /> : null}
       {clip.type === "adjustment" ? <RegionSection clip={clip} /> : null}
       {clip.type === "media" && !isAudio ? <FrameSection clip={clip} /> : null}
-      {clip.type === "media" ? <SpeedSection clip={clip} project={project} /> : null}
-      {clip.type === "media" && (isAudio || (media?.hasAudio && media.kind === "video")) ? <AudioSection clip={clip} /> : null}
+      {isSeq ? <CompoundSection /> : null}
+      {clip.type === "media" && !isSeq ? <SpeedSection clip={clip} project={project} /> : null}
+      {clip.type === "media" && !isSeq ? <SmartSection key={`${clip.id}:${clip.in}:${clip.duration}:${clip.speed}:${clip.start}`} clip={clip} project={project} /> : null}
+      {clip.type === "media" && (isAudio || (media?.hasAudio && (media.kind === "video" || isSeq))) ? <AudioSection clip={clip} /> : null}
       {clip.type === "media" && !isAudio ? <ChromaSection clip={clip} /> : null}
       {clip.type === "media" && !isAudio ? <ColorSection clip={clip} project={project} /> : null}
+      {(clip.type === "media" && !isAudio) || clip.type === "adjustment" ? <GradeSection clip={clip} /> : null}
       {visual ? <EffectsSection clip={clip} /> : null}
       {visual && clip.type !== "adjustment" ? <MaskSection clip={clip} /> : null}
       {visual && clip.type !== "adjustment" ? <BlendSection clip={clip} /> : null}
@@ -349,12 +357,24 @@ function ClipInspector({ clip, project }: { clip: Clip; project: Project }) {
   );
 }
 
+function CompoundSection() {
+  const t = useTranslations("editor.compound");
+  return (
+    <Section title={t("title")}>
+      <p className="text-[11px] leading-relaxed text-surface/50">{t("about")}</p>
+      <SmallButton onClick={breakApartSelected}>
+        <SquareStack className="size-3.5" />
+        {t("breakApart")}
+      </SmallButton>
+    </Section>
+  );
+}
+
 function KeysSection({ clip }: { clip: Clip }) {
   const t = useTranslations("editor");
   const local = useLocal(clip);
   const up = useClipUpdater<Clip>(clip.id);
   const count = Object.values(clip.keyframes).reduce((n, k) => n + k.length, 0);
-  const [bezier, setBezier] = useState("0.25, 0.1, 0.25, 1");
   if (!count) return null;
   const easing = easingAt(clip, local);
   const easingId = easing ? (typeof easing === "object" ? "custom" : easing) : null;
@@ -378,28 +398,13 @@ function KeysSection({ clip }: { clip: Clip }) {
             label={t("keys.easing")}
             value={easingId}
             onChange={(v) => {
-              if (v === "custom") {
-                const nums = bezier.split(",").map(Number);
-                if (nums.length === 4 && nums.every(Number.isFinite)) up((c) => setEasingAt(c as Clip, local, { bezier: nums as [number, number, number, number] }));
-              } else up((c) => setEasingAt(c as Clip, local, v));
+              if (v === "custom") up((c) => setEasingAt(c as Clip, local, { bezier: [0.42, 0, 0.58, 1] }));
+              else up((c) => setEasingAt(c as Clip, local, v));
             }}
             options={[...EASINGS.map((e) => ({ value: e, label: t(`easing.${e}`) })), { value: "custom" as const, label: t("easing.custom") }]}
           />
-          {easingId === "custom" ? (
-            <label className="grid gap-1 text-xs text-surface/75">
-              {t("easing.bezier")}
-              <input
-                dir="ltr"
-                value={bezier}
-                onKeyDown={(e) => e.stopPropagation()}
-                onChange={(e) => setBezier(e.target.value)}
-                onBlur={() => {
-                  const nums = bezier.split(",").map(Number);
-                  if (nums.length === 4 && nums.every(Number.isFinite)) up((c) => setEasingAt(c as Clip, local, { bezier: [Math.min(1, Math.max(0, nums[0]!)), nums[1]!, Math.min(1, Math.max(0, nums[2]!)), nums[3]!] }));
-                }}
-                className="rounded-card border border-night-border bg-ink px-2.5 py-1.5 text-sm text-surface"
-              />
-            </label>
+          {easingId === "custom" && easing && typeof easing === "object" ? (
+            <BezierEditor value={easing.bezier} onChange={(v, final) => up((c) => setEasingAt(c as Clip, local, { bezier: v }), { history: final })} />
           ) : null}
         </>
       ) : (
@@ -547,7 +552,7 @@ function SpeedSection({ clip, project }: { clip: MediaClip; project: Project }) 
       {isVideo ? (
         <div className="grid gap-2 border-t border-night-border pt-3">
           <SmallButton
-            disabled={busy != null}
+            disabled={busy != null || Boolean(clip.cutout)}
             onClick={async () => {
               setBusy(0);
               useEditor.setState({ busy: { label: t("reverse.working"), progress: 0 } });
@@ -1263,6 +1268,29 @@ function RegionSection({ clip }: { clip: AdjustmentClip }) {
           <SliderRow label={t("mask.feather")} value={r.feather} min={0} max={0.8} onChange={(v) => up((c) => void (c.region.feather = v), { history: false })} onStart={begin} onEnd={end} format={pct} />
           <p className="text-[11px] leading-relaxed text-surface/50">{t("adjustment.regionHint")}</p>
         </>
+      ) : null}
+    </Section>
+  );
+}
+
+/** Smooth editing for big videos: light copies for the preview. Shown when the project has a big video. */
+function ProxySection({ project }: { project: Project }) {
+  const t = useTranslations("editor");
+  const on = useEditor((s) => s.proxies);
+  const job = useEditor((s) => s.proxyJob);
+  const big = project.media.filter(needsProxy);
+  if (!big.length) return null;
+  const ready = big.filter((m) => project.media.some((x) => x.derived?.kind === "proxy" && x.derived.from === m.id)).length;
+  return (
+    <Section title={t("proxy.title")}>
+      <div data-proxy-toggle>
+        <Toggle label={t("proxy.toggle")} checked={on} onChange={setProxies} />
+      </div>
+      <p className="text-[11px] leading-relaxed text-surface/50">{t("proxy.hint")}</p>
+      {on ? (
+        <p className="text-xs text-surface/75 tabular-nums" data-proxy-status>
+          {job ? t("proxy.making", { percent: Math.round(job.progress * 100), left: job.queued }) : t("proxy.ready", { ready, total: big.length })}
+        </p>
       ) : null}
     </Section>
   );

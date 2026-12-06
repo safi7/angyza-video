@@ -69,14 +69,14 @@ export async function startExport(project: Project, settings: ExportSettings, la
   useEditor.setState({ exportJob: { phase: "running", progress: 0, label, background: false } });
   const from = "from" in settings ? settings.from : settings.at;
   const to = "to" in settings ? settings.to : settings.at;
-  const fmt = settings.kind === "video" ? settings.format : settings.kind === "audio" ? settings.format : settings.kind === "frame" ? settings.format : "gif";
+  const fmt = settings.kind === "video" ? settings.format : settings.kind === "audio" ? settings.format : settings.kind === "frame" ? settings.format : settings.kind === "frames" ? "png_sequence" : "gif";
   const common = { format: fmt, duration_bucket: durationBucket(to - from), ratio: project.settings.ratioId };
   trackVideo("video_export_started", {
     ...common,
     resolution: settings.kind === "video" ? Math.min(settings.width, settings.height) : undefined,
     fps: settings.kind === "video" ? settings.fps : undefined,
     engine: "webcodecs",
-    tool: settings.kind === "video" ? settings.codec : undefined,
+    tool: settings.kind === "video" ? (settings.transparent && settings.format === "webm" ? "transparent" : settings.codec) : undefined,
   });
   const started = performance.now();
   try {

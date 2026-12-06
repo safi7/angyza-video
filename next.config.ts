@@ -22,11 +22,13 @@ const enforcedCsp = [
 
 const fullCsp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isProd ? "" : " 'unsafe-eval'"} https://www.googletagmanager.com`,
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isProd ? "" : " 'unsafe-eval'"} https://www.googletagmanager.com https://cdn.jsdelivr.net`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  ["connect-src 'self' blob: data:", supabaseUrl, "https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.angyza.com https://angyza.com"]
+  ["connect-src 'self' blob: data:", supabaseUrl, "https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.angyza.com https://angyza.com",
+    // In-browser models (pinned revisions on the Hugging Face hub; files redirect to its CDN) and the ONNX runtime.
+    "https://huggingface.co https://*.huggingface.co https://*.hf.co https://cdn.jsdelivr.net"]
     .filter(Boolean)
     .join(" "),
   "worker-src 'self' blob:",
@@ -84,6 +86,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/:path*", headers: securityHeaders },
       { source: "/fonts/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+      // The service worker must update as soon as a new deploy ships.
+      { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }, { key: "Service-Worker-Allowed", value: "/" }] },
     ];
   },
 };

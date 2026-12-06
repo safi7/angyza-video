@@ -1,13 +1,15 @@
 "use client";
 
-import { Copy, Film, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { Cloud, CloudOff, Copy, Film, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
+import { useFormatter, useNow, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { buttonClass } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
 import { formatTime } from "@/components/editor/controls";
 import { deleteProject, duplicateProject, listProjects, renameProject, type ProjectSummary } from "@/engine/storage/projects";
 import { uid } from "@/engine/timeline";
+import { cloudLinkOf, deleteCloud, forgetLink, isSignedIn, listCloud, type CloudSummary } from "@/editor/cloud";
+import { absoluteToolUrl, hubAuthUrl } from "@/lib/hub-auth";
 import { Link } from "@/i18n/navigation";
 import { trackVideo } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
@@ -16,10 +18,12 @@ import { cn } from "@/lib/utils";
 export function ProjectsList() {
   const t = useTranslations("projects");
   const format = useFormatter();
+  const now = useNow({ updateInterval: 60_000 });
   const toast = useToast();
   const [items, setItems] = useState<ProjectSummary[] | null>(null);
   const [menu, setMenu] = useState<string | null>(null);
   const [renaming, setRenaming] = useState<string | null>(null);
+  const [cloud, setCloud] = useState<{ projects: CloudSummary[]; limit: number } | null | "signed-out">(null);
 
   const refresh = useCallback(async () => {
     try {
@@ -30,15 +34,31 @@ export function ProjectsList() {
     }
   }, [t, toast]);
 
+  const refreshCloud = useCallback(async () => {
+    if (!isSignedIn()) return setCloud("signed-out");
+    setCloud(await listCloud());
+  }, []);
+
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void refresh();
-  }, [refresh]);
+    void refreshCloud();
+  }, [refresh, refreshCloud]);
+
+  const onDeleteCloud = async (c: CloudSummary) => {
+    if (!window.confirm(t("cloud.confirmDelete", { name: c.title }))) return;
+    if (await deleteCloud(c.id)) {
+      trackVideo("video_project_action", { action: "delete_cloud" });
+      toast({ tone: "success", title: t("deleted") });
+    } else toast({ tone: "error", title: t("cloud.error") });
+    void refreshCloud();
+  };
 
   const onDelete = async (p: ProjectSummary) => {
     setMenu(null);
     if (!window.confirm(t("confirmDelete", { name: p.title }))) return;
     await deleteProject(p.id);
+    forgetLink(p.id);
     trackVideo("video_project_action", { action: "delete" });
     toast({ tone: "success", title: t("deleted") });
     void refresh();
@@ -123,7 +143,13 @@ export function ProjectsList() {
                     <span dir="ltr">
                       {p.width}×{p.height}
                     </span>{" "}
-                    · {format.relativeTime(p.updatedAt)}
+                    · {format.relativeTime(p.updatedAt, now)}
+                    {cloudLinkOf(p.id) ? (
+                      <span className="ms-1.5 inline-flex items-center gap-1 align-middle text-xs" title={t("cloud.inAccount")}>
+                        <Cloud className="size-3.5" aria-hidden="true" />
+                        <span className="sr-only">{t("cloud.inAccount")}</span>
+                      </span>
+                    ) : null}
                   </p>
                 </div>
                 <div className="relative">
@@ -155,6 +181,7 @@ export function ProjectsList() {
           ))}
         </ul>
       )}
+      <CloudSection state={cloud} localIds={items?.map((p) => p.id) ?? []} onDelete={onDeleteCloud} />
       <p className="mt-10 text-sm text-muted">{t("storageNote")}</p>
     </div>
   );
@@ -187,5 +214,68 @@ function RenameField({ initial, label, onDone }: { initial: string; label: strin
       }}
       className="w-full rounded-[8px] border border-border px-2 py-1 font-semibold focus:border-brand focus:outline-none"
     />
+  );
+}
+
+/** Projects in the user's Angyza account (timelines only; the videos stay on each device). */
+function CloudSection({ state, localIds, onDelete }: { state: { projects: CloudSummary[]; limit: number } | null | "signed-out"; localIds: string[]; onDelete: (c: CloudSummary) => void }) {
+  const t = useTranslations("projects");
+  const format = useFormatter();
+  const now = useNow({ updateInterval: 60_000 });
+  if (state === null) return null;
+  if (state === "signed-out") {
+    return (
+      <section className="mt-12 rounded-card border border-border bg-surface p-6" data-cloud-section="signed-out">
+        <h2 className="flex items-center gap-2 text-lg font-semibold">
+          <CloudOff className="size-5" aria-hidden="true" />
+          {t("cloud.title")}
+        </h2>
+        <p className="mt-2 max-w-xl text-muted">{t("cloud.signedOutBody")}</p>
+        <a href={hubAuthUrl("login", absoluteToolUrl("/projects"))} className={cn(buttonClass("secondary", "md"), "mt-4")}>
+          {t("cloud.signIn")}
+        </a>
+      </section>
+    );
+  }
+  // Projects already in this browser show above (with a cloud mark); here only the ones from other devices.
+  const linked = new Set(localIds.map((id) => cloudLinkOf(id)?.id).filter(Boolean));
+  const others = state.projects.filter((c) => !linked.has(c.id));
+  return (
+    <section className="mt-12" data-cloud-section="signed-in">
+      <h2 className="flex items-center gap-2 text-lg font-semibold">
+        <Cloud className="size-5" aria-hidden="true" />
+        {t("cloud.title")}
+      </h2>
+      <p className="mt-1 max-w-xl text-sm text-muted">
+        {t("cloud.body")} {t("cloud.count", { count: state.projects.length, limit: state.limit })}
+      </p>
+      {others.length === 0 ? (
+        <p className="mt-4 text-sm text-muted">{t("cloud.noOthers")}</p>
+      ) : (
+        <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {others.map((c) => (
+            <li key={c.id} className="flex items-center gap-3 rounded-card border border-border bg-surface p-4 shadow-card">
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-semibold" dir="auto">
+                  {c.title}
+                </p>
+                <p className="mt-0.5 text-sm text-muted">
+                  <span dir="ltr">
+                    {c.width}×{c.height} · {formatTime(c.duration_us)}
+                  </span>{" "}
+                  · {format.relativeTime(new Date(c.updated_at), now)}
+                </p>
+              </div>
+              <Link href={{ pathname: "/editor", query: { cloud: c.id } }} prefetch={false} className={buttonClass("secondary", "sm")}>
+                {t("cloud.open")}
+              </Link>
+              <button type="button" onClick={() => onDelete(c)} aria-label={t("cloud.deleteLabel", { name: c.title })} className="grid size-8 place-items-center rounded-pill text-muted hover:bg-ink-soft hover:text-error">
+                <Trash2 className="size-4" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

@@ -9,6 +9,8 @@ import type { TransitionId } from "../types";
 
 const ADJUST_CHUNK = `
 uniform int uAdjustOn;
+uniform int uGradeOn;
+uniform sampler2D uGrade;
 uniform float uBrightness, uContrast, uSaturation, uExposure, uTemperature, uTint, uHue, uVignette, uMono, uSepia;
 
 vec3 hueRotate(vec3 c, float deg) {
@@ -38,7 +40,13 @@ vec3 applyAdjust(vec3 c, vec2 local) {
     float d = distance(local, vec2(0.5));
     c *= 1.0 - uVignette * smoothstep(0.3, 0.75, d);
   }
-  return clamp(c, 0.0, 1.0);
+  c = clamp(c, 0.0, 1.0);
+  if (uGradeOn == 1) {
+    // Curves and colour wheels, one 256-entry table per channel.
+    vec3 u = c * (255.0 / 256.0) + 0.5 / 256.0;
+    c = vec3(texture(uGrade, vec2(u.r, 0.5)).r, texture(uGrade, vec2(u.g, 0.5)).g, texture(uGrade, vec2(u.b, 0.5)).b);
+  }
+  return c;
 }`;
 
 const NOISE_CHUNK = `

@@ -24,6 +24,8 @@ export class FrameProvider {
   private luts = new Map<string, LutData>();
   private runtime: MediaRuntime;
   private keyPrefix: string;
+  /** Use light copies of big videos (preview only). */
+  useProxies = false;
   readonly lookup: Lookup = {
     video: (id) => this.frames.get(id) ?? null,
     image: (id) => this.bitmaps.get(id) ?? null,
@@ -39,10 +41,16 @@ export class FrameProvider {
   /** Load everything the layers need. `sequential` = playback / export (decode forward). */
   async prepare(p: Project, layers: Layer[], sequential: boolean) {
     const clips: ClipLayer[] = [];
-    for (const l of layers) {
-      if (l.kind === "clip") clips.push(l);
-      else clips.push(l.a, l.b);
-    }
+    // Compound clips: also everything inside them.
+    const collect = (list: Layer[]) => {
+      for (const l of list) {
+        for (const c of l.kind === "clip" ? [l] : [l.a, l.b]) {
+          clips.push(c);
+          if (c.inner) collect(c.inner.layers);
+        }
+      }
+    };
+    collect(layers);
     const keep = new Set<string>();
     const keepClips = new Set<string>();
     const bg = p.settings.background;
@@ -75,12 +83,19 @@ export class FrameProvider {
             return;
           }
           if (media.kind !== "video") return;
+          // While editing, a big video plays from its light copy (proxy) when there is one. Export never does.
+          const src = (this.useProxies && p.media.find((m) => m.derived?.kind === "proxy" && m.derived.from === media.id)) || media;
           // The media id is part of the key: reverse points the same clip at a new file, and a reader
           // keyed by clip alone kept decoding the old one.
-          const key = `${this.keyPrefix}${c.id}|${media.id}`;
+          let key = `${this.keyPrefix}${c.id}|${src.id}`;
+          let reader = await this.runtime.reader(key, src);
+          if (!reader && src !== media) {
+            // The light copy is gone (cleared storage): play the original.
+            key = `${this.keyPrefix}${c.id}|${media.id}`;
+            reader = await this.runtime.reader(key, media);
+          }
           keep.add(key);
           keepClips.add(c.id);
-          const reader = await this.runtime.reader(key, media);
           const frame = reader ? await reader.frameAt(l.sourceTime / 1_000_000, sequential) : null;
           this.frames.set(c.id, frame);
         } else if (c.type === "text") {
@@ -156,6 +171,13 @@ export class Player {
   setProject(p: Project) {
     this.project = p;
     if (!this.playing) this.requestRender(this.time, false);
+  }
+
+  /** Play big videos from their light copies (proxies) while editing. */
+  setProxies(on: boolean) {
+    if (this.frames.useProxies === on) return;
+    this.frames.useProxies = on;
+    this.refresh();
   }
 
   /** Re-render without changing time (e.g. after the canvas size changed). */

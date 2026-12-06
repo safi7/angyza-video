@@ -39,7 +39,12 @@ export function uid(prefix = "") {
  * `structuredClone` refuses to copy, so take a plain snapshot first.
  */
 export function cloneClip<T extends Clip>(c: T): T {
-  return structuredClone(isDraft(c) ? (current(c as Draft<T>) as T) : c);
+  return snapshot(c);
+}
+
+/** Deep copy of any project part, draft or not. */
+export function snapshot<T>(x: T): T {
+  return structuredClone(isDraft(x) ? (current(x as Draft<T>) as T) : x);
 }
 
 export function clipEnd(c: Clip): Us {
@@ -726,6 +731,7 @@ export function replaceMedia(p: Project, id: string, media: MediaItem) {
   if ((media.kind === "audio") !== wasAudio) return false;
   c.mediaId = media.id;
   c.reversed = null;
+  c.cutout = null;
   if (media.kind === "image") {
     c.in = 0;
     c.speedCurve = null;

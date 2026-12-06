@@ -106,7 +106,7 @@ export const HOME: Record<Locale, HomeCopy> = {
       },
       {
         q: "Which browsers and devices does AngCut work on?",
-        a: "Recent Chrome, Edge, Safari 17+ and Firefox 130+ on a computer. Phones and tablets can open the editor, but a layout for small screens comes later, so a computer is best for now.",
+        a: "Recent Chrome, Edge, Safari 17+ and Firefox 130+. It works on computers, phones and tablets: on a phone, a tab bar under the timeline opens each panel in a sheet. For long or very precise timeline work, a bigger screen is still easier.",
       },
       {
         q: "Is there a limit on video length or file size?",
@@ -230,7 +230,7 @@ export const HOME: Record<Locale, HomeCopy> = {
       },
       {
         q: "AngCut په کومو براوزرونو او وسیلو کار کوي؟",
-        a: "په کمپیوټر کې د Chrome، Edge، Safari 17+ او Firefox 130+ نوې نسخې. ګرځنده تلیفون او ټابلیټ یې هم پرانیستلی شي، خو د وړو پردو بڼه وروسته راځي، نو اوس کمپیوټر غوره دی.",
+        a: "د Chrome، Edge، Safari 17+ او Firefox 130+ نوې نسخې. په کمپیوټر، ګرځنده تلیفون او ټابلیټ کار کوي: په تلیفون کې د ټایملاین لاندې یوه پټۍ هره برخه په یوه پاڼه کې پرانیزي. د اوږد یا ډېر دقیق ټایملاین کار لپاره لویه پرده لا اسانه ده.",
       },
       {
         q: "ایا د ویډیو په اوږدوالي یا د فایل په اندازه کې حد شته؟",
@@ -354,7 +354,7 @@ export const HOME: Record<Locale, HomeCopy> = {
       },
       {
         q: "AngCut در کدام براوزرها و دستگاه‌ها کار می‌کند؟",
-        a: "نسخه‌های تازه Chrome، Edge، Safari 17+ و Firefox 130+ روی کمپیوتر. موبایل و تبلت هم بازش می‌کنند، اما شکل مخصوص صفحه کوچک بعداً می‌آید، پس فعلاً کمپیوتر بهتر است.",
+        a: "نسخه‌های تازه Chrome، Edge، Safari 17+ و Firefox 130+. روی کمپیوتر، موبایل و تبلت کار می‌کند: در موبایل یک نوار زیر تایم‌لاین هر پنل را در یک برگه باز می‌کند. برای کار طولانی یا خیلی دقیق روی تایم‌لاین، صفحه بزرگ‌تر هنوز آسان‌تر است.",
       },
       {
         q: "آیا برای طول ویدیو یا اندازه فایل محدودیتی هست؟",

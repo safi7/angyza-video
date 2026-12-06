@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Library,
   Blend,
   Captions,
   Circle,
@@ -74,6 +75,8 @@ import {
 } from "@/engine/types";
 import { trackVideo } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
+import { AutoCaptions } from "./auto-captions-panel";
+import { LibraryPanel } from "./library-panel";
 import { ColorField, formatTime, PanelTitle, Select, SliderRow, SmallButton, Toggle } from "./controls";
 import { MEDIA_DRAG_TYPE } from "./timeline";
 
@@ -88,6 +91,7 @@ const TABS: { id: PanelId; icon: typeof Film }[] = [
   { id: "filters", icon: Palette },
   { id: "effects", icon: Wand2 },
   { id: "templates", icon: LayoutTemplate },
+  { id: "library", icon: Library },
 ];
 
 export const ICON_CHOICES = [
@@ -107,17 +111,14 @@ export function SidePanel({ onPickFiles, onPickAudio }: { onPickFiles: () => voi
   const t = useTranslations("editor");
   const panel = useEditor((s) => s.panel);
   return (
-    <div className="flex min-h-0 shrink-0 border-e border-night-border bg-night-raised">
+    <div className="hidden min-h-0 shrink-0 border-e border-night-border bg-night-raised md:flex">
       <nav aria-label={t("panels.label")} className="flex w-16 shrink-0 flex-col items-center gap-0.5 overflow-y-auto border-e border-night-border py-2">
         {TABS.map(({ id, icon: Icon }) => (
           <button
             key={id}
             type="button"
             aria-current={panel === id ? "page" : undefined}
-            onClick={() => {
-              useEditor.setState({ panel: id });
-              trackVideo("video_panel_opened", { panel: id });
-            }}
+            onClick={() => openPanel(id)}
             className={cn(
               "flex w-14 shrink-0 flex-col items-center gap-1 rounded-card py-1.5 text-[10px] font-medium transition-colors",
               panel === id ? "bg-brand/30 text-surface" : "text-surface/60 hover:bg-surface/10 hover:text-surface",
@@ -128,19 +129,36 @@ export function SidePanel({ onPickFiles, onPickAudio }: { onPickFiles: () => voi
           </button>
         ))}
       </nav>
-      <div className="flex w-72 min-w-0 flex-col overflow-y-auto">
-        {panel === "media" ? <MediaPanel onPickFiles={onPickFiles} /> : null}
-        {panel === "text" ? <TextPanel /> : null}
-        {panel === "elements" ? <ElementsPanel /> : null}
-        {panel === "audio" ? <AudioPanel onPickAudio={onPickAudio} /> : null}
-        {panel === "captions" ? <CaptionsPanel /> : null}
-        {panel === "record" ? <RecordPanel /> : null}
-        {panel === "transitions" ? <TransitionsPanel /> : null}
-        {panel === "filters" ? <FiltersPanel /> : null}
-        {panel === "effects" ? <EffectsPanel /> : null}
-        {panel === "templates" ? <TemplatesPanel /> : null}
+      <div className="flex w-64 min-w-0 flex-col overflow-y-auto xl:w-72">
+        <PanelBody panel={panel} onPickFiles={onPickFiles} onPickAudio={onPickAudio} />
       </div>
     </div>
+  );
+}
+
+export const PANEL_TABS = TABS;
+
+export function openPanel(id: PanelId) {
+  useEditor.setState({ panel: id });
+  trackVideo("video_panel_opened", { panel: id });
+}
+
+/** The contents of one side panel (also shown in the phone's bottom sheet). */
+export function PanelBody({ panel, onPickFiles, onPickAudio }: { panel: PanelId; onPickFiles: () => void; onPickAudio: () => void }) {
+  return (
+    <>
+      {panel === "media" ? <MediaPanel onPickFiles={onPickFiles} /> : null}
+      {panel === "text" ? <TextPanel /> : null}
+      {panel === "elements" ? <ElementsPanel /> : null}
+      {panel === "audio" ? <AudioPanel onPickAudio={onPickAudio} /> : null}
+      {panel === "captions" ? <CaptionsPanel /> : null}
+      {panel === "record" ? <RecordPanel /> : null}
+      {panel === "transitions" ? <TransitionsPanel /> : null}
+      {panel === "filters" ? <FiltersPanel /> : null}
+      {panel === "effects" ? <EffectsPanel /> : null}
+      {panel === "templates" ? <TemplatesPanel /> : null}
+      {panel === "library" ? <LibraryPanel /> : null}
+    </>
   );
 }
 
@@ -248,10 +266,14 @@ function MediaPanel({ onPickFiles }: { onPickFiles: () => void }) {
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<"all" | "unused">("all");
   const [sort, setSort] = useState<"new" | "name" | "length">("new");
-  const used = useMemo(() => new Set(project?.clips.flatMap((c) => (c.type === "media" ? [c.mediaId] : [])) ?? []), [project]);
+  // Clips inside compound clips count as used too.
+  const used = useMemo(() => {
+    const all = [...(project?.clips ?? []), ...(project?.media.flatMap((m) => m.sequence?.clips ?? []) ?? [])];
+    return new Set(all.flatMap((c) => (c.type === "media" ? [c.mediaId] : [])));
+  }, [project]);
   const usedOriginal = (m: MediaItem) => used.has(m.id) || Boolean(project?.media.some((x) => x.derived?.from === m.id && used.has(x.id)));
   const items = (project?.media ?? [])
-    .filter((m) => m.kind !== "audio" && !m.derived)
+    .filter((m) => m.kind !== "audio" && m.kind !== "sequence" && !m.derived)
     .filter((m) => !q || m.name.toLowerCase().includes(q.toLowerCase()))
     .filter((m) => filter === "all" || !usedOriginal(m))
     .sort((a, b) => (sort === "name" ? a.name.localeCompare(b.name) : sort === "length" ? b.duration - a.duration : b.addedAt - a.addedAt));
@@ -446,7 +468,7 @@ function IconChoice({ name, color }: { name: string; color: string }) {
 function AudioPanel({ onPickAudio }: { onPickAudio: () => void }) {
   const t = useTranslations("editor");
   const project = useEditor((s) => s.project);
-  const audio = (project?.media ?? []).filter((m) => m.kind === "audio");
+  const audio = (project?.media ?? []).filter((m) => m.kind === "audio" && !m.derived);
   const used = new Set(project?.clips.flatMap((c) => (c.type === "media" ? [c.mediaId] : [])) ?? []);
   return (
     <>
@@ -525,6 +547,7 @@ function CaptionsPanel() {
       <PanelTitle>{t("panels.captions")}</PanelTitle>
       <div className="grid gap-2 px-4">
         <p className="text-[11px] leading-relaxed text-surface/50">{t("captions.hint")}</p>
+        <AutoCaptions hasLines={lines.length > 0} />
         <div className="grid grid-cols-2 gap-2">
           <SmallButton tone="accent" onClick={() => addCaptionAtPlayhead(t("captions.newLine"))}>
             <Plus className="size-3.5" />

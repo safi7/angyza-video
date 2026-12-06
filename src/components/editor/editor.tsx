@@ -25,6 +25,8 @@ import {
   stepFrames,
   togglePlay,
   ungroupSelected,
+  breakApartSelected,
+  compoundSelected,
 } from "@/editor/actions";
 import { getPlayer } from "@/editor/player-ref";
 import { importFiles, loadProjectFonts, openProjectMedia, relinkFiles, saveNow, scheduleSave, type ImportFailure } from "@/editor/session";
@@ -37,9 +39,13 @@ import type { MediaItem } from "@/engine/types";
 import { DEFAULT_BACKGROUND } from "@/config/video-palette";
 import { trackVideo } from "@/lib/analytics";
 import { hasSessionCookie } from "@/lib/supabase/cookie";
+import { openCloud } from "@/editor/cloud";
+import { addLibraryById } from "@/editor/library";
 import { TaskCard, ShortcutsDialog, TopBar } from "./chrome";
 import { ExportDialog } from "./export-dialog";
 import { Inspector } from "./inspector";
+import { MobileBar, Sheet } from "./mobile";
+import { useLayout } from "./use-layout";
 import { Preview } from "./preview";
 import { SidePanel } from "./side-panel";
 import { Timeline } from "./timeline";
@@ -62,11 +68,14 @@ export function Editor() {
   const [missing, setMissing] = useState<MediaItem[]>([]);
   const [dragging, setDragging] = useState(false);
   const [timelineH, setTimelineH] = useState(300);
+  const layout = useLayout();
 
-  // Load or create the project once.
+  // Load or create the project once (the ref stops React's development double run from doing it twice).
+  const started = useRef(false);
   useEffect(() => {
+    if (started.current) return;
+    started.current = true;
     const can = supported();
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setOk(can);
     if (!can) {
       trackVideo("video_error", { code: "no-webcodecs", area: "editor" });
@@ -75,11 +84,23 @@ export function Editor() {
     const toolParam = params.get("tool") ?? "edit";
     const tool: TaskTool = (TASK_TOOLS as readonly string[]).includes(toolParam) ? (toolParam as TaskTool) : "edit";
     const ratioParam = params.get("ratio");
-    const projectId = params.get("project");
+    const cloudParam = params.get("cloud");
+    let projectId = params.get("project");
     const authenticated = hasSessionCookie(document.cookie.split("; ").map((c) => c.split("=")[0]!));
     trackVideo("video_editor_opened", { entry: params.get("from") ?? (document.referrer.includes("angyza.com") ? "hub" : toolParam !== "edit" ? "task_page" : "direct"), tool, authenticated });
 
     (async () => {
+      if (cloudParam) {
+        // A cloud project (from /projects on another device): copy it into this browser, then open it as usual.
+        const localId = await openCloud(cloudParam);
+        if (localId) {
+          projectId = localId;
+          const url = new URL(window.location.href);
+          url.searchParams.delete("cloud");
+          url.searchParams.set("project", localId);
+          window.history.replaceState(null, "", url);
+        } else toast({ tone: "error", title: t("cloud.openFailed") });
+      }
       let p = projectId ? await loadProject(projectId).catch(() => null) : null;
       if (p) {
         await loadProjectFonts(p);
@@ -128,6 +149,16 @@ export function Editor() {
       const exportPreset =
         tool === "to-gif" ? { kind: "gif" as const } : tool === "to-mp3" ? { kind: "audio" as const, format: "mp3" } : tool === "compress" ? { kind: "video" as const, compress: true } : tool === "convert" ? { kind: "video" as const } : {};
       useEditor.setState({ tool, panel, exportPreset });
+      const libraryParam = params.get("library");
+      if (libraryParam) {
+        // Opened from Angyza AI ("Edit in AngCut"): add that Library item and show the Library.
+        useEditor.setState({ panel: "library" });
+        const added = await addLibraryById(libraryParam);
+        if (!added) toast({ tone: "error", title: t("library.addFailed") });
+        const url = new URL(window.location.href);
+        url.searchParams.delete("library");
+        window.history.replaceState(null, "", url);
+      }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -135,7 +166,8 @@ export function Editor() {
   // Autosave every change; save right away when the tab hides.
   useEffect(() => {
     const unsub = useEditor.subscribe((s, prev) => {
-      if (s.project && s.project !== prev.project && !s.gestureBase) scheduleSave(s.project);
+      // Save after each change, and when a drag ends (its changes were skipped while it ran).
+      if (s.project && !s.gestureBase && (s.project !== prev.project || prev.gestureBase)) scheduleSave(s.project);
     });
     const flush = () => {
       const p = useEditor.getState().project;
@@ -202,6 +234,7 @@ export function Editor() {
       if (mod && k.toLowerCase() === "a") return handled(), selectAll();
       if (mod && k.toLowerCase() === "e") return handled(), useEditor.setState({ exportOpen: true });
       if (mod && k.toLowerCase() === "g") return handled(), e.shiftKey ? ungroupSelected() : groupSelected();
+      if (e.altKey && !mod && e.code === "KeyG") return handled(), breakApartSelected() || compoundSelected(t("compound.name"));
       if (mod) return;
       if (e.altKey && k === "ArrowLeft") return handled(), jumpKeyframe(-1);
       if (e.altKey && k === "ArrowRight") return handled(), jumpKeyframe(1);
@@ -285,7 +318,7 @@ export function Editor() {
         role="separator"
         aria-orientation="horizontal"
         aria-label={t("timeline.resize")}
-        className="h-1.5 shrink-0 cursor-row-resize bg-night-border/60 hover:bg-sunset-2/60"
+        className="hidden h-1.5 shrink-0 cursor-row-resize md:block bg-night-border/60 hover:bg-sunset-2/60"
         onPointerDown={(e) => {
           const startY = e.clientY;
           const startH = timelineH;
@@ -298,9 +331,11 @@ export function Editor() {
           window.addEventListener("pointerup", up);
         }}
       />
-      <div style={{ height: timelineH }} className="shrink-0">
+      <div style={{ height: layout === "phone" ? "clamp(180px, 36dvh, 300px)" : timelineH }} className="shrink-0">
         <Timeline />
       </div>
+      <MobileBar />
+      <Sheet layout={layout} onPickFiles={() => fileInput.current?.click()} onPickAudio={() => audioInput.current?.click()} />
       <input ref={fileInput} type="file" multiple accept={VIDEO_ACCEPT} className="hidden" onChange={(e) => (void onFiles(e.target.files), (e.target.value = ""))} />
       <input ref={audioInput} type="file" multiple accept={AUDIO_ACCEPT} className="hidden" onChange={(e) => (void onFiles(e.target.files), (e.target.value = ""))} />
       <input ref={logoInput} type="file" accept="image/*,.svg,.heic" className="hidden" onChange={(e) => (void onLogo(e.target.files), (e.target.value = ""))} />

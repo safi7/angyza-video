@@ -1,5 +1,6 @@
 import { PHASE2_PAGES_A } from "./tasks-2a.ts";
 import { PHASE2_PAGES_B } from "./tasks-2b.ts";
+import { PHASE3_PAGES } from "./tasks-3.ts";
 import type { TaskPage } from "./types.ts";
 
 /**
@@ -12,7 +13,7 @@ const PHASE1_PAGES: TaskPage[] = [
     slug: "video-maker",
     tool: "edit",
     icon: "clapperboard",
-    updated: "2026-12-05",
+    updated: "2026-12-06",
     related: ["merge-videos", "add-music-to-video", "add-text-to-video", "resize-video", "trim-video"],
     copy: {
       en: {
@@ -91,7 +92,7 @@ const PHASE1_PAGES: TaskPage[] = [
           },
           {
             q: "Can I use the video maker on my phone?",
-            a: "It opens on phones and tablets, but the phone layout comes later. For now a computer with a recent Chrome, Edge, Safari 17+ or Firefox 130+ works best.",
+            a: "Yes. AngCut works on phones and tablets: the tabs under the timeline open each panel in a sheet, and you can pinch to zoom the timeline. For long projects a bigger screen is still more comfortable.",
           },
           {
             q: "How long can a video made in the video maker be?",
@@ -180,7 +181,7 @@ const PHASE1_PAGES: TaskPage[] = [
           },
           {
             q: "ایا ویډیو جوړوونکی په موبایل کې کارولی شم؟",
-            a: "په موبایل او ټابلېټ کې پرانیستل کېږي، خو د موبایل ځانګړې بڼه وروسته راځي. اوس مهال د Chrome، Edge، Safari 17+ یا Firefox 130+ له نوې نسخې سره کمپیوټر تر ټولو ښه دی.",
+            a: "هو. AngCut په موبایل او ټابلېټ کار کوي: د ټایملاین لاندې ټبونه هره برخه په یوه پاڼه کې پرانیزي او ټایملاین په دوو ګوتو لوی او کوچنی کولی شئ. د اوږدو پروژو لپاره لویه پرده لا ښه ده.",
           },
           {
             q: "په ویډیو جوړوونکي کې جوړه شوې ویډیو څومره اوږده کېدای شي؟",
@@ -269,7 +270,7 @@ const PHASE1_PAGES: TaskPage[] = [
           },
           {
             q: "آیا ویدیوساز را روی موبایل استفاده کرده می‌توانم؟",
-            a: "روی موبایل و تبلت باز می‌شود، اما طرح ویژه موبایل بعداً می‌آید. فعلاً کمپیوتر با نسخه تازه Chrome، Edge، Safari 17+ یا Firefox 130+ بهترین است.",
+            a: "بله. AngCut روی موبایل و تبلت کار می‌کند: زبانه‌های زیر تایم‌لاین هر پنل را در یک برگه باز می‌کنند و با دو انگشت تایم‌لاین را بزرگ و کوچک می‌کنید. برای پروژه‌های طولانی صفحه بزرگ‌تر هنوز راحت‌تر است.",
           },
           {
             q: "ویدیویی که در ویدیوساز می‌سازم چقدر طولانی شده می‌تواند؟",
@@ -547,8 +548,8 @@ const PHASE1_PAGES: TaskPage[] = [
     slug: "video-to-mp3",
     tool: "to-mp3",
     icon: "music",
-    updated: "2026-12-05",
-    related: ["mute-video", "add-music-to-video", "video-converter", "trim-video", "compress-video"],
+    updated: "2026-12-06",
+    related: ["audio-cutter", "mute-video", "add-music-to-video", "video-converter", "trim-video", "compress-video"],
     copy: {
       en: {
         navTitle: "Video to MP3",
@@ -634,7 +635,7 @@ const PHASE1_PAGES: TaskPage[] = [
           },
           {
             q: "Can I convert video to MP3 on my phone?",
-            a: "AngCut opens on phones and tablets, but the phone layout comes later. A computer with a recent Chrome, Edge, Safari 17+ or Firefox 130+ is recommended for now.",
+            a: "Yes. Add the video, press Export, choose Audio and MP3. The editor works on phones and tablets, so you can do it all in your phone's browser.",
           },
         ],
       },
@@ -723,7 +724,7 @@ const PHASE1_PAGES: TaskPage[] = [
           },
           {
             q: "ایا په موبایل کې ویډیو په MP3 بدلولی شم؟",
-            a: "AngCut په موبایل او ټابلېټ کې پرانیستل کېږي، خو د موبایل ځانګړې بڼه وروسته راځي. اوس مهال د Chrome، Edge، Safari 17+ یا Firefox 130+ له نوې نسخې سره کمپیوټر وړاندیز کېږي.",
+            a: "هو. ویډیو ورزیاته کړئ، اېکسپورټ ووهئ، غږ او MP3 وټاکئ. اېډیټر په موبایل او ټابلېټ کار کوي، نو ټول کار د موبایل په براوزر کې کولی شئ.",
           },
         ],
       },
@@ -812,7 +813,7 @@ const PHASE1_PAGES: TaskPage[] = [
           },
           {
             q: "آیا روی موبایل ویدیو را به MP3 تبدیل کرده می‌توانم؟",
-            a: "AngCut روی موبایل و تبلت باز می‌شود، اما طرح ویژه موبایل بعداً می‌آید. فعلاً کمپیوتر با نسخه تازه Chrome، Edge، Safari 17+ یا Firefox 130+ پیشنهاد می‌شود.",
+            a: "بله. ویدیو را اضافه کنید، خروجی را بزنید و صدا و MP3 را انتخاب کنید. ویرایشگر روی موبایل و تبلت کار می‌کند، پس همه کار را در مرورگر موبایل انجام می‌دهید.",
           },
         ],
       },
@@ -822,7 +823,7 @@ const PHASE1_PAGES: TaskPage[] = [
     slug: "video-to-gif",
     tool: "to-gif",
     icon: "image",
-    updated: "2026-12-05",
+    updated: "2026-12-06",
     related: ["trim-video", "crop-video", "video-converter", "compress-video", "add-text-to-video", "video-speed-changer"],
     copy: {
       en: {
@@ -857,7 +858,7 @@ const PHASE1_PAGES: TaskPage[] = [
           { q: "Does the GIF keep the sound of the video?", a: "No. The GIF format can't hold audio. If you need sound, export an MP4 instead, which most chat apps play on a loop too." },
           { q: "Is there a length or size limit for video to GIF?", a: "AngCut sets no limit. The real limit is your computer's memory, and long GIFs get very large, so short clips work best." },
           { q: "Is my video uploaded when I make a GIF?", a: "No. AngCut reads and converts the video in your browser. Nothing is uploaded." },
-          { q: "Can I turn a video into a GIF on my phone?", a: "The page opens on phones and tablets, but the phone layout comes later. For now a computer is easier to use." },
+          { q: "Can I turn a video into a GIF on my phone?", a: "Yes. The editor works on phones and tablets. Trim the clip, press Export and GIF is already selected." },
           { q: "Which video formats can I convert to GIF?", a: "MP4, MOV, WebM and MKV, as long as your browser can decode the video inside. Recent Chrome, Edge, Safari 17+ and Firefox 130+ work." },
         ],
       },
@@ -894,7 +895,7 @@ const PHASE1_PAGES: TaskPage[] = [
           { q: "ایا GIF د ویډیو غږ ساتي؟", a: "نه. د GIF بڼه غږ نه شي ساتلی. که غږ ته اړتیا لرئ، MP4 ایکسپورټ کړئ؛ ډېری چټ اپونه هغه هم په تکرار سره چلوي." },
           { q: "ایا د ویډیو له GIF ته د بدلولو لپاره د اوږدوالي یا اندازې کوم حد شته؟", a: "AngCut هېڅ حد نه ټاکي. اصلي حد د ستاسو د کمپیوټر حافظه ده، او اوږده GIF ډېر لوی کېږي، نو لنډ کلیپونه ښه دي." },
           { q: "ایا د GIF جوړولو پر مهال زما ویډیو اپلوډ کېږي؟", a: "نه. AngCut ویډیو ستاسو په براوزر کې لولي او بدلوي. هېڅ شی نه اپلوډ کېږي." },
-          { q: "ایا په موبایل کې ویډیو په GIF بدلولی شم؟", a: "پاڼه په موبایل او ټابلېټ کې پرانیستل کېږي، خو د موبایل ځانګړې بڼه وروسته راځي. اوس مهال کمپیوټر اسانه دی." },
+          { q: "ایا په موبایل کې ویډیو په GIF بدلولی شم؟", a: "هو. اېډیټر په موبایل او ټابلېټ کار کوي. کلیپ لنډ کړئ، اېکسپورټ ووهئ او GIF دمخه ټاکل شوی دی." },
           { q: "کومې ویډیو بڼې په GIF بدلولی شم؟", a: "MP4، MOV، WebM او MKV، په دې شرط چې ستاسو براوزر یې دننه ویډیو پرانیستلی شي. د Chrome، Edge، Safari 17+ او Firefox 130+ نوې نسخې کار کوي." },
         ],
       },
@@ -931,7 +932,7 @@ const PHASE1_PAGES: TaskPage[] = [
           { q: "آیا GIF صدای ویدیو را نگه می‌دارد؟", a: "نه. فارمت GIF صدا را نگه نمی‌دارد. اگر صدا لازم دارید، MP4 خروجی بگیرید؛ بیشتر برنامه‌های چت آن را هم پشت سر هم پخش می‌کنند." },
           { q: "آیا برای تبدیل ویدیو به GIF محدودیت طول یا اندازه وجود دارد؟", a: "AngCut هیچ محدودیتی نمی‌گذارد. محدودیت اصلی حافظه کمپیوتر شماست، و GIF طولانی خیلی بزرگ می‌شود، پس کلیپ کوتاه بهتر است." },
           { q: "آیا هنگام ساختن GIF ویدیوی من آپلود می‌شود؟", a: "نه. AngCut ویدیو را در مرورگر شما می‌خواند و تبدیل می‌کند. هیچ چیزی آپلود نمی‌شود." },
-          { q: "آیا با موبایل می‌توانم ویدیو را به GIF تبدیل کنم؟", a: "صفحه روی موبایل و تبلت باز می‌شود، اما طرح مخصوص موبایل بعداً می‌آید. فعلاً کار با کمپیوتر آسان‌تر است." },
+          { q: "آیا با موبایل می‌توانم ویدیو را به GIF تبدیل کنم؟", a: "بله. ویرایشگر روی موبایل و تبلت کار می‌کند. کلیپ را کوتاه کنید، خروجی را بزنید؛ GIF از قبل انتخاب شده است." },
           { q: "کدام فارمت‌های ویدیو را می‌توانم به GIF تبدیل کنم؟", a: "MP4، MOV، WebM و MKV، به شرطی که مرورگر شما ویدیوی داخل آن را باز کرده بتواند. نسخه‌های تازه Chrome، Edge، Safari 17+ و Firefox 130+ کار می‌کنند." },
         ],
       },
@@ -1060,7 +1061,7 @@ const PHASE1_PAGES: TaskPage[] = [
     slug: "trim-video",
     tool: "trim",
     icon: "scissors",
-    updated: "2026-12-05",
+    updated: "2026-12-06",
     related: ["cut-video", "merge-videos", "crop-video", "video-to-gif", "compress-video"],
     copy: {
       en: {
@@ -1096,7 +1097,7 @@ const PHASE1_PAGES: TaskPage[] = [
           { q: "Is there a size limit for trimming long videos?", a: "AngCut sets no limit. Long or 4K videos depend on your computer's memory and the browser storage on your device." },
           { q: "Is my video uploaded when I trim it?", a: "No. Trimming and export happen in your browser. Your file stays on your device." },
           { q: "How long does it take to export a trimmed video?", a: "It depends on how long the kept part is, the resolution and your computer. A progress bar shows how far it is, and you can cancel." },
-          { q: "Can I trim a video on my phone with AngCut?", a: "It opens on phones, but the phone layout comes later. A computer with a mouse or trackpad is easier for precise trimming for now." },
+          { q: "Can I trim a video on my phone with AngCut?", a: "Yes. On a phone, drag the clip's edges on the timeline and pinch to zoom in for a closer cut. For trimming to the exact frame, a mouse or trackpad is still easier." },
         ],
       },
       // Needs native review before launch.
@@ -1133,7 +1134,7 @@ const PHASE1_PAGES: TaskPage[] = [
           { q: "ایا د اوږدو ویډیوګانو د لنډولو لپاره د اندازې حد شته؟", a: "AngCut هېڅ حد نه ټاکي. اوږدې یا 4K ویډیوګانې ستاسو د کمپیوټر په حافظې او ستاسو په وسیله کې د براوزر په ذخیرې پورې اړه لري." },
           { q: "ایا د لنډولو پر مهال زما ویډیو اپلوډ کېږي؟", a: "نه. لنډول او ایکسپورټ ستاسو په براوزر کې کېږي. ستاسو فایل ستاسو په وسیله کې پاتې کېږي." },
           { q: "د لنډې شوې ویډیو ایکسپورټ څومره وخت نیسي؟", a: "دا د ساتل شوې برخې په اوږدوالي، ریزولوشن او ستاسو په کمپیوټر پورې اړه لري. د پرمختګ کرښه ښيي چې څومره پاتې دي، او لغوه کولی یې شئ." },
-          { q: "ایا په موبایل کې د AngCut سره ویډیو لنډولی شم؟", a: "په موبایل کې پرانیستل کېږي، خو د موبایل ځانګړې بڼه وروسته راځي. اوس مهال د دقیق لنډولو لپاره کمپیوټر د موږک یا ټچ پډ سره اسانه دی." },
+          { q: "ایا په موبایل کې د AngCut سره ویډیو لنډولی شم؟", a: "هو. په موبایل کې په ټایملاین د کلیپ څنډې راکاږئ او د نږدې پرې کولو لپاره په دوو ګوتو ټایملاین لوی کړئ. تر دقیق فرېم پورې لنډولو ته موږک یا ټچ پډ لا اسانه دی." },
         ],
       },
       // Needs native review before launch.
@@ -1170,7 +1171,7 @@ const PHASE1_PAGES: TaskPage[] = [
           { q: "آیا برای کوتاه کردن ویدیوهای طولانی محدودیت اندازه هست؟", a: "AngCut هیچ محدودیتی نمی‌گذارد. ویدیوهای طولانی یا 4K به حافظه کمپیوتر و فضای ذخیره مرورگر روی دستگاه شما بستگی دارند." },
           { q: "آیا هنگام کوتاه کردن، ویدیوی من آپلود می‌شود؟", a: "نه. کوتاه کردن و خروجی گرفتن در مرورگر شما انجام می‌شود. فایل شما روی دستگاه خودتان می‌ماند." },
           { q: "خروجی گرفتن از ویدیوی کوتاه‌شده چقدر وقت می‌گیرد؟", a: "به طول بخش نگه‌داشته‌شده، رزولوشن و کمپیوتر شما بستگی دارد. نوار پیشرفت نشان می‌دهد چقدر مانده، و می‌توانید لغوش کنید." },
-          { q: "آیا با AngCut می‌توانم روی موبایل ویدیو را کوتاه کنم؟", a: "روی موبایل باز می‌شود، اما طرح مخصوص موبایل بعداً می‌آید. فعلاً برای کوتاه کردن دقیق، کمپیوتر با ماوس یا تاچ‌پد آسان‌تر است." },
+          { q: "آیا با AngCut می‌توانم روی موبایل ویدیو را کوتاه کنم؟", a: "بله. در موبایل لبه‌های کلیپ را روی تایم‌لاین بکشید و با دو انگشت تایم‌لاین را بزرگ کنید تا دقیق‌تر ببُرید. برای کوتاه کردن تا فریم دقیق، ماوس یا تاچ‌پد هنوز آسان‌تر است." },
         ],
       },
     },
@@ -1179,7 +1180,7 @@ const PHASE1_PAGES: TaskPage[] = [
     slug: "cut-video",
     tool: "cut",
     icon: "split",
-    updated: "2026-12-05",
+    updated: "2026-12-06",
     related: ["trim-video", "merge-videos", "video-speed-changer", "mute-video", "compress-video"],
     copy: {
       en: {
@@ -1215,7 +1216,7 @@ const PHASE1_PAGES: TaskPage[] = [
           { q: "Does cutting a video lower its quality?", a: "AngCut makes a new file when you export, so the video is encoded again. Pick the high quality setting and the same resolution as your source, and the difference is hard to see." },
           { q: "Will my cut video have a watermark?", a: "No. AngCut is free and adds no watermark or logo to your exported video. You don't need an account either." },
           { q: "Is my video uploaded when I cut it online?", a: "No. The file is read and processed in your browser and never leaves your device. AngCut keeps a copy in the browser's private storage so you can reopen the project. Deleting the project deletes that copy." },
-          { q: "Can I cut a video on my phone?", a: "AngCut opens on phones, but the phone layout comes later. For precise cuts on the timeline, a computer works much better for now." },
+          { q: "Can I cut a video on my phone?", a: "Yes. Move the playhead, split the clip and delete the part you don't need, all on a phone. Pinch the timeline to zoom in. For many precise cuts, a bigger screen is still easier." },
         ],
       },
       // Needs native review before launch.
@@ -1252,7 +1253,7 @@ const PHASE1_PAGES: TaskPage[] = [
           { q: "ایا ویډیو پرې کول یې کیفیت کموي؟", a: "کله چې ایکسپورټ کوئ، AngCut نوی فایل جوړوي، نو ویډیو بیا انکوډ کېږي. د لوړ کیفیت تنظیم او د اصلي ویډیو په څېر ریزولوشن وټاکئ، توپیر به یې په سختۍ معلوم شي." },
           { q: "ایا پرې شوې ویډیو به واټرمارک ولري؟", a: "نه. AngCut وړیا دی او ستاسو په ایکسپورټ شوې ویډیو هېڅ واټرمارک یا لوګو نه لګوي. حساب جوړولو ته هم اړتیا نشته." },
           { q: "کله چې ویډیو آنلاین پرې کوم، ایا اپلوډ کېږي؟", a: "نه. فایل ستاسو په براوزر کې لوستل او پروسس کېږي او له وسیلې نه وځي. AngCut یې یوه کاپي د براوزر په خصوصي ځای کې ساتي، څو پروژه بیا پرانیستلی شئ. که پروژه ړنګه کړئ، کاپي هم ړنګېږي." },
-          { q: "ایا په موبایل کې ویډیو پرې کولی شم؟", a: "AngCut په موبایل کې پرانیستل کېږي، خو د موبایل ځانګړې بڼه وروسته راځي. په تایم‌لاین کې د دقیق پرې کولو لپاره اوس کمپیوټر ډېر ښه دی." },
+          { q: "ایا په موبایل کې ویډیو پرې کولی شم؟", a: "هو. د پلې نښه وخوځوئ، کلیپ ووېشئ او اضافي برخه لرې کړئ، ټول په موبایل کې. د لوییدو لپاره ټایملاین په دوو ګوتو پراخ کړئ. د ډېرو دقیقو پرې کولو لپاره لویه پرده لا اسانه ده." },
         ],
       },
       // Needs native review before launch.
@@ -1289,7 +1290,7 @@ const PHASE1_PAGES: TaskPage[] = [
           { q: "آیا بریدن ویدیو کیفیتش را پایین می‌آورد؟", a: "AngCut هنگام خروجی فایل تازه می‌سازد، پس ویدیو دوباره انکود می‌شود. تنظیم کیفیت بالا و همان رزولوشن ویدیوی اصلی را انتخاب کنید تا فرقش به سختی دیده شود." },
           { q: "آیا ویدیوی بریده‌شده واترمارک دارد؟", a: "نه. AngCut رایگان است و روی ویدیوی شما هیچ واترمارک یا لوگو نمی‌گذارد. به ساختن حساب هم نیاز ندارید." },
           { q: "وقتی ویدیو را آنلاین می‌برم، آپلود می‌شود؟", a: "نه. فایل در مرورگر شما خوانده و پردازش می‌شود و از دستگاه بیرون نمی‌رود. AngCut یک کاپی را در جای خصوصی مرورگر نگه می‌دارد تا پروژه را دوباره باز کنید. با پاک کردن پروژه، آن کاپی هم پاک می‌شود." },
-          { q: "آیا می‌توانم ویدیو را با موبایل ببرم؟", a: "AngCut در موبایل باز می‌شود، اما شکل مخصوص موبایل بعداً می‌آید. برای بریدن دقیق روی تایم‌لاین، فعلاً کمپیوتر خیلی بهتر است." },
+          { q: "آیا می‌توانم ویدیو را با موبایل ببرم؟", a: "بله. نشانگر پخش را جابه‌جا کنید، کلیپ را تقسیم کنید و بخش اضافه را حذف کنید، همه روی موبایل. با دو انگشت تایم‌لاین را بزرگ کنید. برای برش‌های زیاد و دقیق، صفحه بزرگ‌تر هنوز آسان‌تر است." },
         ],
       },
     },
@@ -1536,7 +1537,7 @@ const PHASE1_PAGES: TaskPage[] = [
     slug: "resize-video",
     tool: "resize",
     icon: "ratio",
-    updated: "2026-12-05",
+    updated: "2026-12-06",
     related: ["crop-video", "rotate-video", "compress-video", "video-converter", "add-text-to-video"],
     copy: {
       en: {
@@ -1571,7 +1572,7 @@ const PHASE1_PAGES: TaskPage[] = [
           { q: "Does resizing a video cut off part of the picture?", a: "Only if you choose fill. Fit keeps the whole frame and fills the empty space with a colour or a blurred copy of the video. You can also drag and scale the clip on the preview to choose what stays in view." },
           { q: "Will resizing my video lower its quality?", a: "Exporting always re-encodes the video, but at the high quality setting and the same resolution the change is hard to see. Scaling a 720p video up to 4K won't add detail." },
           { q: "Is there a file size limit for resizing videos in AngCut?", a: "AngCut sets no limit. Your device's memory and the browser's storage are the practical limit, so very long 4K files may be slow on older computers." },
-          { q: "Can I resize a video on my phone?", a: "The editor opens on phones and tablets, but the phone layout comes later. For now a computer works best." },
+          { q: "Can I resize a video on my phone?", a: "Yes. The editor works on phones and tablets. Pick a platform or aspect ratio in the canvas settings and export." },
           { q: "Does the resized video have a watermark?", a: "No. AngCut is free, adds no watermark and needs no account." },
         ],
       },
@@ -1608,7 +1609,7 @@ const PHASE1_PAGES: TaskPage[] = [
           { q: "ایا د ویډیو اندازه بدلول د انځور یوه برخه پرې کوي؟", a: "یوازې هغه وخت چې fill وټاکئ. Fit ټوله صحنه ساتي او خالي ځای په رنګ یا د ویډیو په تت کاپي ډکوي. کلیپ په مخکتنه کې کش او لوی یا کوچنی کولی شئ، څو وټاکئ چې کومه برخه ښکاره شي." },
           { q: "ایا د ویډیو اندازه بدلول کیفیت کموي؟", a: "ایکسپورټ تل ویډیو بیا کوډ کوي، خو په لوړ کیفیت او هماغه ریزولوشن کې توپیر په سختۍ لیدل کېږي. 720p ویډیو 4K ته لویول نور جزئیات نه ورزیاتوي." },
           { q: "په AngCut کې د اندازې بدلولو لپاره د فایل حجم حد لري؟", a: "AngCut هېڅ حد نه ټاکي. د وسیلې حافظه او د براوزر ځای اصلي حد دی، نو ډېرې اوږدې 4K ویډیوګانې په زړو کمپیوټرونو کې ورو کار کوي." },
-          { q: "ایا د ویډیو اندازه په موبایل کې بدلولی شم؟", a: "اېډیټر په موبایل او ټابلېټ کې پرانیستل کېږي، خو د موبایل ځانګړې بڼه وروسته راځي. اوس مهال کمپیوټر غوره دی." },
+          { q: "ایا د ویډیو اندازه په موبایل کې بدلولی شم؟", a: "هو. اېډیټر په موبایل او ټابلېټ کار کوي. د کینوس په ترتیباتو کې پلېټفارم یا اړخ تناسب وټاکئ او اېکسپورټ کړئ." },
           { q: "ایا د اندازه بدلې شوې ویډیو واټرمارک لري؟", a: "نه. AngCut وړیا دی، واټرمارک نه اچوي او حساب ته اړتیا نه لري." },
         ],
       },
@@ -1645,7 +1646,7 @@ const PHASE1_PAGES: TaskPage[] = [
           { q: "آیا تغییر اندازه ویدیو قسمتی از تصویر را می‌برد؟", a: "فقط وقتی fill را انتخاب کنید. Fit تمام تصویر را نگه می‌دارد و جای خالی را با رنگ یا نسخه تار ویدیو پر می‌کند. کلیپ را در پیش‌نمایش می‌کشید و بزرگ یا کوچک می‌کنید تا انتخاب کنید چه چیزی دیده شود." },
           { q: "آیا تغییر اندازه ویدیو کیفیت را پایین می‌آورد؟", a: "خروجی گرفتن همیشه ویدیو را دوباره کدگذاری می‌کند، اما با کیفیت بالا و همان رزولوشن فرقش به سختی دیده می‌شود. بزرگ کردن ویدیوی 720p به 4K جزئیات تازه اضافه نمی‌کند." },
           { q: "آیا AngCut برای تغییر اندازه ویدیو محدودیت حجم فایل دارد؟", a: "AngCut هیچ محدودیتی نمی‌گذارد. حافظه دستگاه و جای مرورگر محدودیت اصلی است، پس ویدیوهای خیلی طولانی 4K روی کمپیوترهای کهنه آهسته کار می‌کند." },
-          { q: "آیا اندازه ویدیو را در موبایل عوض کرده می‌توانم؟", a: "ویرایشگر در موبایل و تبلت باز می‌شود، اما طرح مخصوص موبایل بعداً می‌آید. فعلاً کمپیوتر بهتر است." },
+          { q: "آیا اندازه ویدیو را در موبایل عوض کرده می‌توانم؟", a: "بله. ویرایشگر روی موبایل و تبلت کار می‌کند. در تنظیمات بوم یک پلتفرم یا نسبت تصویر انتخاب کنید و خروجی بگیرید." },
           { q: "آیا ویدیوی تغییر اندازه‌شده واترمارک دارد؟", a: "نه. AngCut رایگان است، واترمارک نمی‌گذارد و حساب نمی‌خواهد." },
         ],
       },
@@ -1774,7 +1775,7 @@ const PHASE1_PAGES: TaskPage[] = [
     slug: "add-text-to-video",
     tool: "add-text",
     icon: "type",
-    updated: "2026-12-05",
+    updated: "2026-12-06",
     related: ["video-maker", "add-music-to-video", "resize-video", "trim-video", "video-to-gif"],
     copy: {
       en: {
@@ -1806,7 +1807,7 @@ const PHASE1_PAGES: TaskPage[] = [
         faqs: [
           { q: "Can I choose when text appears in my video?", a: "Yes. Each text is a clip on the timeline. Drag its left edge to where it should appear and its right edge to where it should disappear." },
           { q: "Which fonts can I use to add text to a video?", a: "AngCut has 16 free fonts built in. You can also set bold, italic, size, colour, letter spacing and line height." },
-          { q: "Can AngCut add subtitles to a video automatically?", a: "Not yet: automatic captions come later. Today you can type caption lines on a captions track, or import an SRT or VTT file, pick one style for every line and burn them in or export them as a file." },
+          { q: "Can AngCut add subtitles to a video automatically?", a: "Yes: Auto captions in the Captions panel writes timed lines from the speech, in your browser. You can also type caption lines on a captions track, or import an SRT or VTT file, pick one style for every line and burn them in or export them as a file." },
           { q: "How do I make text on a video easier to read?", a: "Add an outline or a shadow, or turn on the background box behind the text. A larger size and a bold font help on small screens." },
           { q: "Can I add more than one text to the same video?", a: "Yes. Add as many text clips as you need. Put them on different tracks if you want two lines on screen at the same time." },
           { q: "Does adding text to a video reduce its quality?", a: "Exporting re-encodes the video. At the high quality setting and the same resolution, the difference is very hard to see." },
@@ -1843,7 +1844,7 @@ const PHASE1_PAGES: TaskPage[] = [
         faqs: [
           { q: "ایا ټاکلی شم چې متن زما په ویډیو کې کله ښکاره شي؟", a: "هو. هر متن په تایم‌لاین کې یو کلیپ دی. کیڼه غاړه یې هغه ځای ته کش کړئ چې باید ښکاره شي او ښۍ غاړه یې هغه ځای ته چې باید پټ شي." },
           { q: "ویډیو ته د متن ورزیاتولو لپاره کوم فونټونه کارولی شم؟", a: "AngCut کې 16 وړیا فونټونه شته. همدارنګه پنډ، کوږ، اندازه، رنګ، د تورو ترمنځ واټن او د کرښو ترمنځ واټن ټاکلی شئ." },
-          { q: "ایا AngCut ویډیو ته په اتومات ډول زیرنویس ورزیاتولی شي؟", a: "تر اوسه نه: اتومات زیرنویس وروسته راځي. نن کولی شئ د لاندې لیکنو په ټریک کې کرښې ولیکئ، یا SRT او VTT فایل راوړئ، د ټولو کرښو لپاره یو ډول وټاکئ او پر ویډیو یې ولیکئ یا جلا فایل یې اېکسپورټ کړئ." },
+          { q: "ایا AngCut ویډیو ته په اتومات ډول زیرنویس ورزیاتولی شي؟", a: "هو: د «لاندې لیکنې» برخه کې «خپلکاره سرلیکونه» له خبرو څخه د وخت لرونکې کرښې ستاسو په براوزر کې لیکي. همداراز کولی شئ د لاندې لیکنو په ټریک کې کرښې ولیکئ، یا SRT او VTT فایل راوړئ، د ټولو کرښو لپاره یو ډول وټاکئ او پر ویډیو یې ولیکئ یا جلا فایل یې اېکسپورټ کړئ." },
           { q: "په ویډیو کې متن څنګه د لوستلو لپاره اسانه کړم؟", a: "Outline یا سیوري ورزیات کړئ، یا د متن شاته شالید بکس فعال کړئ. لویه اندازه او پنډ فونټ په کوچنیو سکرینونو کې مرسته کوي." },
           { q: "ایا یوې ویډیو ته له یوه ډېر متنونه ورزیاتولی شم؟", a: "هو. هر څومره چې اړتیا وي د متن کلیپونه ورزیات کړئ. که غواړئ دوه کرښې په یو وخت ښکاره شي، په بېلو پټو یې کېږدئ." },
           { q: "ایا ویډیو ته متن ورزیاتول کیفیت کموي؟", a: "ایکسپورټ ویډیو بیا کوډ کوي. په لوړ کیفیت او هماغه ریزولوشن کې توپیر ډېر په سختۍ لیدل کېږي." },
@@ -1880,7 +1881,7 @@ const PHASE1_PAGES: TaskPage[] = [
         faqs: [
           { q: "آیا تعیین کرده می‌توانم متن چه وقت در ویدیوی من ظاهر شود؟", a: "بله. هر متن یک کلیپ روی تایم‌لاین است. کناره چپ آن را به جایی بکشید که باید ظاهر شود و کناره راستش را به جایی که باید پنهان شود." },
           { q: "برای افزودن متن به ویدیو کدام فونت‌ها را به کار برده می‌توانم؟", a: "AngCut 16 فونت رایگان دارد. ضخیم، کج، اندازه، رنگ، فاصله حروف و فاصله سطرها را هم تنظیم کرده می‌توانید." },
-          { q: "آیا AngCut به‌طور خودکار به ویدیو زیرنویس اضافه می‌کند؟", a: "هنوز نه: زیرنویس خودکار بعداً می‌آید. امروز می‌توانید خط‌های زیرنویس را روی تراک زیرنویس بنویسید یا فایل SRT و VTT وارد کنید، برای همه خط‌ها یک سبک بگذارید و آن را روی ویدیو بنویسید یا جداگانه خروجی بگیرید." },
+          { q: "آیا AngCut به‌طور خودکار به ویدیو زیرنویس اضافه می‌کند؟", a: "بله: «زیرنویس خودکار» در پنل زیرنویس از گفتار، داخل مرورگر شما، سطرهای زمان‌دار می‌نویسد. همچنین می‌توانید خط‌های زیرنویس را روی تراک زیرنویس بنویسید یا فایل SRT و VTT وارد کنید، برای همه خط‌ها یک سبک بگذارید و آن را روی ویدیو بنویسید یا جداگانه خروجی بگیرید." },
           { q: "متن روی ویدیو را چطور خواناتر کنم؟", a: "Outline یا سایه اضافه کنید، یا جعبه پس‌زمینه پشت متن را روشن کنید. اندازه بزرگ‌تر و فونت ضخیم در صفحه‌های کوچک کمک می‌کند." },
           { q: "آیا به یک ویدیو بیشتر از یک متن اضافه کرده می‌توانم؟", a: "بله. هر تعداد کلیپ متن که لازم دارید اضافه کنید. اگر دو سطر را هم‌زمان می‌خواهید، آن‌ها را روی ترک‌های جدا بگذارید." },
           { q: "آیا افزودن متن به ویدیو کیفیت را کم می‌کند؟", a: "خروجی گرفتن ویدیو را دوباره کدگذاری می‌کند. با کیفیت بالا و همان رزولوشن، فرقش خیلی به سختی دیده می‌شود." },
@@ -1893,7 +1894,7 @@ const PHASE1_PAGES: TaskPage[] = [
     slug: "rotate-video",
     tool: "rotate",
     icon: "rotate-cw",
-    updated: "2026-12-05",
+    updated: "2026-12-06",
     related: ["crop-video", "resize-video", "trim-video", "video-converter", "compress-video"],
     copy: {
       en: {
@@ -1939,7 +1940,7 @@ const PHASE1_PAGES: TaskPage[] = [
           { q: "Can I flip a video like a mirror?", a: "Yes. Use flip horizontal to swap left and right, or flip vertical to turn it upside down. You can rotate and flip the same clip." },
           { q: "Does rotating a video lower its quality?", a: "AngCut has to encode a new file, so there is a small change. Pick the high quality setting and the same resolution as the original and you will not see a difference in normal viewing." },
           { q: "Is there a size limit for videos I rotate?", a: "AngCut sets no limit. The practical limit is your device's memory and free browser storage, so very long 4K files work best on a computer with plenty of space." },
-          { q: "Can I rotate a video on my phone?", a: "AngCut opens on phones and tablets, but the phone layout is still coming. For now a computer with a recent Chrome, Edge, Safari or Firefox is easier." },
+          { q: "Can I rotate a video on my phone?", a: "Yes. AngCut works on phones and tablets. Select the clip, tap Edit under the timeline and use the rotate and flip buttons, then export." },
           { q: "Do I need an account to rotate a video?", a: "No. Open the editor, rotate the video and export. There is no sign-up, no watermark and no limit on exports." },
         ],
       },
@@ -1987,7 +1988,7 @@ const PHASE1_PAGES: TaskPage[] = [
           { q: "ایا ویډیو د هندارې په څېر اړولی شم؟", a: "هو. د چپ او ښي بدلولو لپاره افقي اړول، او د سرچپه کولو لپاره عمودي اړول وکاروئ. یو کلیپ هم ګرځولی او هم اړولی شئ." },
           { q: "ایا د ویډیو ګرځول یې کیفیت کموي؟", a: "AngCut باید نوی فایل جوړ کړي، نو لږ بدلون راځي. لوړ کیفیت او د اصلي ویډیو په اندازه ریزولوشن وټاکئ، په عادي کتنه کې به توپیر ونه وینئ." },
           { q: "ایا د ګرځولو لپاره د ویډیو اندازې کوم حد لري؟", a: "AngCut هېڅ حد نه ټاکي. عملي حد ستاسو د وسیلې حافظه او د براوزر خالي ځای دی، نو اوږده 4K فایلونه په داسې کمپیوټر ښه چلېږي چې کافي ځای ولري." },
-          { q: "ایا په موبایل کې ویډیو ګرځولی شم؟", a: "AngCut په موبایل او ټابلېټ کې پرانیستل کېږي، خو د موبایل ځانګړې بڼه لا راتلونکې ده. اوس لپاره په کمپیوټر کې د Chrome، Edge، Safari یا Firefox نوې نسخه اسانه ده." },
+          { q: "ایا په موبایل کې ویډیو ګرځولی شم؟", a: "هو. AngCut په موبایل او ټابلېټ کار کوي. کلیپ وټاکئ، د ټایملاین لاندې «سمول» ووهئ او د ګرځولو او اړولو تڼۍ وکاروئ، بیا اېکسپورټ کړئ." },
           { q: "ایا د ویډیو ګرځولو لپاره حساب ته اړتیا شته؟", a: "نه. اېډیټر پرانیزئ، ویډیو وګرځوئ او ایکسپورټ یې کړئ. نه نوم لیکنه شته، نه واټرمارک او نه د ایکسپورټ حد." },
         ],
       },
@@ -2035,7 +2036,7 @@ const PHASE1_PAGES: TaskPage[] = [
           { q: "آیا می‌توانم ویدیو را مثل آینه برعکس کنم؟", a: "بله. برعکس افقی چپ و راست را عوض می‌کند و برعکس عمودی آن را چپه می‌کند. یک کلیپ را هم می‌توانید بچرخانید و هم برعکس کنید." },
           { q: "آیا چرخاندن ویدیو کیفیت آن را کم می‌کند؟", a: "AngCut باید فایل تازه بسازد، پس کمی تغییر می‌آید. کیفیت بالا و همان رزولوشن اصلی را انتخاب کنید؛ در دیدن عادی فرقی نمی‌بینید." },
           { q: "آیا برای چرخاندن ویدیو محدودیت حجم وجود دارد؟", a: "AngCut هیچ محدودیتی نمی‌گذارد. محدودیت عملی حافظه دستگاه و جای خالی مرورگر شماست، پس فایل‌های طولانی 4K روی کمپیوتری با جای کافی بهتر کار می‌کند." },
-          { q: "آیا می‌توانم ویدیو را در موبایل بچرخانم؟", a: "AngCut در موبایل و تبلت باز می‌شود، اما شکل مخصوص موبایل هنوز در راه است. فعلاً کمپیوتر با نسخه تازه Chrome، Edge، Safari یا Firefox آسان‌تر است." },
+          { q: "آیا می‌توانم ویدیو را در موبایل بچرخانم؟", a: "بله. AngCut روی موبایل و تبلت کار می‌کند. کلیپ را انتخاب کنید، زیر تایم‌لاین «ویرایش» را بزنید و دکمه‌های چرخاندن و برعکس کردن را به کار ببرید، بعد خروجی بگیرید." },
           { q: "آیا برای چرخاندن ویدیو به حساب نیاز است؟", a: "نه. ویرایشگر را باز کنید، ویدیو را بچرخانید و خروجی بگیرید. نه ثبت‌نام، نه واترمارک و نه محدودیت خروجی." },
         ],
       },
@@ -2197,8 +2198,8 @@ const PHASE1_PAGES: TaskPage[] = [
     slug: "mute-video",
     tool: "mute",
     icon: "volume-x",
-    updated: "2026-12-05",
-    related: ["add-music-to-video", "video-to-mp3", "trim-video", "compress-video", "video-speed-changer"],
+    updated: "2026-12-06",
+    related: ["video-volume-booster", "add-music-to-video", "video-to-mp3", "trim-video", "compress-video", "video-speed-changer"],
     copy: {
       en: {
         navTitle: "Mute video",
@@ -2243,7 +2244,7 @@ const PHASE1_PAGES: TaskPage[] = [
           { q: "Does muting a video change the picture quality?", a: "The picture is encoded again when you export. Choose the high quality setting and the same resolution as the original to keep it looking the same." },
           { q: "Can I remove the sound and add my own music to the video?", a: "Yes. After muting, import an audio file (MP3, WAV, M4A, AAC, OGG or FLAC), drop it on an audio track, and set its volume and fades." },
           { q: "Is my video uploaded when I mute it?", a: "No. AngCut reads and exports the file inside your browser. A copy stays in your browser's private storage so you can reopen the project, and deleting the project removes it." },
-          { q: "Can I mute a video on my phone?", a: "AngCut opens on phones, but the phone layout comes later. A computer with a recent browser gives you the full timeline today." },
+          { q: "Can I mute a video on my phone?", a: "Yes. AngCut works on phones and tablets. The clip's sound is muted for you; press Export to save the silent video." },
           { q: "Is there a file size limit for muting a video?", a: "AngCut sets none. How big a file you can open depends on your device's memory and free browser storage." },
         ],
       },
@@ -2291,7 +2292,7 @@ const PHASE1_PAGES: TaskPage[] = [
           { q: "ایا د ویډیو بې‌غږه کول د انځور کیفیت بدلوي؟", a: "د ایکسپورټ پر مهال انځور بیا کوډ کېږي. لوړ کیفیت او د اصلي ویډیو په اندازه ریزولوشن وټاکئ، څو هماغسې ښکاره شي." },
           { q: "ایا د ویډیو غږ لرې کولی او خپل موسیقي ورزیاتولی شم؟", a: "هو. له بې‌غږه کولو وروسته یو غږیز فایل (MP3، WAV، M4A، AAC، OGG یا FLAC) راوړئ، په غږیز ټریک یې کېږدئ او غږ او ورو پیل/پای یې برابر کړئ." },
           { q: "ایا زما ویډیو د بې‌غږه کولو پر مهال اپلوډ کېږي؟", a: "نه. AngCut فایل ستاسو په براوزر کې لولي او ایکسپورټ کوي. یوه کاپي یې د براوزر په خصوصي ځای کې ساتل کېږي څو پروژه بیا پرانیستلی شئ، او د پروژې په ړنګولو سره هغه هم ړنګېږي." },
-          { q: "ایا په موبایل کې ویډیو بې‌غږه کولی شم؟", a: "AngCut په موبایل کې پرانیستل کېږي، خو د موبایل ځانګړې بڼه وروسته راځي. اوس په کمپیوټر کې د نوي براوزر سره بشپړ تایم‌لاین لرئ." },
+          { q: "ایا په موبایل کې ویډیو بې‌غږه کولی شم؟", a: "هو. AngCut په موبایل او ټابلېټ کار کوي. د کلیپ غږ درته بند کېږي؛ بې غږه ویډیو خوندي کولو لپاره اېکسپورټ ووهئ." },
           { q: "ایا د ویډیو بې‌غږه کولو لپاره د فایل اندازې حد شته؟", a: "AngCut هېڅ حد نه ټاکي. دا چې څومره لوی فایل پرانیستلی شئ، ستاسو د وسیلې په حافظې او د براوزر په خالي ځای پورې اړه لري." },
         ],
       },
@@ -2339,7 +2340,7 @@ const PHASE1_PAGES: TaskPage[] = [
           { q: "آیا بی‌صدا کردن ویدیو کیفیت تصویر را تغییر می‌دهد؟", a: "تصویر هنگام خروجی دوباره کدگذاری می‌شود. کیفیت بالا و همان رزولوشن اصلی را انتخاب کنید تا همان‌طور دیده شود." },
           { q: "آیا می‌توانم صدای ویدیو را حذف کنم و موسیقی خودم را بگذارم؟", a: "بله. پس از بی‌صدا کردن، یک فایل صوتی (MP3، WAV، M4A، AAC، OGG یا FLAC) بیاورید، روی ترک صدا بگذارید و صدا و شروع و پایان آهسته‌اش را تنظیم کنید." },
           { q: "آیا ویدیوی من هنگام بی‌صدا کردن آپلود می‌شود؟", a: "نه. AngCut فایل را داخل مرورگر شما می‌خواند و خروجی می‌گیرد. یک نسخه در حافظه خصوصی مرورگر می‌ماند تا پروژه را دوباره باز کنید، و با حذف پروژه آن هم حذف می‌شود." },
-          { q: "آیا می‌توانم ویدیو را در موبایل بی‌صدا کنم؟", a: "AngCut در موبایل باز می‌شود، اما شکل مخصوص موبایل بعداً می‌آید. امروز کمپیوتر با مرورگر تازه تایم‌لاین کامل را به شما می‌دهد." },
+          { q: "آیا می‌توانم ویدیو را در موبایل بی‌صدا کنم؟", a: "بله. AngCut روی موبایل و تبلت کار می‌کند. صدای کلیپ برایتان قطع می‌شود؛ برای ذخیره ویدیوی بی‌صدا خروجی را بزنید." },
           { q: "آیا برای بی‌صدا کردن ویدیو محدودیت حجم فایل وجود دارد؟", a: "AngCut محدودیتی نمی‌گذارد. این‌که چه فایل بزرگی را باز کرده می‌توانید، به حافظه دستگاه و جای خالی مرورگر شما بستگی دارد." },
         ],
       },
@@ -2347,8 +2348,8 @@ const PHASE1_PAGES: TaskPage[] = [
   },
 ];
 
-/** Phase 1 pages first (by search volume), then Phase 2. */
-export const TASK_PAGES: TaskPage[] = [...PHASE1_PAGES, ...PHASE2_PAGES_A, ...PHASE2_PAGES_B];
+/** Phase 1 pages first (by search volume), then Phase 2, then Phase 3. */
+export const TASK_PAGES: TaskPage[] = [...PHASE1_PAGES, ...PHASE2_PAGES_A, ...PHASE2_PAGES_B, ...PHASE3_PAGES];
 export const TASK_SLUGS: string[] = TASK_PAGES.map((p) => p.slug);
 
 export function getTaskPage(slug: string): TaskPage | undefined {

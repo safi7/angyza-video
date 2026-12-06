@@ -6,11 +6,12 @@
  * can read what is below them. Normal layers blend straight onto the current target. Clip effects run first in the
  * clip's own space (display orientation). The finished frame is copied to the canvas.
  */
+import { gradeIsNeutral, gradeTable } from "../grade";
 import type { VideoSample } from "mediabunny";
 import type { ClipLayer, Layer } from "../evaluate";
 import { FILTERS, captionStyle } from "../presets";
 import { getMedia, mainTrack, newMediaClip } from "../timeline";
-import { BLEND_MODES, type Adjust, type AdjustmentClip, type Clip, type Direction, type Effect, type FilterId, type MediaClip, type Project, type TransitionId } from "../types";
+import { BLEND_MODES, type Adjust, type AdjustmentClip, type Clip, type Direction, type Effect, type FilterId, type Grade, type MediaClip, type Project, type TransitionId } from "../types";
 import { cssColor, drawCaption, drawElement, drawShape, drawText, elementPhase, textAnimating, type Drawn } from "./draw2d";
 import {
   ADJUST_FS,
@@ -80,6 +81,7 @@ export class Renderer {
   private vao: WebGLVertexArrayObject;
   private textures = new Map<string, Tex>();
   private luts = new Map<string, WebGLTexture>();
+  private grades = new Map<string, WebGLTexture>();
   private emptyLut: WebGLTexture;
   private drawn = new Map<string, { key: string; d: Drawn }>();
   private targets = new Map<string, Target>();
@@ -92,9 +94,9 @@ export class Renderer {
   /** Size of each clip drawn in the last frame, in project pixels (after scale, before rotation). */
   readonly boxes = new Map<string, { w: number; h: number }>();
 
-  constructor(readonly canvas: HTMLCanvasElement | OffscreenCanvas, opts: { preserve?: boolean } = {}) {
+  constructor(readonly canvas: HTMLCanvasElement | OffscreenCanvas, opts: { preserve?: boolean; alpha?: boolean } = {}) {
     const gl = canvas.getContext("webgl2", {
-      alpha: false,
+      alpha: Boolean(opts.alpha),
       antialias: true,
       premultipliedAlpha: true,
       preserveDrawingBuffer: Boolean(opts.preserve),
@@ -188,6 +190,10 @@ export class Renderer {
     const existing = this.targets.get(name);
     if (existing && existing.w === w && existing.h === h) return existing;
     if (existing) this.deleteTarget(existing);
+    // Creating a target binds its texture; put back what was bound, since callers may have bound their source first
+    // (a region blur reads the composite this way, and a paused preview renders only once).
+    const prevTex = gl.getParameter(gl.TEXTURE_BINDING_2D) as WebGLTexture | null;
+    const prevFb = gl.getParameter(gl.FRAMEBUFFER_BINDING) as WebGLFramebuffer | null;
     const tex = gl.createTexture()!;
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
@@ -198,6 +204,8 @@ export class Renderer {
     const fb = gl.createFramebuffer()!;
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    gl.bindTexture(gl.TEXTURE_2D, prevTex);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, prevFb);
     const t = { fb, tex, w, h };
     this.targets.set(name, t);
     return t;
@@ -328,8 +336,11 @@ export class Renderer {
     return d;
   }
 
-  /** Draw everything at one moment. `time` (seconds) drives animated effects. */
-  render(p: Project, layers: Layer[], lookup: Lookup, time = 0) {
+  /**
+   * Draw everything at one moment. `time` (seconds) drives animated effects. `transparent`: no background, the
+   * empty parts stay see-through (transparent WebM export).
+   */
+  render(p: Project, layers: Layer[], lookup: Lookup, time = 0, opts: { transparent?: boolean } = {}) {
     const gl = this.gl;
     if (this.lost) return;
     this.time = time;
@@ -337,57 +348,7 @@ export class Renderer {
     this.usedTargets.clear();
     this.boxes.clear();
     gl.bindVertexArray(this.vao);
-    let cur = this.target("comp0", this.width, this.height);
-    let other = this.target("comp1", this.width, this.height);
-    this.bindTarget(cur);
-    const bg = p.settings.background;
-    const bgColor = bg.kind === "color" ? cssColor(bg.color) : ([0, 0, 0, 1] as const);
-    this.clear(bgColor[0], bgColor[1], bgColor[2], 1);
-    this.drawBackground(p, layers, lookup, cur);
-
-    for (const layer of layers) {
-      if (layer.kind === "clip") {
-        const clip = layer.clip;
-        if (clip.type === "adjustment") {
-          this.applyAdjustment(p, layer as ClipLayer & { clip: AdjustmentClip }, cur, other, lookup);
-          [cur, other] = [other, cur];
-          continue;
-        }
-        if (clip.blend === "normal") {
-          this.drawClip(p, layer, lookup, cur);
-          continue;
-        }
-        const tmp = this.target("layer", this.width, this.height);
-        this.bindTarget(tmp);
-        this.clear();
-        this.drawClip(p, layer, lookup, tmp);
-        this.blendPass(cur, tmp, other, BLEND_MODES.indexOf(clip.blend));
-        [cur, other] = [other, cur];
-        continue;
-      }
-      const a = this.target("A", this.width, this.height);
-      const b = this.target("B", this.width, this.height);
-      for (const [t, l] of [
-        [a, layer.a],
-        [b, layer.b],
-      ] as const) {
-        this.bindTarget(t);
-        this.clear();
-        if (l.clip.type !== "adjustment") this.drawClip(p, l, lookup, t);
-      }
-      this.bindTarget(cur);
-      this.blending(true);
-      const prog = this.transProgram(layer.transition.type);
-      gl.useProgram(prog.prog);
-      this.bindTex(0, a.tex);
-      this.bindTex(1, b.tex);
-      gl.uniform1i(this.u(prog, "uA"), 0);
-      gl.uniform1i(this.u(prog, "uB"), 1);
-      gl.uniform1f(this.u(prog, "uP"), layer.progress);
-      gl.uniform2fv(this.u(prog, "uDir"), DIR[layer.transition.direction] ?? DIR.left);
-      gl.uniform1f(this.u(prog, "uRatio"), this.width / this.height);
-      this.pass();
-    }
+    const cur = this.compose(p, layers, lookup, "", Boolean(opts.transparent));
 
     // Finished frame → canvas.
     this.bindTarget(null);
@@ -406,7 +367,7 @@ export class Renderer {
       }
     }
     for (const [name, t] of this.targets) {
-      if (!this.usedTargets.has(name) && name.startsWith("fx")) {
+      if (!this.usedTargets.has(name) && (name.startsWith("fx") || name.startsWith("seq:"))) {
         this.deleteTarget(t);
         this.targets.delete(name);
       }
@@ -435,7 +396,13 @@ export class Renderer {
     if (clip.type === "media") {
       const media = getMedia(p, clip.mediaId);
       if (!media) return null;
-      if (media.kind === "image") {
+      if (media.kind === "sequence") {
+        if (!layer.inner) return null;
+        this.compoundSource(layer, lookup);
+        raw = { w: this.width, h: this.height, rot: 0, processed: false };
+        texW = this.width;
+        texH = this.height;
+      } else if (media.kind === "image") {
         const bmp = lookup.image(media.id);
         if (!bmp) return null;
         this.texture(`img:${media.id}`, "1", bmp, bmp.width, bmp.height);
@@ -471,16 +438,18 @@ export class Renderer {
     const gl = this.gl;
     const passes = 1 + Math.round(amount * 5);
     const step = 1 + amount * 4;
+    // Wide steps skip pixels and leave streaks on sharp detail: smooth at small steps first, then widen.
+    const steps = [...(step > 2 ? [1, (1 + step) / 2] : []), ...Array.from({ length: passes }, () => step)];
     gl.useProgram(this.blurProg.prog);
     gl.uniform1i(this.u(this.blurProg, "uTex"), 0);
-    for (let i = 0; i < passes; i++) {
+    for (const st of steps) {
       this.bindTarget(b);
       this.bindTex(0, a.tex);
-      gl.uniform2f(this.u(this.blurProg, "uStep"), step / a.w, 0);
+      gl.uniform2f(this.u(this.blurProg, "uStep"), st / a.w, 0);
       this.pass();
       this.bindTarget(a);
       this.bindTex(0, b.tex);
-      gl.uniform2f(this.u(this.blurProg, "uStep"), 0, step / a.h);
+      gl.uniform2f(this.u(this.blurProg, "uStep"), 0, st / a.h);
       this.pass();
     }
   }
@@ -668,7 +637,30 @@ export class Renderer {
     gl.drawArrays(gl.TRIANGLES, 0, 6);
   }
 
-  private setAdjust(prog: Program, clip: { adjust: Adjust; filter: FilterId; filterAmount: number } | null) {
+  /** Curves + wheels table for a grade (cached by its settings) on texture unit 3. */
+  private gradeTexture(g: Grade): WebGLTexture {
+    const key = JSON.stringify(g);
+    const hit = this.grades.get(key);
+    if (hit) return hit;
+    const gl = this.gl;
+    if (this.grades.size > 32) {
+      for (const t of this.grades.values()) gl.deleteTexture(t);
+      this.grades.clear();
+    }
+    const tex = gl.createTexture()!;
+    gl.activeTexture(gl.TEXTURE3);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 256, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, gradeTable(g));
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.activeTexture(gl.TEXTURE0);
+    this.grades.set(key, tex);
+    return tex;
+  }
+
+  private setAdjust(prog: Program, clip: { adjust: Adjust; filter: FilterId; filterAmount: number; grade?: Grade | null } | null) {
     const gl = this.gl;
     if (!clip) {
       gl.uniform1i(this.u(prog, "uAdjustOn"), 0);
@@ -678,9 +670,15 @@ export class Renderer {
     const amt = clip.filter === "none" ? 0 : clip.filterAmount;
     const a = clip.adjust;
     const v = (key: keyof Adjust) => a[key] + (f.adjust[key] ?? 0) * amt;
-    const on = clip.filter !== "none" || Object.values(a).some((x) => Math.abs(x) > 1e-4);
+    const graded = !gradeIsNeutral(clip.grade);
+    const on = graded || clip.filter !== "none" || Object.values(a).some((x) => Math.abs(x) > 1e-4);
     gl.uniform1i(this.u(prog, "uAdjustOn"), on ? 1 : 0);
     if (!on) return;
+    gl.uniform1i(this.u(prog, "uGradeOn"), graded ? 1 : 0);
+    if (graded) {
+      this.bindTex(3, this.gradeTexture(clip.grade!));
+      gl.uniform1i(this.u(prog, "uGrade"), 3);
+    }
     gl.uniform1f(this.u(prog, "uBrightness"), v("brightness"));
     gl.uniform1f(this.u(prog, "uContrast"), v("contrast"));
     gl.uniform1f(this.u(prog, "uSaturation"), v("saturation"));
@@ -731,6 +729,90 @@ export class Renderer {
     gl.uniform2f(this.u(prog, "uCanvasPx"), this.width, this.height);
     this.setAdjust(prog, clip);
     this.pass();
+  }
+
+  /** Composite layers bottom to top into a target. `prefix` keeps a compound clip's buffers apart from the outer ones. */
+  private compose(p: Project, layers: Layer[], lookup: Lookup, prefix: string, transparent: boolean): Target {
+    const gl = this.gl;
+    let cur = this.target(`${prefix}comp0`, this.width, this.height);
+    let other = this.target(`${prefix}comp1`, this.width, this.height);
+    this.bindTarget(cur);
+    if (transparent) this.clear(0, 0, 0, 0);
+    else {
+      const bg = p.settings.background;
+      const bgColor = bg.kind === "color" ? cssColor(bg.color) : ([0, 0, 0, 1] as const);
+      this.clear(bgColor[0], bgColor[1], bgColor[2], 1);
+      this.drawBackground(p, layers, lookup, cur);
+    }
+
+    for (const layer of layers) {
+      if (layer.kind === "clip") {
+        const clip = layer.clip;
+        if (clip.type === "adjustment") {
+          this.applyAdjustment(p, layer as ClipLayer & { clip: AdjustmentClip }, cur, other, lookup);
+          [cur, other] = [other, cur];
+          continue;
+        }
+        if (clip.blend === "normal") {
+          this.drawClip(p, layer, lookup, cur);
+          continue;
+        }
+        const tmp = this.target(`${prefix}layer`, this.width, this.height);
+        this.bindTarget(tmp);
+        this.clear();
+        this.drawClip(p, layer, lookup, tmp);
+        this.blendPass(cur, tmp, other, BLEND_MODES.indexOf(clip.blend));
+        [cur, other] = [other, cur];
+        continue;
+      }
+      const a = this.target(`${prefix}A`, this.width, this.height);
+      const b = this.target(`${prefix}B`, this.width, this.height);
+      for (const [t, l] of [
+        [a, layer.a],
+        [b, layer.b],
+      ] as const) {
+        this.bindTarget(t);
+        this.clear();
+        if (l.clip.type !== "adjustment") this.drawClip(p, l, lookup, t);
+      }
+      this.bindTarget(cur);
+      this.blending(true);
+      const prog = this.transProgram(layer.transition.type);
+      gl.useProgram(prog.prog);
+      this.bindTex(0, a.tex);
+      this.bindTex(1, b.tex);
+      gl.uniform1i(this.u(prog, "uA"), 0);
+      gl.uniform1i(this.u(prog, "uB"), 1);
+      gl.uniform1f(this.u(prog, "uP"), layer.progress);
+      gl.uniform2fv(this.u(prog, "uDir"), DIR[layer.transition.direction] ?? DIR.left);
+      gl.uniform1f(this.u(prog, "uRatio"), this.width / this.height);
+      this.pass();
+    }
+    return cur;
+  }
+
+  /**
+   * A compound clip's picture: its inner layers composited on a see-through buffer, then turned the right way up
+   * into a buffer that reads like a decoded frame (top at v = 0). Leaves it bound to unit 0.
+   */
+  private compoundSource(layer: ClipLayer, lookup: Lookup): Target {
+    const gl = this.gl;
+    const inner = layer.inner!;
+    const id = layer.clip.id;
+    const comp = this.compose(inner.project, inner.layers, lookup, `seq:${id}:`, true);
+    const out = this.target(`seq:${id}:out`, this.width, this.height);
+    this.bindTarget(out);
+    this.blending(false);
+    gl.useProgram(this.normProg.prog);
+    this.bindTex(0, comp.tex);
+    gl.uniform1i(this.u(this.normProg, "uTex"), 0);
+    gl.uniform4f(this.u(this.normProg, "uCrop"), 0, 0, 0, 0);
+    gl.uniform2f(this.u(this.normProg, "uFlip"), 0, 1);
+    gl.uniform1i(this.u(this.normProg, "uRot"), 0);
+    this.pass();
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, out.tex);
+    return out;
   }
 
   private drawBackground(p: Project, layers: Layer[], lookup: Lookup, cur: Target) {
@@ -814,6 +896,8 @@ export class Renderer {
     for (const t of this.textures.values()) gl.deleteTexture(t.tex);
     for (const t of this.targets.values()) this.deleteTarget(t);
     for (const t of this.luts.values()) gl.deleteTexture(t);
+    for (const t of this.grades.values()) gl.deleteTexture(t);
+    this.grades.clear();
     this.textures.clear();
     this.targets.clear();
     this.drawn.clear();

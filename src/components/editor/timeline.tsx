@@ -29,10 +29,11 @@ import {
   VolumeX,
   ZoomIn,
   ZoomOut,
+  SquareStack,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type PointerEvent as RPointerEvent } from "react";
-import { addMarkerAtPlayhead, closeAllGaps, detachSelectedAudio, duplicateSelected, groupSelected, removeSelected, seek, split, ungroupSelected } from "@/editor/actions";
+import { addMarkerAtPlayhead, breakApartSelected, closeAllGaps, compoundSelected, detachSelectedAudio, duplicateSelected, groupSelected, removeSelected, seek, split, ungroupSelected } from "@/editor/actions";
 import { getPlayer } from "@/editor/player-ref";
 import { getRuntime, importFiles } from "@/editor/session";
 import { useEditor, type TrimMode } from "@/editor/store";
@@ -57,14 +58,17 @@ import {
   trimStart,
   withGroups,
 } from "@/engine/timeline";
+import { isCompound } from "@/engine/compound";
 import type { Clip, MediaItem, Project, Track } from "@/engine/types";
 import { trackEdit } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/components/ui/toast";
 import { IconButton, Tooltip } from "./controls";
+import { useLayout } from "./use-layout";
 
 const RULER_H = 26;
-const HEAD_W = 140;
+/** Width of the track headers: narrower on phones (set by Timeline on each render). */
+let HEAD_W = 140;
 const ROW: Record<Track["kind"], number> = { visual: 58, audio: 46, caption: 38 };
 export const MEDIA_DRAG_TYPE = "application/x-angcut-media";
 
@@ -80,6 +84,9 @@ const MODES: TrimMode[] = ["select", "ripple", "roll", "slip", "slide"];
 
 export function Timeline() {
   const t = useTranslations("editor");
+  const layout = useLayout();
+  // eslint-disable-next-line react-hooks/globals
+  HEAD_W = layout === "phone" ? 60 : 140;
   const toast = useToast();
   const project = useEditor((s) => s.project);
   const zoom = useEditor((s) => s.zoom);
@@ -303,8 +310,30 @@ export function Timeline() {
       const z = useEditor.getState().zoom;
       useEditor.setState({ zoom: Math.min(600, Math.max(4, z * (e.deltaY < 0 ? 1.15 : 1 / 1.15))) });
     };
+    // Two fingers pinch to zoom (phones and tablets).
+    let pinch: { d: number; z: number } | null = null;
+    const dist = (t: TouchList) => Math.hypot(t[0]!.clientX - t[1]!.clientX, t[0]!.clientY - t[1]!.clientY);
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length === 2) pinch = { d: dist(e.touches), z: useEditor.getState().zoom };
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      if (!pinch || e.touches.length !== 2) return;
+      e.preventDefault();
+      useEditor.setState({ zoom: Math.min(600, Math.max(4, pinch.z * (dist(e.touches) / Math.max(1, pinch.d)))) });
+    };
+    const onTouchEnd = (e: TouchEvent) => {
+      if (e.touches.length < 2) pinch = null;
+    };
     el.addEventListener("wheel", onWheel, { passive: false });
-    return () => el.removeEventListener("wheel", onWheel);
+    el.addEventListener("touchstart", onTouchStart, { passive: true });
+    el.addEventListener("touchmove", onTouchMove, { passive: false });
+    el.addEventListener("touchend", onTouchEnd);
+    return () => {
+      el.removeEventListener("wheel", onWheel);
+      el.removeEventListener("touchstart", onTouchStart);
+      el.removeEventListener("touchmove", onTouchMove);
+      el.removeEventListener("touchend", onTouchEnd);
+    };
   }, []);
 
   const fitZoom = () => {
@@ -331,6 +360,7 @@ export function Timeline() {
 
   if (!project) return null;
   const one = selection.length === 1 ? project.clips.find((c) => c.id === selection[0]) : null;
+  const compound = Boolean(one && isCompound(project, one));
   const canDetach = one?.type === "media" && !one.audioMuted && getMedia(project, one.mediaId)?.kind === "video" && getMedia(project, one.mediaId)?.hasAudio;
   const grouped = selection.some((id) => project.clips.find((c) => c.id === id)?.groupId);
 
@@ -352,6 +382,15 @@ export function Timeline() {
         <IconButton icon={Unlink} label={t("timeline.detachAudio")} hint={t("timeline.hint.detachAudio")} onClick={detachSelectedAudio} disabled={!canDetach} size="sm" />
         <IconButton icon={SplitSquareHorizontal} label={t("timeline.closeGaps")} hint={t("timeline.hint.closeGaps")} onClick={closeAllGaps} size="sm" />
         <IconButton icon={grouped ? Ungroup : Group} label={grouped ? t("timeline.ungroup") : t("timeline.group")} hint={grouped ? t("timeline.hint.ungroup") : t("timeline.hint.group")} onClick={grouped ? ungroupSelected : groupSelected} disabled={!grouped && selection.length < 2} size="sm" shortcut={grouped ? "Ctrl+Shift+G" : "Ctrl+G"} />
+        <IconButton
+          icon={SquareStack}
+          label={compound ? t("compound.breakApart") : t("compound.make")}
+          hint={compound ? t("compound.hintBreak") : t("compound.hint")}
+          onClick={() => (compound ? breakApartSelected() : compoundSelected(t("compound.name")))}
+          disabled={!compound && !selection.length}
+          size="sm"
+          shortcut="Alt+G"
+        />
         <IconButton icon={Bookmark} label={t("timeline.marker")} hint={t("timeline.hint.marker")} onClick={addMarkerAtPlayhead} size="sm" shortcut="M" />
         <span className="mx-1 h-5 w-px bg-night-border" />
         <IconButton icon={Magnet} label={t("timeline.snapping")} hint={t("timeline.hint.snapping")} active={snapping} onClick={() => useEditor.setState({ snapping: !snapping })} size="sm" shortcut="N" />
@@ -415,6 +454,7 @@ export function Timeline() {
               }}
             />
           ))}
+          <SmartPreview zoom={zoom} />
           <Playhead zoom={zoom} />
           {dropHint != null ? <div className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-sunset-1" style={{ left: HEAD_W + (dropHint / 1_000_000) * zoom }} /> : null}
         </div>
@@ -472,6 +512,23 @@ function Ruler({ zoom, width, project, onDown }: { zoom: number; width: number; 
   );
 }
 
+/** What a smart tool found (pauses to remove, beats, scene changes), over the whole timeline height. */
+function SmartPreview({ zoom }: { zoom: number }) {
+  const preview = useEditor((s) => s.smartPreview);
+  if (!preview) return null;
+  const x = (us: number) => HEAD_W + (us / 1_000_000) * zoom;
+  return (
+    <div className="pointer-events-none absolute inset-y-0 z-20" style={{ left: 0, right: 0 }} data-smart-preview={preview.kind}>
+      {preview.spans.map((s) => (
+        <span key={s.start} data-smart-span className="absolute top-[26px] bottom-0 border-x border-error/70 bg-error/25" style={{ left: x(s.start), width: Math.max(2, x(s.end) - x(s.start)) }} />
+      ))}
+      {preview.lines.map((t) => (
+        <span key={t} data-smart-line className={cn("absolute top-[26px] bottom-0 w-px", preview.kind === "beats" ? "bg-success/80" : "bg-sunset-1")} style={{ left: x(t) }} />
+      ))}
+    </div>
+  );
+}
+
 function Playhead({ zoom }: { zoom: number }) {
   const time = useEditor((s) => s.time);
   return (
@@ -514,15 +571,15 @@ function TrackRow({
   return (
     <div className="relative flex border-b border-night-border" style={{ height: h }}>
       <div className="sticky left-0 z-10 flex shrink-0 items-center gap-0.5 border-e border-night-border bg-night-raised px-1.5" style={{ width: HEAD_W }}>
-        <span className="min-w-0 flex-1 truncate text-[11px] text-surface/60">{label}</span>
+        <span className="min-w-0 flex-1 truncate text-[11px] text-surface/60 max-md:hidden">{label}</span>
         {track.kind !== "caption" ? (
           <IconButton icon={track.muted ? VolumeX : Volume2} label={track.muted ? t("timeline.unmuteTrack") : t("timeline.muteTrack")} hint={t("timeline.hint.muteTrack")} active={track.muted} onClick={() => setTrack({ muted: !track.muted })} size="sm" className="size-6" />
         ) : null}
-        {track.kind !== "caption" ? <IconButton icon={Headphones} label={track.solo ? t("timeline.unsoloTrack") : t("timeline.soloTrack")} hint={t("timeline.hint.soloTrack")} active={track.solo} onClick={() => setTrack({ solo: !track.solo })} size="sm" className="size-6" /> : null}
+        {track.kind !== "caption" ? <IconButton icon={Headphones} label={track.solo ? t("timeline.unsoloTrack") : t("timeline.soloTrack")} hint={t("timeline.hint.soloTrack")} active={track.solo} onClick={() => setTrack({ solo: !track.solo })} size="sm" className="size-6 max-md:hidden" /> : null}
         {track.kind !== "audio" ? (
           <IconButton icon={track.hidden ? EyeOff : Eye} label={track.hidden ? t("timeline.showTrack") : t("timeline.hideTrack")} hint={t("timeline.hint.hideTrack")} active={track.hidden} onClick={() => setTrack({ hidden: !track.hidden })} size="sm" className="size-6" />
         ) : null}
-        <IconButton icon={track.locked ? Lock : LockOpen} label={track.locked ? t("timeline.unlockTrack") : t("timeline.lockTrack")} hint={t("timeline.hint.lockTrack")} active={track.locked} onClick={() => setTrack({ locked: !track.locked })} size="sm" className="size-6" />
+        <IconButton icon={track.locked ? Lock : LockOpen} label={track.locked ? t("timeline.unlockTrack") : t("timeline.lockTrack")} hint={t("timeline.hint.lockTrack")} active={track.locked} onClick={() => setTrack({ locked: !track.locked })} size="sm" className="size-6 max-md:hidden" />
       </div>
       <div
         className={cn("relative flex-1", track.hidden && "opacity-40", track.locked && "bg-[repeating-linear-gradient(135deg,transparent_0_6px,var(--night-border)_6px_7px)]")}
@@ -629,8 +686,9 @@ const ClipBlock = memo(function ClipBlock({
       )}
       style={{ left, width: w }}
     >
-      {clip.type === "media" && media && !isAudio ? <Filmstrip clip={clip} media={media} width={w} height={height - 8} /> : null}
-      {clip.type === "media" && media && (isAudio || (media.hasAudio && !clip.audioMuted)) ? <Waveform clip={clip} media={media} width={w} height={isAudio ? height - 8 : 16} /> : null}
+      {clip.type === "media" && media && !isAudio && media.kind !== "sequence" ? <Filmstrip clip={clip} media={media} width={w} height={height - 8} /> : null}
+      {clip.type === "media" && media?.kind === "sequence" ? <span className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(135deg,transparent_0_8px,color-mix(in_oklab,var(--surface)_8%,transparent)_8px_16px)]" /> : null}
+      {clip.type === "media" && media && media.kind !== "sequence" && (isAudio || (media.hasAudio && !clip.audioMuted)) ? <Waveform clip={clip} media={media} width={w} height={isAudio ? height - 8 : 16} /> : null}
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center gap-1 bg-gradient-to-b from-ink/70 to-transparent px-1.5 py-0.5 text-[10px] font-medium">
         <Icon className="size-3 shrink-0" aria-hidden="true" />
         <span className="truncate">{name}</span>

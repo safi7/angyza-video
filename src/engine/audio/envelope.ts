@@ -1,7 +1,16 @@
-/** Clip loudness over time: volume (keyframes too) × fade in × fade out × normalise. Shared by preview and export. Relative imports only. */
+/** Clip loudness over time: volume (keyframes too) × fade in × fade out × normalise. Shared by preview and export. Relative
+imports only. */
+import { compoundAudio, innerProject } from "../compound.ts";
 import { valueOf } from "../keyframes.ts";
 import { clipEnd, getMedia, getTrack } from "../timeline.ts";
 import type { MediaClip, Project, Us } from "../types.ts";
+
+/** The file a clip's sound plays from: the cleaned copy when noise reduction is on and the copy exists. */
+export function audioMediaOf(p: Project, clip: MediaClip) {
+  const id = clip.audioFx?.denoise?.mediaId;
+  const clean = id ? getMedia(p, id) : undefined;
+  return clean ?? getMedia(p, clip.mediaId);
+}
 
 export function gainAt(clip: MediaClip, t: Us): number {
   const local = t - clip.start;
@@ -33,6 +42,11 @@ export function audibleClips(p: Project): MediaClip[] {
     if (anySolo && !track.solo) continue;
     const media = getMedia(p, c.mediaId);
     if (!media || !media.hasAudio || media.kind === "image") continue;
+    if (media.kind === "sequence") {
+      // A compound clip plays the sound of the clips inside it.
+      out.push(...compoundAudio(c, audibleClips(innerProject(p, media))));
+      continue;
+    }
     out.push(c);
   }
   return out;

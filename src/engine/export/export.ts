@@ -1,6 +1,7 @@
 /**
  * Export: renders every frame with the same compositor as the preview, mixes the audio offline and writes the file
- * with Mediabunny (WebCodecs). Formats: MP4 (H.264/AAC), WebM (VP9/Opus), GIF, MP3, WAV, M4A, OGG, PNG/JPG frame.
+ * with Mediabunny (WebCodecs). Formats: MP4 (H.264/AAC), WebM (VP9/Opus, optionally see-through), GIF, MP3, WAV, M4A,
+ * OGG, PNG/JPG frame, PNG sequence (ZIP).
  * Runs in the page; the editor shows progress and can cancel.
  */
 import {
@@ -27,6 +28,7 @@ import { layersAt } from "../evaluate";
 import type { MediaRuntime } from "../media/runtime";
 import { FrameProvider } from "../player";
 import { Renderer } from "../render/renderer";
+import { ZipWriter } from "./zip";
 import type { Project, Us } from "../types";
 
 export type VideoFormat = "mp4" | "webm";
@@ -49,10 +51,14 @@ export type ExportSettings =
       to: Us;
       /** Draw caption tracks into the picture (default true). */
       burnCaptions?: boolean;
+      /** WebM only: no background, see-through where nothing is drawn (VP9 with alpha). */
+      transparent?: boolean;
     }
   | { kind: "gif"; width: number; fps: number; from: Us; to: Us }
   | { kind: "audio"; format: AudioFormat; from: Us; to: Us }
-  | { kind: "frame"; format: "png" | "jpg"; width: number; height: number; at: Us };
+  | { kind: "frame"; format: "png" | "jpg"; width: number; height: number; at: Us }
+  /** Every frame of a range as numbered PNGs in one ZIP (see-through where nothing is drawn when `transparent`). */
+  | { kind: "frames"; width: number; height: number; fps: number; from: Us; to: Us; transparent: boolean };
 
 export type ExportResult = { blob: Blob; extension: string; engine: "webcodecs" | "js" };
 
@@ -88,6 +94,7 @@ export function bitrateForTarget(targetMB: number, seconds: number, withAudio: b
 /** Rough size estimate in bytes (shown before export). */
 export function estimateBytes(s: ExportSettings, hasAudio: boolean) {
   if (s.kind === "frame") return s.width * s.height * (s.format === "png" ? 1.5 : 0.25);
+  if (s.kind === "frames") return s.width * s.height * 1.5 * Math.max(1, Math.round(((s.to - s.from) / 1_000_000) * s.fps));
   const seconds = (s.to - s.from) / 1_000_000;
   if (s.kind === "audio") {
     const kbps = s.format === "wav" ? 1536 : AUDIO_KBPS;
@@ -163,6 +170,7 @@ export class Exporter {
     await registerFallbackEncoders();
     try {
       if (s.kind === "frame") return await this.frame(p, s);
+      if (s.kind === "frames") return await this.frames(p, s, onProgress);
       if (s.kind === "gif") return await this.gif(p, s, onProgress);
       if (s.kind === "audio") return await this.audioOnly(p, s, onProgress);
       return await this.video(p, s, onProgress);
@@ -171,9 +179,9 @@ export class Exporter {
     }
   }
 
-  private makeRenderer(w: number, h: number) {
+  private makeRenderer(w: number, h: number, alpha = false) {
     const canvas = new OffscreenCanvas(w, h);
-    const r = new Renderer(canvas, { preserve: true });
+    const r = new Renderer(canvas, { preserve: true, alpha });
     r.resize(w, h);
     return r;
   }
@@ -192,8 +200,33 @@ export class Exporter {
     }
   }
 
+  private async frames(p: Project, s: Extract<ExportSettings, { kind: "frames" }>, onProgress: Progress): Promise<ExportResult> {
+    const r = this.makeRenderer(s.width, s.height, s.transparent);
+    const zip = new ZipWriter();
+    const frames = new FrameProvider(this.runtime, "export:");
+    try {
+      const total = Math.max(1, Math.round(((s.to - s.from) / 1_000_000) * s.fps));
+      const digits = Math.max(4, String(total).length);
+      for (let i = 0; i < total; i++) {
+        this.check();
+        const t = s.from + Math.round((i * 1_000_000) / s.fps);
+        const layers = layersAt(p, t);
+        await frames.prepare(p, layers, true);
+        r.render(p, layers, frames.lookup, t / 1_000_000, { transparent: s.transparent });
+        const blob = await (r.canvas as OffscreenCanvas).convertToBlob({ type: "image/png" });
+        zip.add(`frame_${String(i + 1).padStart(digits, "0")}.png`, new Uint8Array(await blob.arrayBuffer()));
+        onProgress((i + 1) / total);
+        if (i % 2 === 1) await yieldToPage();
+      }
+      return { blob: zip.finish(), extension: "zip", engine: "webcodecs" };
+    } finally {
+      r.dispose();
+    }
+  }
+
   private async video(p: Project, s: Extract<ExportSettings, { kind: "video" }>, onProgress: Progress): Promise<ExportResult> {
-    const codec = await pickVideoCodec(s.format, s.width, s.height, s.codec);
+    const transparent = Boolean(s.transparent && s.format === "webm");
+    const codec = transparent ? ((await canEncodeVideo("vp9", { width: s.width, height: s.height })) ? "vp9" : null) : await pickVideoCodec(s.format, s.width, s.height, s.codec);
     if (!codec) throw new ExportError("codec");
     if (s.burnCaptions === false) p = withoutCaptions(p);
     const hasAudio = audibleClips(p).length > 0;
@@ -205,13 +238,14 @@ export class Exporter {
       target,
     });
     this.output = output;
-    const r = this.makeRenderer(s.width, s.height);
+    const r = this.makeRenderer(s.width, s.height, transparent);
     const quality = s.quality === "small" ? QUALITY_LOW : s.quality === "balanced" ? QUALITY_MEDIUM : QUALITY_HIGH;
     const videoSource = new CanvasSource(r.canvas as OffscreenCanvas, {
       codec,
       quality: s.targetMB ? undefined : quality,
       bitrate: s.targetMB ? bitrateForTarget(s.targetMB, seconds, Boolean(audioCodec)) : undefined,
       keyFrameInterval: 2,
+      alpha: transparent ? "keep" : "discard",
     });
     output.addVideoTrack(videoSource, { frameRate: s.fps });
     let audioSource: AudioBufferSource | null = null;
@@ -232,7 +266,7 @@ export class Exporter {
         const t = s.from + Math.round((i * 1_000_000) / s.fps);
         const layers = layersAt(p, t);
         await frames.prepare(p, layers, true);
-        r.render(p, layers, frames.lookup, t / 1_000_000);
+        r.render(p, layers, frames.lookup, t / 1_000_000, { transparent });
         await videoSource.add(i / s.fps, 1 / s.fps);
         // Keep audio about 1 second ahead of video, in 1 second blocks.
         if (mixer && audioSource) {

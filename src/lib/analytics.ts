@@ -10,6 +10,9 @@ export type VideoEvent =
   | "video_project_created"
   | "video_project_opened"
   | "video_project_action"
+  | "video_project_saved"
+  | "video_library_opened"
+  | "video_library_item_added"
   | "video_project_file"
   | "video_media_imported"
   | "video_media_import_failed"
@@ -24,6 +27,7 @@ export type VideoEvent =
   | "video_captions"
   | "video_recording"
   | "video_smart_tool"
+  | "video_model_download"
   | "video_template_used"
   | "video_panel_opened"
   | "video_export_started"
@@ -67,12 +71,14 @@ export type VideoParams = Partial<{
   language: string;
   status: string;
   template: string;
+  model: string;
+  count_bucket: string;
 }>;
 
 const ALLOWED = new Set([
   "page", "placement", "entry", "tool", "authenticated", "ratio", "resolution", "fps", "source", "storage", "kind", "count",
   "duration_bucket", "format", "reason", "action", "transition", "effect", "preset", "panel", "engine", "speed_ratio_bucket",
-  "size_bucket", "code", "area", "platform", "property", "method", "language", "status", "template",
+  "size_bucket", "code", "area", "platform", "property", "method", "language", "status", "template", "model", "count_bucket",
 ]);
 
 declare global {
@@ -139,4 +145,12 @@ export function speedBucket(ratio: number) {
   if (ratio < 1) return "0.5-1x";
   if (ratio < 2) return "1-2x";
   return "2x+";
+}
+
+export function countBucket(n: number) {
+  if (n === 0) return "0";
+  if (n === 1) return "1";
+  if (n <= 5) return "2-5";
+  if (n <= 20) return "6-20";
+  return "20+";
 }

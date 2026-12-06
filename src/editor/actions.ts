@@ -1,6 +1,7 @@
 "use client";
 
 /** Editor commands shared by buttons, menus and keyboard shortcuts. */
+import { breakApart, isCompound, makeCompound } from "@/engine/compound";
 import { DEFAULT_DARK, DEFAULT_LIGHT, TEMPLATE_ACCENT, TEMPLATE_HIGHLIGHT } from "@/config/video-palette";
 import { addCaptionLine, cuesOf, ensureCaptionTrack, importCues, mergeCaptionWithNext, parseSubtitles, splitCaption, toSrt, toVtt } from "@/engine/captions";
 import { keyTimes } from "@/engine/keyframes";
@@ -294,6 +295,29 @@ export function ungroupSelected() {
   if (!ids.length) return;
   S().update((d) => ungroupClips(d as Project, ids));
   trackEdit("ungroup");
+}
+
+/** Pack the selected clips into one compound clip (Alt+G). */
+export function compoundSelected(name: string) {
+  const ids = S().selection;
+  if (!ids.length) return false;
+  let id: string | null = null;
+  S().update((d) => void (id = makeCompound(d as Project, ids, name)));
+  if (!id) return false;
+  S().select([id]);
+  trackEdit("compound");
+  return true;
+}
+
+/** Put a compound clip's contents back on the timeline. */
+export function breakApartSelected() {
+  const one = S().selection.length === 1 ? S().project?.clips.find((c) => c.id === S().selection[0]) : undefined;
+  if (!one || !isCompound(S().project!, one)) return false;
+  let ids: string[] = [];
+  S().update((d) => void (ids = breakApart(d as Project, one.id)));
+  S().select(ids);
+  trackEdit("break_apart");
+  return true;
 }
 
 export function selectAfterPlayhead() {

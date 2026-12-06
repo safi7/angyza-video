@@ -15,8 +15,25 @@ dependencies change (`node -p "require('./node_modules/<pkg>/package.json').lice
 | zustand, immer | MIT | Editor state and undo. |
 | lucide, lucide-react | ISC | UI icons and the icon elements users add to videos. |
 | next, react, next-intl, zod, @supabase/* | MIT | App framework. |
+| @huggingface/transformers | Apache-2.0 | Runs speech models in the browser (auto captions). |
+| onnxruntime-web | MIT | Model runtime used by Transformers.js. Its WASM files load from cdn.jsdelivr.net, pinned to the installed version. |
+| @shiguredo/rnnoise-wasm | Apache-2.0 | Noise reduction (a WASM build of Xiph's RNNoise, BSD-3-Clause). Bundled in the worker chunk. |
+| @mediapipe/tasks-vision | Apache-2.0 | Face detection and person segmentation (face blur, reframe, background removal). Its WASM runtime is served from this site (`public/vendor/mediapipe/<version>`, copied by `scripts/copy-vision.mjs`, not committed). |
 
-Transition and effect shaders, stickers, templates and the audio effects (EQ, compressor, echo, reverb, pitch,
+## Models
+
+Downloaded by the user's browser on first use (Whisper from a pinned revision on the Hugging Face hub; the MediaPipe
+models from this site), then cached. Nothing the user records or imports is sent anywhere.
+
+| Model | Licence | Used for |
+| --- | --- | --- |
+| OpenAI Whisper base, ONNX 8-bit (`onnx-community/whisper-base_timestamped` @ `608c49e`) | MIT | Auto captions, "Fast" (80 MB) |
+| OpenAI Whisper small, ONNX 8-bit (`onnx-community/whisper-small_timestamped` @ `65caa70`) | MIT | Auto captions, "Accurate" (252 MB) |
+| MediaPipe BlazeFace short range, float16 v1 (`public/models/mediapipe/blaze_face_short_range.tflite`, sha256 `b4578f35…`) | Apache-2.0 | Face blur, reframe to 9:16 (230 KB) |
+| MediaPipe Selfie Segmenter, float16 v1 (`public/models/mediapipe/selfie_segmenter.tflite`, sha256 `191ac952…`) | Apache-2.0 | Background removal (250 KB) |
+
+Pause, beat and scene detection (`src/engine/analysis.ts`) are AngCut's own code; the beat tracker follows the
+published method of Ellis (2007). Transition and effect shaders, stickers, templates and the audio effects (EQ, compressor, echo, reverb, pitch,
 loudness meter) are AngCut's own code. Some transition ideas follow gl-transitions (MIT); no gl-transitions source is
 copied. User-imported LUTs and fonts stay on the user's device and are the user's responsibility.
 

@@ -11,7 +11,8 @@ export const SCHEMA_VERSION = 2;
 
 export type Us = number;
 
-export type MediaKind = "video" | "audio" | "image";
+/** "sequence": a compound clip's contents (other clips), made in AngCut; no file. */
+export type MediaKind = "video" | "audio" | "image" | "sequence";
 
 export type MediaItem = {
   id: string;
@@ -31,8 +32,10 @@ export type MediaItem = {
   /** Key of the copy in the browser's private storage (OPFS). */
   storeKey: string;
   addedAt: number;
-  /** Made by AngCut from another item (reversed copy). Hidden from the media panel. */
-  derived?: { from: string; kind: "reverse"; in: Us; out: Us };
+  /** Made by AngCut from another item (reversed copy, cleaned-up sound). Hidden from the media panel. */
+  derived?: { from: string; kind: "reverse" | "denoise" | "cutout" | "proxy"; in: Us; out: Us; strength?: DenoiseStrength };
+  /** Compound clip contents: tracks and clips with times from 0. Only for kind "sequence". */
+  sequence?: { tracks: Track[]; clips: Clip[] };
 };
 
 export type TrackKind = "visual" | "audio" | "caption";
@@ -70,6 +73,16 @@ export type Adjust = {
   tint: number; // -1..1
   hue: number; // -180..180 degrees
   vignette: number; // 0..1
+};
+
+/** Curve points (x = input, y = output, both 0..1), sorted by x, ends included. */
+export type CurvePoints = [number, number][];
+/** Colour wheel: a colour push (x, y on the wheel, -1..1) and a brightness change (-1..1). */
+export type Wheel = { x: number; y: number; l: number };
+/** Curves and colour wheels (lift = shadows, gamma = midtones, gain = highlights). Null parts are off. */
+export type Grade = {
+  curves: { master: CurvePoints; r: CurvePoints; g: CurvePoints; b: CurvePoints } | null;
+  wheels: { lift: Wheel; gamma: Wheel; gain: Wheel } | null;
 };
 
 export const FILTER_IDS = [
@@ -154,6 +167,9 @@ export type EqPreset = (typeof EQ_PRESETS)[number];
 export const VOICE_IDS = ["none", "deep", "high", "robot"] as const;
 export type VoiceId = (typeof VOICE_IDS)[number];
 
+export const DENOISE_STRENGTHS = ["light", "strong"] as const;
+export type DenoiseStrength = (typeof DENOISE_STRENGTHS)[number];
+
 export type AudioFx = {
   /** -1 (left) .. 1 (right). Keyframable at `pan`. */
   pan: number;
@@ -168,6 +184,8 @@ export type AudioFx = {
   voice: VoiceId;
   /** Loudness target (LUFS) and the gain the analysis found (dB). */
   normalize: { target: number; gain: number } | null;
+  /** Background noise removed: the clip's sound plays from a cleaned copy of the file (same timing). */
+  denoise?: { mediaId: string; strength: DenoiseStrength } | null;
 };
 
 /** Speed curve point: `u` = position in the clip (0..1 of its timeline length), `v` = speed there (0.1..16). */
@@ -220,8 +238,11 @@ export type MediaClip = ClipBase & {
   filterAmount: number; // 0..1
   lut: { id: string; amount: number } | null;
   chroma: ChromaKey | null;
+  grade?: Grade | null;
   /** Set while the clip plays a reversed copy: the original media and in-point, to turn reverse off again. */
   reversed: { mediaId: string; in: Us } | null;
+  /** Set while the clip plays a copy with the background removed: the original media and in-point, to turn it off. */
+  cutout?: { mediaId: string; in: Us } | null;
 };
 
 export const TEXT_ANIM_IN = ["none", "typewriter", "words", "letters", "highlight", "bounce", "slide"] as const;
@@ -302,6 +323,7 @@ export type AdjustmentClip = ClipBase & {
   filter: FilterId;
   filterAmount: number;
   region: { shape: "full" | "rect" | "ellipse"; w: number; h: number; feather: number };
+  grade?: Grade | null;
 };
 
 /** One caption line. Word times are clip-local; null = spread evenly by length. */

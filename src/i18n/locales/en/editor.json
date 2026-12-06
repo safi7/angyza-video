@@ -56,7 +56,13 @@
     "captionNone": "No file",
     "keepEditing": "Keep editing",
     "backgroundHint": "You can keep editing. The export uses the project as it was when you pressed Export.",
-    "notifyTitle": "Export finished"
+    "notifyTitle": "Export finished",
+    "transparent": "See-through background",
+    "transparentHint": "Leaves empty parts transparent (VP9 with alpha), for use as an overlay in other editors. Works in Chrome and Edge.",
+    "frameMode": "Frames",
+    "frameOne": "This frame",
+    "frameSequence": "Image sequence",
+    "sequenceHint": "{n} numbered PNG files in one ZIP, for animation and VFX tools."
   },
   "preview": {
     "label": "Preview",
@@ -125,7 +131,7 @@
     }
   },
   "panels": {
-    "label": "Library",
+    "label": "Panels",
     "media": "Media",
     "text": "Text",
     "elements": "Elements",
@@ -135,7 +141,8 @@
     "captions": "Captions",
     "record": "Record",
     "effects": "Effects",
-    "templates": "Templates"
+    "templates": "Templates",
+    "library": "Library"
   },
   "shapes": {
     "rect": "Rectangle",
@@ -672,7 +679,9 @@
     "exportHint": "An .avproj file with your edit (no media). Open it on another device.",
     "import": "Open project file",
     "importHint": "Opens a copy. You pick the media files again if this browser doesn't have them.",
-    "importFailed": "This isn't an AngCut project file, or it is from a newer version."
+    "importFailed": "This isn't an AngCut project file, or it is from a newer version.",
+    "install": "Install AngCut",
+    "installHint": "Open it like an app. Works offline after the first visit."
   },
   "trim": {
     "label": "Edit mode",
@@ -725,7 +734,13 @@
     "bounce": "Bounce",
     "elastic": "Elastic",
     "custom": "Custom curve",
-    "bezier": "Cubic bezier (x1, y1, x2, y2)"
+    "bezier": "Cubic bezier (x1, y1, x2, y2)",
+    "preset": {
+      "smooth": "Smooth",
+      "snappy": "Snappy",
+      "slowStart": "Slow start",
+      "overshoot": "Overshoot"
+    }
   },
   "speed": {
     "ramp": "Speed ramp",
@@ -1036,5 +1051,261 @@
     "grid": "Show grid",
     "thirds": "Rule of thirds",
     "title-safe": "Title safe"
+  },
+  "smart": {
+    "title": "Smart tools",
+    "cancel": "Cancel",
+    "clear": "Clear",
+    "working": {
+      "pauses": "Listening for pauses…",
+      "beats": "Listening for the beat…",
+      "scenes": "Looking for scene changes…",
+      "noise": "Cleaning up the sound…",
+      "duck": "Listening for speech…",
+      "cutout": "Removing the background…",
+      "faces": "Looking for faces…",
+      "reframe": "Following the face…"
+    },
+    "pauses": {
+      "title": "Remove pauses",
+      "hint": "Finds the quiet parts between sentences and cuts them out. Later clips, music and titles move left to stay in sync.",
+      "gentle": "Gentle",
+      "normal": "Normal",
+      "tight": "Tight",
+      "find": "Find pauses",
+      "found": "Found {n, plural, one {# pause} other {# pauses}} ({s}). They're marked in red on the timeline.",
+      "none": "No pauses found with this setting. Try \"Tight\".",
+      "apply": "Remove pauses",
+      "done": "Removed {s} of pauses. Press Ctrl+Z to undo."
+    },
+    "beats": {
+      "title": "Beats",
+      "hint": "Finds the beat of the music, so you can put markers on it or cut your clips in time with it.",
+      "find": "Find beats",
+      "found": "{bpm} BPM, {n} beats. They're marked in green on the timeline.",
+      "every": "Use",
+      "every1": "Every beat",
+      "every2": "Every 2nd",
+      "every4": "Every 4th",
+      "markers": "Add beat markers",
+      "markersDone": "Added {n} markers. Clips snap to them when you drag.",
+      "cut": "Cut clips to the beat",
+      "cutHint": "Changes the length of the {n} clips on the main track so each cut lands on a beat ({every} beats to use).",
+      "cutDone": "{n, plural, one {# clip} other {# clips}} now cut on the beat.",
+      "cutNone": "Nothing to change: the clips already sit on the beat.",
+      "onMain": "To cut to the beat, put the music on an audio track and your clips on the main video track.",
+      "emptyMain": "Add videos or photos to the main track first, then cut them to the beat."
+    },
+    "scenes": {
+      "title": "Scene changes",
+      "hint": "Finds the places where the picture cuts to a new shot and splits the clip there.",
+      "low": "Big changes",
+      "normal": "Normal",
+      "high": "Small changes",
+      "find": "Find scene changes",
+      "found": "Found {n, plural, one {# scene change} other {# scene changes}}. Click a time to jump there.",
+      "none": "No scene changes found. Try \"Small changes\".",
+      "apply": "Split at scene changes",
+      "done": "Split into {n} clips."
+    },
+    "error": {
+      "no-audio": "This clip has no sound to listen to.",
+      "no-video": "This clip's picture couldn't be read.",
+      "read": "This file couldn't be read. Try another browser or file.",
+      "missing": "The file for this clip is missing. Relink it first.",
+      "no-beat": "No steady beat found. This works best on music.",
+      "canceled": "Stopped."
+    },
+    "noise": {
+      "title": "Reduce background noise",
+      "hint": "Removes hum, fans, traffic and room noise so voices sound clearer. The first time takes a moment.",
+      "off": "Off",
+      "light": "Light",
+      "strong": "Strong",
+      "done": "Background noise reduced. Play the clip to hear it."
+    },
+    "duck": {
+      "title": "Lower under speech",
+      "hint": "Makes this music quieter whenever someone speaks in your other clips, then brings it back up.",
+      "noVoice": "Add a clip with speech to the timeline first.",
+      "level": "How much quieter",
+      "light": "A little",
+      "medium": "Medium",
+      "strong": "A lot",
+      "apply": "Lower music under speech",
+      "remove": "Remove",
+      "done": "The music now dips in {n, plural, one {# place} other {# places}}. Volume keyframes show where.",
+      "none": "No speech found under this music."
+    },
+    "vision": {
+      "firstUse": "The first use downloads small models (about {mb} MB) once. Your video stays on your device.",
+      "error": {
+        "no-video": "This clip's picture couldn't be read.",
+        "model": "The model couldn't load. Check your connection and try again.",
+        "codec": "This browser can't make see-through video. Try Chrome or Edge.",
+        "read": "This file couldn't be read. Try another browser or file.",
+        "canceled": "Canceled.",
+        "missing": "The file for this clip is missing. Relink it first."
+      }
+    },
+    "cutout": {
+      "title": "Remove background",
+      "hint": "Keeps the people and makes everything else see-through, so a photo, colour or another video shows behind them. Put the clip on a track above the new background. Takes about as long as the clip.",
+      "reversed": "Turn reverse off first to remove the background.",
+      "on": "Remove background",
+      "off": "Bring background back",
+      "done": "Background removed. Put a photo or video on the track below."
+    },
+    "faces": {
+      "title": "Blur faces",
+      "hint": "Finds every face in the clip and covers it with a blur that follows it. Each face gets its own layer above the clip, so you can move or delete it. Play it through afterwards: a face seen side-on or very small can be missed. Cover it with \"Blur an area\" in Effects.",
+      "style": "Look",
+      "blur": "Blur",
+      "pixelate": "Pixelate",
+      "apply": "Blur faces",
+      "done": "Added {n, plural, one {# blur layer} other {# blur layers}} above the clip. Play it through to check.",
+      "none": "No faces found in this clip."
+    },
+    "reframe": {
+      "title": "Reframe to 9:16",
+      "hint": "For Shorts, Reels and TikTok: makes the video tall and moves this clip so the face stays in the middle.",
+      "apply": "Reframe to 9:16",
+      "done": "Reframed. The clip now follows the face.",
+      "none": "No face found, so nothing was changed."
+    }
+  },
+  "autoCaptions": {
+    "title": "Auto captions",
+    "hint": "Listens to your video and writes the captions for you, with each word timed. It runs in this browser: your sound is not uploaded.",
+    "language": "Spoken language",
+    "lang": {
+      "auto": "Detect the language",
+      "en": "English",
+      "ps": "Pashto",
+      "fa": "Dari / Persian",
+      "ar": "Arabic",
+      "ur": "Urdu",
+      "hi": "Hindi",
+      "tr": "Turkish",
+      "es": "Spanish",
+      "fr": "French",
+      "de": "German",
+      "pt": "Portuguese",
+      "ru": "Russian",
+      "zh": "Chinese",
+      "ja": "Japanese",
+      "ko": "Korean",
+      "it": "Italian",
+      "nl": "Dutch",
+      "id": "Indonesian",
+      "uz": "Uzbek",
+      "tg": "Tajik"
+    },
+    "model": "Speech model",
+    "models": {
+      "fast": "Fast",
+      "accurate": "Accurate",
+      "fastHint": "Good for clear speech in English and other big languages.",
+      "accurateHint": "Slower, but better with accents, noise, Pashto and Dari."
+    },
+    "downloaded": "ready",
+    "firstUse": "The first time, your browser downloads this speech model ({mb} MB). After that it works offline.",
+    "button": "Make captions",
+    "cancel": "Cancel",
+    "replaces": "This replaces the captions you have now. Ctrl+Z brings them back.",
+    "noSound": "Add a video or audio with speech first.",
+    "done": "Made {n, plural, one {# caption line} other {# caption lines}}. Check them and fix any words in the list below.",
+    "state": {
+      "mixing": "Getting the sound ready…",
+      "downloading": "Downloading the speech model: {loaded} of {total}",
+      "loading": "Starting the speech model…",
+      "listening": "Listening… {n} words so far"
+    },
+    "error": {
+      "no-audio": "There's no sound on the timeline to caption.",
+      "download": "The speech model couldn't download. Check your connection and try again.",
+      "model": "The speech model couldn't run in this browser. Try Chrome or Edge.",
+      "empty": "No speech was heard. Check the language, or try the Accurate model.",
+      "canceled": "Stopped."
+    },
+    "detected": "Language heard: {language}. If that's wrong, pick the language and make them again."
+  },
+  "grade": {
+    "title": "Curves and colour wheels",
+    "reset": "Reset",
+    "curves": "Curves",
+    "wheels": "Colour wheels",
+    "channel": "Channel",
+    "ch": {
+      "master": "All",
+      "r": "Red",
+      "g": "Green",
+      "b": "Blue"
+    },
+    "curvesHint": "Click the line to add a point, then drag it. Up makes that part brighter, down darker. Double-click a point to remove it.",
+    "wheel": {
+      "lift": "Shadows",
+      "gamma": "Midtones",
+      "gain": "Highlights"
+    },
+    "brightness": "{name} brightness",
+    "wheelsHint": "Drag a dot towards a colour to tint the dark, middle or bright parts. Double-click a wheel to reset it."
+  },
+  "compound": {
+    "title": "Compound clip",
+    "make": "Make compound clip",
+    "breakApart": "Break apart",
+    "name": "Compound clip",
+    "hint": "Packs the selected clips into one clip you can move, trim, colour or animate as a whole.",
+    "hintBreak": "Puts the clips inside back on the timeline so you can edit them.",
+    "about": "This clip holds other clips. Trim, move, colour and effects apply to all of them. To change a clip inside, break it apart."
+  },
+  "proxy": {
+    "title": "Smooth editing",
+    "toggle": "Smooth editing for big videos",
+    "hint": "Big videos (above 1080p) play from a lighter 720p copy while you edit, so the preview stays smooth. Export always uses the original, full quality.",
+    "making": "Making light copy… {percent}% ({left} more waiting)",
+    "ready": "Light copies ready: {ready} of {total}",
+    "chip": "Preparing smooth preview {percent}%"
+  },
+  "cloud": {
+    "local": "Saved in this browser",
+    "signInHint": "Sign in with your Angyza account to also keep this project's timeline in the cloud. Your videos stay on this device.",
+    "saving": "Saving to cloud…",
+    "saved": "Saved to cloud",
+    "offline": "Offline: saved in this browser",
+    "limit": "Cloud full (50 projects)",
+    "tooLarge": "Too big for the cloud",
+    "error": "Couldn't save to cloud",
+    "localSafe": "Your project is still saved in this browser.",
+    "conflict": "Newer version in cloud",
+    "conflictBody": "This project was saved on another device after you opened it here. Which version do you want to keep?",
+    "keepMine": "Keep this version",
+    "takeCloud": "Open the newer version",
+    "openFailed": "We couldn't open that cloud project."
+  },
+  "library": {
+    "signedOutTitle": "Your Angyza AI creations",
+    "signedOutBody": "Sign in with your Angyza account to add videos and images you made with Angyza AI.",
+    "signIn": "Sign in",
+    "errorTitle": "Library didn't load",
+    "errorBody": "Check your connection and try again.",
+    "retry": "Try again",
+    "emptyTitle": "Nothing here yet",
+    "emptyBody": "Videos and images you make with Angyza AI show here.",
+    "openAi": "Open Angyza AI",
+    "hint": "Click an item to add it to your video. It's copied into this browser.",
+    "kind": {
+      "video": "Video",
+      "image": "Image"
+    },
+    "add": "Add {name}",
+    "added": "Added to your video",
+    "addFailed": "We couldn't add that item. It may have expired."
+  },
+  "mobile": {
+    "edit": "Edit",
+    "settings": "Settings",
+    "close": "Close"
   }
 }

@@ -3,7 +3,7 @@
 AngCut (video.angyza.com) is Angyza's free, in-browser video editor. Next.js 16 App Router, React 19, TypeScript strict,
 Tailwind v4, next-intl (en, ps, fa). Port 3103. Product spec: `docs/PRD.md`; phases: `docs/PLAN.md`;
 Phase 1 and 2 claims and task pages: `docs/phase-1-features.md` and `docs/phase-2-features.md` (the source of truth
-for public copy).
+for public copy). **Phase 3 is in progress in slices: read `docs/phase-3-progress.md` first and continue from "Next up".**
 
 ## Ground rules
 
@@ -22,7 +22,9 @@ for public copy).
 - `src/components/editor/` editor UI. `src/components/marketing/` and `src/components/pages/` public pages.
 - `src/engine/` also: `keyframes.ts`, `speed.ts` (ramps), `captions.ts` (SRT / VTT), `migrate.ts` (schema versions),
   `project-file.ts` (.avproj), `templates.ts`, `audio/dsp.ts` + `audio/mix.ts` (one JS mix for preview and export),
-  `media/reverse.worker.ts` (reversed copies in a worker).
+  `media/reverse.worker.ts` (reversed copies in a worker), `media/vision.worker.ts` + `vision-edit.ts` (MediaPipe face
+  blur, reframe, background removal; the WASM runtime is copied into `public/vendor/` by `scripts/copy-vision.mjs`
+  before dev and build).
 - `src/editor/` also: `export-job.ts` (background export), `recording.ts` (screen, webcam, mic, voice over).
 - `src/content/` page copy as data (home, task pages in `tasks*.ts`, `templates.ts`; all 3 locales). `npm run check:content` validates it.
 - `src/i18n/locales/<locale>/{common,editor}.json` UI strings. Keys must match across locales.

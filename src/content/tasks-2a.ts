@@ -9,7 +9,7 @@ export const PHASE2_PAGES_A: TaskPage[] = [
     tool: "tiktok",
     icon: "smartphone",
     updated: "2026-12-05",
-    related: ["instagram-reels-editor", "youtube-shorts-maker", "add-subtitles-to-video", "resize-video", "video-transitions"],
+    related: ["instagram-reels-editor", "youtube-shorts-maker", "auto-reframe-video", "add-subtitles-to-video", "resize-video", "video-transitions"],
     copy: {
       en: {
         navTitle: "TikTok video editor",
@@ -113,7 +113,7 @@ export const PHASE2_PAGES_A: TaskPage[] = [
     slug: "instagram-reels-editor",
     tool: "reels",
     icon: "smartphone",
-    updated: "2026-12-05",
+    updated: "2026-12-06",
     related: ["tiktok-video-editor", "youtube-shorts-maker", "add-subtitles-to-video", "video-filters", "add-music-to-video"],
     copy: {
       en: {
@@ -145,7 +145,7 @@ export const PHASE2_PAGES_A: TaskPage[] = [
           { q: "How long can a Reel be?", a: "Instagram sets its own limit and AngCut doesn't limit length. Shorter Reels usually get watched to the end." },
           { q: "Can I post to Instagram from AngCut?", a: "Not directly. Export the MP4, then post it from the Instagram app or website." },
           { q: "Will my Reel lose quality after export?", a: "Export at 1080p with High quality. Instagram compresses every upload, but a clean 1080p file keeps the most detail." },
-          { q: "Can I edit Reels on my phone with AngCut?", a: "It opens on phones, but the phone layout comes later. Today a computer gives you the full timeline." },
+          { q: "Can I edit Reels on my phone with AngCut?", a: "Yes. On a phone, the tabs under the timeline open each panel, and Edit opens the clip settings. For very precise timeline work, a bigger screen is still easier." },
         ],
       },
       ps: {
@@ -177,7 +177,7 @@ export const PHASE2_PAGES_A: TaskPage[] = [
           { q: "یو Reel څومره اوږد کېدای شي؟", a: "Instagram خپل حد ټاکي او AngCut اوږدوالی نه محدودوي. لنډ Reels معمولاً تر پایه کتل کېږي." },
           { q: "ایا له AngCut څخه Instagram ته خپرولی شم؟", a: "مستقیم نه. MP4 اېکسپورټ کړئ، بیا یې د Instagram له اپ یا ویب پاڼې خپور کړئ." },
           { q: "ایا زما Reel به له اېکسپورټ وروسته کیفیت له لاسه ورکړي؟", a: "په ۱۰۸۰p او لوړ کیفیت اېکسپورټ کړئ. Instagram هر پورته شوی فایل فشاروي، خو پاک ۱۰۸۰p فایل ډېر جزئیات ساتي." },
-          { q: "ایا په AngCut کې په تلیفون Reels سمولی شم؟", a: "په تلیفون پرانیستل کېږي، خو د تلیفون ځانګړې بڼه وروسته راځي. نن کمپیوټر تاسو ته بشپړ ټایملاین درکوي." },
+          { q: "ایا په AngCut کې په تلیفون Reels سمولی شم؟", a: "هو. په تلیفون کې د ټایملاین لاندې ټبونه هره برخه پرانیزي او «سمول» د کلیپ ترتیبات پرانیزي. د ډېر دقیق ټایملاین کار لپاره لویه پرده لا اسانه ده." },
         ],
       },
       fa: {
@@ -209,7 +209,7 @@ export const PHASE2_PAGES_A: TaskPage[] = [
           { q: "یک Reel چقدر می‌تواند طولانی باشد؟", a: "Instagram حد خود را دارد و AngCut طول را محدود نمی‌کند. Reels کوتاه‌تر معمولاً تا آخر دیده می‌شوند." },
           { q: "آیا می‌توانم از AngCut مستقیم در Instagram منتشر کنم؟", a: "مستقیم نه. MP4 را خروجی بگیرید و از برنامه یا وب‌سایت Instagram منتشر کنید." },
           { q: "آیا Reel من پس از خروجی کیفیتش را از دست می‌دهد؟", a: "با ۱۰۸۰p و کیفیت بالا خروجی بگیرید. Instagram هر بارگذاری را فشرده می‌کند، اما فایل تمیز ۱۰۸۰p بیشترین جزئیات را نگه می‌دارد." },
-          { q: "آیا با AngCut می‌توانم Reels را در تلیفون ویرایش کنم؟", a: "در تلیفون باز می‌شود، اما شکل مخصوص تلیفون بعداً می‌آید. امروز کمپیوتر تایم‌لاین کامل را به شما می‌دهد." },
+          { q: "آیا با AngCut می‌توانم Reels را در تلیفون ویرایش کنم؟", a: "بله. در تلیفون زبانه‌های زیر تایم‌لاین هر پنل را باز می‌کنند و «ویرایش» تنظیمات کلیپ را باز می‌کند. برای کار خیلی دقیق روی تایم‌لاین، صفحه بزرگ‌تر هنوز آسان‌تر است." },
         ],
       },
     },
@@ -533,8 +533,8 @@ export const PHASE2_PAGES_A: TaskPage[] = [
     slug: "add-subtitles-to-video",
     tool: "add-subtitles",
     icon: "captions",
-    updated: "2026-12-05",
-    related: ["add-text-to-video", "tiktok-video-editor", "youtube-shorts-maker", "voice-over-video", "instagram-reels-editor"],
+    updated: "2026-12-06",
+    related: ["auto-subtitle-generator", "add-text-to-video", "tiktok-video-editor", "youtube-shorts-maker", "voice-over-video", "instagram-reels-editor"],
     copy: {
       en: {
         navTitle: "Add subtitles",
@@ -564,7 +564,7 @@ export const PHASE2_PAGES_A: TaskPage[] = [
           { q: "How do I add subtitles to a video for free?", a: "Open AngCut, add the video, then add lines in the Captions panel or import an SRT file. Export with the captions burned in. No watermark." },
           { q: "Can I import an SRT file?", a: "Yes. SRT and VTT files both work. Lines appear on a captions track and you can edit them." },
           { q: "What is the difference between burned-in and separate subtitles?", a: "Burned-in captions are part of the picture and always show. A separate SRT or VTT file can be turned on or off by the viewer on YouTube and other players." },
-          { q: "Does AngCut make subtitles from speech?", a: "Not yet. Automatic captions come later. Today you type them or import a file." },
+          { q: "Does AngCut make subtitles from speech?", a: "Yes. Under Auto captions in the Captions panel, pick the spoken language and press Make captions. The speech model runs in your browser." },
           { q: "Can I make word-by-word captions like on TikTok?", a: "Yes. Choose the Word highlight or Pop style. Each word lights up in turn over the length of the line." },
         ],
       },
@@ -596,7 +596,7 @@ export const PHASE2_PAGES_A: TaskPage[] = [
           { q: "ویډیو ته څنګه وړیا لاندې لیکنې ورزیاتې کړم؟", a: "AngCut پرانیزئ، ویډیو ورزیاته کړئ، بیا د لاندې لیکنو په برخه کې کرښې ورزیاتې کړئ یا SRT فایل راوړئ. پر ویډیو لیکلو سره اېکسپورټ کړئ. واټرمارک نشته." },
           { q: "ایا SRT فایل راوړلی شم؟", a: "هو. SRT او VTT دواړه کار کوي. کرښې د لاندې لیکنو په ټریک کې ښکاري او سمولی یې شئ." },
           { q: "پر ویډیو لیکلې او جلا لاندې لیکنې څه توپیر لري؟", a: "پر ویډیو لیکلې لاندې لیکنې د انځور برخه دي او تل ښکاري. جلا SRT یا VTT فایل لیدونکی په YouTube او نورو پلیرونو کې چالانولی یا بندولی شي." },
-          { q: "ایا AngCut له خبرو څخه لاندې لیکنې جوړوي؟", a: "تر اوسه نه. اتومات لاندې لیکنې وروسته راځي. نن یې تاسو لیکئ یا فایل راوړئ." },
+          { q: "ایا AngCut له خبرو څخه لاندې لیکنې جوړوي؟", a: "هو. د «لاندې لیکنې» برخه کې د «خپلکاره سرلیکونه» لاندې ویل شوې ژبه وټاکئ او «سرلیکونه جوړ کړئ» ووهئ. د وینا ماډل ستاسو په براوزر کې چلېږي." },
           { q: "ایا د TikTok په څېر کلمه په کلمه لاندې لیکنې جوړولی شم؟", a: "هو. د کلمې برجسته کول یا ټوپ ډول وټاکئ. هره کلمه د کرښې په اوږدو کې په خپله وار روښانه کېږي." },
         ],
       },
@@ -628,7 +628,7 @@ export const PHASE2_PAGES_A: TaskPage[] = [
           { q: "چطور رایگان به ویدیو زیرنویس اضافه کنم؟", a: "AngCut را باز کنید، ویدیو را اضافه کنید، بعد در بخش زیرنویس خط بگذارید یا فایل SRT وارد کنید. با زیرنویس نوشته‌شده روی ویدیو خروجی بگیرید. واترمارک ندارد." },
           { q: "آیا می‌توانم فایل SRT وارد کنم؟", a: "بله. SRT و VTT هر دو کار می‌کنند. خط‌ها روی تراک زیرنویس می‌آیند و می‌توانید ویرایششان کنید." },
           { q: "زیرنویس نوشته‌شده روی ویدیو با زیرنویس جداگانه چه فرقی دارد؟", a: "زیرنویس نوشته‌شده بخشی از تصویر است و همیشه دیده می‌شود. فایل جداگانه SRT یا VTT را بیننده در YouTube و پخش‌کننده‌های دیگر روشن یا خاموش می‌کند." },
-          { q: "آیا AngCut از گفتار زیرنویس می‌سازد؟", a: "هنوز نه. زیرنویس خودکار بعداً می‌آید. امروز آن را می‌نویسید یا فایل وارد می‌کنید." },
+          { q: "آیا AngCut از گفتار زیرنویس می‌سازد؟", a: "بله. در پنل «زیرنویس» زیر «زیرنویس خودکار» زبان گفتار را انتخاب کنید و «ساختن زیرنویس» را بزنید. مدل گفتار در مرورگر شما کار می‌کند." },
           { q: "آیا می‌توانم مثل TikTok زیرنویس واژه به واژه بسازم؟", a: "بله. سبک «برجسته‌سازی واژه» یا «پرش» را بزنید. هر واژه در طول خط به نوبت روشن می‌شود." },
         ],
       },
@@ -848,8 +848,8 @@ export const PHASE2_PAGES_A: TaskPage[] = [
     slug: "blur-video",
     tool: "blur",
     icon: "droplets",
-    updated: "2026-12-05",
-    related: ["video-filters", "crop-video", "keyframe-animation", "add-logo-to-video", "picture-in-picture-video"],
+    updated: "2026-12-06",
+    related: ["blur-face-in-video", "video-filters", "crop-video", "keyframe-animation", "add-logo-to-video", "picture-in-picture-video"],
     copy: {
       en: {
         navTitle: "Blur video",
@@ -876,7 +876,7 @@ export const PHASE2_PAGES_A: TaskPage[] = [
           "For a blurred background behind a vertical video, use the Blurred video background in the canvas settings instead.",
         ],
         faqs: [
-          { q: "How do I blur a face in a video?", a: "Add a Blur an area clip, place the box over the face and add keyframes as the face moves. Automatic face tracking comes later." },
+          { q: "How do I blur a face in a video?", a: "Add a Blur an area clip, place the box over the face and add keyframes as the face moves. To find and follow faces for you, select the clip and press Blur faces under Smart tools." },
           { q: "Can I pixelate instead of blur?", a: "Yes. Use Pixelate an area, or change the area's effect to Pixelate." },
           { q: "How do I blur the whole video?", a: "Select the clip and add the Blur effect from the Effects panel, or add an adjustment layer with Blur over everything." },
           { q: "Can I blur only for a few seconds?", a: "Yes. The blur area is a clip: drag its edges on the timeline to set when it shows." },
@@ -908,7 +908,7 @@ export const PHASE2_PAGES_A: TaskPage[] = [
           "د عمودي ویډیو شاته د تت شالید لپاره، د کینوس په تنظیماتو کې «تته ویډیو» شالید وکاروئ.",
         ],
         faqs: [
-          { q: "په ویډیو کې څنګه یو مخ تت کړم؟", a: "د «یوه سیمه تته کړئ» کلیپ ورزیات کړئ، بکس پر مخ کېږدئ او د مخ د خوځېدو سره کي‌فرېمونه ورزیات کړئ. د مخ اتومات تعقیب وروسته راځي." },
+          { q: "په ویډیو کې څنګه یو مخ تت کړم؟", a: "د «یوه سیمه تته کړئ» کلیپ ورزیات کړئ، بکس پر مخ کېږدئ او د مخ د خوځېدو سره کي‌فرېمونه ورزیات کړئ. د مخونو پخپله موندلو او تعقیبولو لپاره کلیپ وټاکئ او د «هوښيار وسایل» لاندې «مخونه تت کړئ» ووهئ." },
           { q: "ایا د تتولو پر ځای پکسلي کولی شم؟", a: "هو. «یوه سیمه پکسلي کړئ» وکاروئ، یا د سیمې اغېز پکسلي ته بدل کړئ." },
           { q: "ټوله ویډیو څنګه تته کړم؟", a: "کلیپ وټاکئ او د اغېزو له برخې د تتوالي اغېز ورزیات کړئ، یا پر هر څه د تتوالي سره د سمون پوښ ورزیات کړئ." },
           { q: "ایا یوازې د څو ثانیو لپاره تتول کولی شم؟", a: "هو. د تتوالي سیمه یو کلیپ دی: څنډې یې په ټایملاین کې راکاږئ چې وټاکئ کله ښکاره شي." },
@@ -940,7 +940,7 @@ export const PHASE2_PAGES_A: TaskPage[] = [
           "برای پس‌زمینه تار پشت ویدیوی عمودی، به جای آن پس‌زمینه «ویدیوی تار» را در تنظیمات بوم بزنید.",
         ],
         faqs: [
-          { q: "چطور چهره‌ای را در ویدیو تار کنم؟", a: "یک کلیپ «تار کردن یک ناحیه» بگذارید، جعبه را روی چهره ببرید و همراه حرکت چهره کی‌فریم بگذارید. دنبال کردن خودکار چهره بعداً می‌آید." },
+          { q: "چطور چهره‌ای را در ویدیو تار کنم؟", a: "یک کلیپ «تار کردن یک ناحیه» بگذارید، جعبه را روی چهره ببرید و همراه حرکت چهره کی‌فریم بگذارید. برای پیدا کردن و دنبال کردن خودکار چهره‌ها، کلیپ را انتخاب کنید و زیر «ابزارهای هوشمند» «تار کردن چهره‌ها» را بزنید." },
           { q: "آیا به جای تاری می‌توانم پیکسلی کنم؟", a: "بله. «پیکسلی کردن یک ناحیه» را بزنید، یا افکت ناحیه را به پیکسلی تغییر دهید." },
           { q: "چطور کل ویدیو را تار کنم؟", a: "کلیپ را انتخاب کنید و از بخش افکت‌ها افکت تاری را بگذارید، یا یک لایه تنظیم با تاری روی همه چیز بگذارید." },
           { q: "آیا می‌توانم فقط چند ثانیه تار کنم؟", a: "بله. ناحیه تار یک کلیپ است: لبه‌هایش را روی تایم‌لاین بکشید تا زمان نمایشش را تعیین کنید." },

@@ -9,7 +9,7 @@ import { create } from "zustand";
 import type { TaskTool } from "@/content/types";
 import type { Clip, Project, Us } from "@/engine/types";
 
-export type PanelId = "media" | "text" | "elements" | "audio" | "captions" | "record" | "transitions" | "filters" | "effects" | "templates";
+export type PanelId = "media" | "text" | "elements" | "audio" | "captions" | "record" | "transitions" | "filters" | "effects" | "templates" | "library";
 
 /** How dragging on the timeline edits clips. */
 export type TrimMode = "select" | "ripple" | "roll" | "slip" | "slide";
@@ -60,8 +60,18 @@ export type EditorState = {
   /** Preview overlays (never exported). */
   safeArea: "none" | "tiktok" | "reels" | "shorts";
   grid: "none" | "thirds" | "title-safe";
+  /** Smooth editing for big videos: play light copies (proxies) while editing. Saved in this browser. */
+  proxies: boolean;
+  /** The light copy being made now, and how many wait. */
+  proxyJob: { mediaId: string; progress: number; queued: number } | null;
+  /** Cloud copy of the open project (signed-in users): off, saving, saved, or why it could not save. */
+  /** Phones and tablets: the open bottom sheet (a side panel, or the inspector). */
+  sheet: PanelId | "inspector" | null;
+  cloud: { status: "off" | "saving" | "saved" | "offline" | "conflict" | "limit" | "too_large" | "error"; at?: number };
   /** Long-running work shown in the top bar (reverse, normalise). */
   busy: { label: string; progress: number | null } | null;
+  /** What a smart tool found, drawn on the timeline until applied or cleared (never saved). */
+  smartPreview: { clipId: string; kind: "pauses" | "beats" | "scenes"; spans: { start: Us; end: Us }[]; lines: Us[] } | null;
   /** Set while a screen, webcam or microphone recording runs. */
   recording: { kind: string; startedAt: number; countdown: number } | null;
 
@@ -103,10 +113,15 @@ export const useEditor = create<EditorState>((set, get) => ({
   safeArea: "none",
   grid: "none",
   busy: null,
+  proxies: typeof localStorage === "undefined" ? true : localStorage.getItem("angcut:proxies") !== "off",
+  proxyJob: null,
+  cloud: { status: "off" },
+  sheet: null,
+  smartPreview: null,
   recording: null,
 
   load(p) {
-    set({ project: p, past: [], future: [], selection: [], time: 0, gestureBase: null, canvasChosen: p.clips.length > 0 });
+    set({ project: p, past: [], future: [], selection: [], time: 0, gestureBase: null, canvasChosen: p.clips.length > 0, smartPreview: null });
   },
 
   update(fn, opts = {}) {

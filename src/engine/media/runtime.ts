@@ -117,6 +117,8 @@ export class MediaRuntime {
   }
 
   async isAvailable(item: MediaItem) {
+    // A compound clip's contents have no file of their own.
+    if (item.kind === "sequence") return true;
     return Boolean(await this.open(item));
   }
 

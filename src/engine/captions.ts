@@ -6,7 +6,8 @@
 import { captionStyle, DEFAULT_ANIMATION, DEFAULT_TRANSFORM } from "./presets.ts";
 import type { CaptionClip, CaptionWord, Project, Track, Us } from "./types.ts";
 
-export type Cue = { start: Us; end: Us; text: string };
+/** `words` (optional) are timeline times; they become clip-local word timings on import. */
+export type Cue = { start: Us; end: Us; text: string; words?: CaptionWord[] };
 
 const pad = (n: number, w = 2) => String(n).padStart(w, "0");
 
@@ -156,9 +157,61 @@ export function importCues(p: Project, cues: Cue[], replace = true): Track {
     const next = sorted[i + 1];
     const end = next ? Math.min(c.end, next.start) : c.end;
     if (end - c.start < 50_000) continue;
-    p.clips.push(newCaptionClip(track.id, c.start, end, c.text));
+    const clip = newCaptionClip(track.id, c.start, end, c.text);
+    if (c.words?.length) clip.words = c.words.map((w) => ({ text: w.text, start: Math.max(0, w.start - c.start), end: Math.max(0, Math.min(end, w.end) - c.start) }));
+    p.clips.push(clip);
   }
   return track;
+}
+
+/** Ends of sentences in Latin, Arabic-script (Pashto, Dari) and other scripts. */
+const SENTENCE_END = /[.!?؟۔。！？]["')\]]*$/;
+
+/**
+ * Group recognised words (timeline times) into caption lines: a new line after a sentence ends, after a pause, or
+ * when the line would get too long to read. Each line keeps its word timings for word-by-word highlighting.
+ */
+export function wordsToCues(words: CaptionWord[], opts: { maxChars?: number; maxDuration?: Us; pause?: Us } = {}): Cue[] {
+  const maxChars = opts.maxChars ?? 42;
+  const maxDuration = opts.maxDuration ?? 5_000_000;
+  const pause = opts.pause ?? 700_000;
+  const cues: Cue[] = [];
+  let line: CaptionWord[] = [];
+  const flush = () => {
+    if (!line.length) return;
+    const text = line.map((w) => w.text).join(" ").replace(/\s+([,.!?;:،؟])/g, "$1");
+    cues.push({ start: line[0]!.start, end: line[line.length - 1]!.end, text, words: line });
+    line = [];
+  };
+  const list = words.map((w) => ({ start: w.start, end: Math.max(w.end, w.start + 50_000), text: w.text.trim() })).filter((w) => w.text);
+  for (let i = 0; i < list.length; i++) {
+    const w = list[i]!;
+    const prev = line[line.length - 1];
+    if (prev) {
+      const chars = line.reduce((n, x) => n + x.text.length + 1, 0) + w.text.length;
+      let tooLong = chars > maxChars || w.end - line[0]!.start > maxDuration;
+      if (tooLong && w.end - line[0]!.start <= maxDuration + 1_000_000) {
+        // Don't leave one or two words of a sentence alone on the next line: let this line run a little long.
+        let extra = chars;
+        for (let k = i; k < Math.min(list.length, i + 2); k++) {
+          if (k > i) extra += list[k]!.text.length + 1;
+          if (SENTENCE_END.test(list[k]!.text)) {
+            if (extra <= maxChars + 14) tooLong = false;
+            break;
+          }
+        }
+      }
+      if (w.start - prev.end > pause || tooLong || (SENTENCE_END.test(prev.text) && line.length >= 2)) flush();
+    }
+    line.push(w);
+  }
+  flush();
+  // Hold each line a little after its last word (up to 0.4 s), never into the next line.
+  for (let i = 0; i < cues.length; i++) {
+    const next = cues[i + 1];
+    cues[i]!.end = Math.min(cues[i]!.end + 400_000, next ? next.start : Infinity);
+  }
+  return cues;
 }
 
 /** Add a line at `t` on the first caption track, in the free space there (up to 2 s). */
