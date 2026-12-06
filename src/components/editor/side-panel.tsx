@@ -467,6 +467,7 @@ function IconChoice({ name, color }: { name: string; color: string }) {
 function AudioPanel({ onPickAudio }: { onPickAudio: () => void }) {
   const t = useTranslations("editor");
   const project = useEditor((s) => s.project);
+  const tool = useEditor((s) => s.tool);
   const audio = (project?.media ?? []).filter((m) => m.kind === "audio" && !m.derived);
   const used = new Set(project?.clips.flatMap((c) => (c.type === "media" ? [c.mediaId] : [])) ?? []);
   return (
@@ -483,8 +484,18 @@ function AudioPanel({ onPickAudio }: { onPickAudio: () => void }) {
           {t("record.voiceover")}
         </SmallButton>
       </div>
-      <StockSounds />
-      <VoiceFromText />
+      {/* Opened from the text to speech page: the voice tool first. */}
+      {tool === "text-to-speech" ? (
+        <>
+          <VoiceFromText />
+          <StockSounds />
+        </>
+      ) : (
+        <>
+          <StockSounds />
+          <VoiceFromText />
+        </>
+      )}
       {audio.length ? (
         <ul className="grid gap-2 p-4">
           {audio.map((m) => (

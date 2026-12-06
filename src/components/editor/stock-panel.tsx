@@ -4,6 +4,7 @@ import { Music2, Pause, Play, Plus, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useToast } from "@/components/ui/toast";
+import { useEditor } from "@/editor/store";
 import { addStock, onPreviewChange, previewStock, stopPreview } from "@/editor/stock";
 import { STOCK, stockSeconds, type StockId, type StockKind } from "@/engine/audio/stock";
 import { cn } from "@/lib/utils";
@@ -12,7 +13,8 @@ import { cn } from "@/lib/utils";
 export function StockSounds() {
   const t = useTranslations("editor.stock");
   const toast = useToast();
-  const [kind, setKind] = useState<StockKind>("music");
+  // Opened from the sound effects page: start on the effects.
+  const [kind, setKind] = useState<StockKind>(() => (useEditor.getState().tool === "sound-effects" ? "sfx" : "music"));
   const [playing, setPlaying] = useState<StockId | null>(null);
   const [adding, setAdding] = useState<StockId | null>(null);
   useEffect(() => {

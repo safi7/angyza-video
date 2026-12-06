@@ -29,6 +29,22 @@ real-device iPhone / Android checks, native ps / fa review.
 
 Newest first.
 
+### SEO pass for the Phase 4 features (done in code)
+
+- 5 new task pages in `src/content/tasks-4.ts` (en / ps / fa, 15 URLs; the sitemap now has 174): stabilize video,
+  text to speech video, motion tracking video, free music for videos, sound effects for video. Each opens the editor
+  ready for the job (new editor modes; see the table in [phase-4-features.md](phase-4-features.md)) and has a longer
+  how-to guide. Task pages may now have a `guide` (validated); WebApplication JSON-LD now has `featureList`.
+- Old copy fixed: the add-music page's "no music library yet" FAQ now answers "yes, a small free set"; voice over,
+  blur, slideshow, transitions, TikTok and face-blur pages link to the new pages and mention the new tools (new FAQs
+  on voice over and blur video). The home page has a "Smart tools on your device" card, the music card mentions free
+  music and voices, and there is a free music FAQ.
+- Hub `content/tools/angcut.ts`: the 5 URLs in `landingPages` and `links`, keyword owners for the head terms (task
+  pages) and for "how to" and AngCut-branded terms (hub docs and tutorials). The new docs and tutorials now target
+  the "how to" terms so they don't compete with the task pages, and their Open buttons go to the new pages.
+- IndexNow: key file `public/3c6d509e64ef943d0c3c7b07cac44a5d.txt` and `npm run indexnow` (Bing, Yandex and others;
+  Bing also feeds ChatGPT and Copilot search). Run after every deploy; see the launch checklist.
+
 ### Slice 12: launch (done in code; deploying and indexing are the owner's)
 
 - Hub: `status: "live"`; the home page's AngCut card reads the status (it said "Beta" no matter what). "AngCut is in

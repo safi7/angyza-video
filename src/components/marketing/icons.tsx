@@ -1,6 +1,7 @@
 import {
   AudioLines, Clapperboard, Combine, Crop, Download, FileDown, FileVideo, Film, FlipHorizontal, Gauge, Gift, Globe, Heart, Image, Infinity as InfinityIcon,
   Languages, Layers, Lock, Monitor, Music, Palette, Ratio, Repeat, RotateCw, Scissors, Shield, SlidersHorizontal, Smartphone, Sparkles, Split, Timer, Type, Upload, VolumeX, WandSparkles, Zap,
+  Bell, Crosshair, Move, Vibrate, Volume2,
   Blend, Camera, Captions, Columns2, Droplets, Eraser, Images, Keyboard, LayoutTemplate, Mic, PictureInPicture2, Rewind, ScreenShare, Spline, Stamp, Subtitles,
   type LucideIcon,
 } from "lucide-react";
@@ -15,6 +16,7 @@ export const PAGE_ICON: Record<PageIcon, LucideIcon> = {
   captions: Captions, rewind: Rewind, stamp: Stamp, droplets: Droplets, "picture-in-picture": PictureInPicture2, columns: Columns2, mic: Mic,
   camera: Camera, "screen-share": ScreenShare, blend: Blend, spline: Spline, "layout-template": LayoutTemplate, images: Images, eraser: Eraser,
   subtitles: Subtitles, keyboard: Keyboard,
+  vibrate: Vibrate, crosshair: Crosshair, volume: Volume2, move: Move, bell: Bell,
 };
 
 export function PageIconTile({ icon, className = "size-11" }: { icon: PageIcon; className?: string }) {

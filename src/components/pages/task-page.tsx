@@ -19,7 +19,7 @@ export async function TaskPage({ page, locale }: { page: TaskPageData; locale: L
     <>
       <JsonLd
         data={[
-          webAppJsonLd({ name: c.h1, description: c.description, path, locale }),
+          webAppJsonLd({ name: c.h1, description: c.description, path, locale, features: c.features.map((f) => f.title) }),
           faqJsonLd(c.faqs),
           breadcrumbJsonLd([
             { name: "AngCut", path: localePath(locale) },
@@ -79,7 +79,26 @@ export async function TaskPage({ page, locale }: { page: TaskPageData; locale: L
         </Container>
       </section>
 
-      <section className="py-20" aria-labelledby="tips">
+      {c.guide?.length ? (
+        <section className="py-20" aria-label={c.navTitle}>
+          <Container className="max-w-3xl space-y-12">
+            {c.guide.map((g, i) => (
+              <div key={g.title}>
+                <h2 id={`guide-${i}`} className="text-2xl font-semibold tracking-tight">
+                  {g.title}
+                </h2>
+                {g.paragraphs.map((para) => (
+                  <p key={para.slice(0, 40)} className="mt-4 text-lg leading-relaxed text-muted">
+                    {para}
+                  </p>
+                ))}
+              </div>
+            ))}
+          </Container>
+        </section>
+      ) : null}
+
+      <section className={c.guide?.length ? "bg-surface py-20" : "py-20"} aria-labelledby="tips">
         <Container className="max-w-3xl">
           <h2 id="tips" className="flex items-center gap-2 text-2xl font-semibold">
             <Lightbulb className="size-6 text-brand" aria-hidden="true" />

@@ -150,6 +150,14 @@ for (const p of TASK_PAGES) {
     checkSteps(where, c.steps);
     checkFeatures(where, c.features, 3, 6);
     count(where, "tips", c.tips, 3, 5);
+    if (c.guide) {
+      count(where, "guide sections", c.guide, 2, 4);
+      for (const g of c.guide) {
+        if (!g.title) problems.push(`${where}: guide section without a title`);
+        count(`${where} guide "${g.title}"`, "paragraphs", g.paragraphs, 1, 3);
+        for (const para of g.paragraphs ?? []) if (String(para).length < 120) problems.push(`${where}: guide paragraph under 120 characters: "${String(para).slice(0, 40)}"`);
+      }
+    }
     checkFaqs(where, c.faqs, 5, 8, p.slug, locale);
     scanStrings(where, c);
   }

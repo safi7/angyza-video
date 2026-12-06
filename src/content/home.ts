@@ -34,7 +34,7 @@ export const HOME: Record<Locale, HomeCopy> = {
       {
         icon: "music",
         title: "Music and sound",
-        body: "Add your own MP3, WAV or M4A files on several audio tracks. Set volume from 0 to 400%, fade in and out, and see the waveform on each clip.",
+        body: "Add your own MP3, WAV or M4A files, or pick from a small set of free music and sound effects made by AngCut. Set volume up to 400%, fade in and out, and turn typed English into a voice over.",
       },
       {
         icon: "palette",
@@ -50,6 +50,11 @@ export const HOME: Record<Locale, HomeCopy> = {
         icon: "file-down",
         title: "Export the way you need",
         body: "MP4 or WebM video, a GIF, audio only as MP3, WAV, M4A or OGG, or a PNG or JPG of one frame. Set a target size to compress.",
+      },
+      {
+        icon: "sparkles",
+        title: "Smart tools on your device",
+        body: "Stabilize shaky phone video, make a blur, text or sticker follow a moving object, add auto subtitles and blur faces. The models run in your browser.",
       },
       {
         icon: "shield",
@@ -120,6 +125,10 @@ export const HOME: Record<Locale, HomeCopy> = {
         q: "Can I use AngCut in Pashto or Dari?",
         a: "Yes. The editor and these pages are in English, Pashto and Dari. Switch the language from the menu at any time.",
       },
+      {
+        q: "Does AngCut have free music and sound effects?",
+        a: "Yes. The Audio panel has 6 short music tracks and 12 sound effects made by AngCut. They are free to use in any video, also for work and monetised channels, with no credit needed.",
+      },
     ],
     ctaTitle: "Ready to edit your video?",
     ctaBody: "Open AngCut, add your files and export a clean MP4. It is free and nothing leaves your computer.",
@@ -158,7 +167,7 @@ export const HOME: Record<Locale, HomeCopy> = {
       {
         icon: "music",
         title: "موسیقي او غږ",
-        body: "خپل MP3، WAV یا M4A فایلونه په څو غږیزو ټریکونو کې واچوئ. غږ له 0 نه تر 400% پورې برابر کړئ، ورو پیل او ورو پای ورکړئ.",
+        body: "خپل MP3، WAV یا M4A فایلونه واچوئ، یا د AngCut له وړیا موسیقۍ او غږیزو اغېزو یو وټاکئ. غږ تر 400% پورې برابر کړئ، ورو پیل او پای ورکړئ، او ټایپ شوی انګلیسي متن په غږ واړوئ.",
       },
       {
         icon: "palette",
@@ -174,6 +183,11 @@ export const HOME: Record<Locale, HomeCopy> = {
         icon: "file-down",
         title: "هر ډول خروجي",
         body: "MP4 یا WebM ویډیو، GIF، یوازې غږ په MP3، WAV، M4A یا OGG بڼه، یا د یوه چوکاټ PNG او JPG انځور. د کمپرس لپاره د فایل اندازه وټاکئ.",
+      },
+      {
+        icon: "sparkles",
+        title: "ستاسو په وسیله سمارټ وسایل",
+        body: "لړزانده ویډیو ثابته کړئ، تت، متن یا سټیکر د خوځنده شي پسې بوځئ، اتومات سب‌ټایټل جوړ کړئ او مخونه تت کړئ. ماډلونه ستاسو په براوزر کې چلېږي.",
       },
       {
         icon: "shield",
@@ -244,6 +258,10 @@ export const HOME: Record<Locale, HomeCopy> = {
         q: "ایا AngCut په پښتو یا دري کارولی شم؟",
         a: "هو. ایډیټر او دا پاڼې په انګلیسي، پښتو او دري دي. ژبه هر وخت له مینو نه بدلولی شئ.",
       },
+      {
+        q: "ایا AngCut وړیا موسیقي او غږیز اغېزې لري؟",
+        a: "هو. د غږ پینل کې ۶ لنډې موسیقۍ او ۱۲ غږیز اغېزې شته چې AngCut جوړې کړې دي. په هره ویډیو کې یې وړیا کارولی شئ، تجارتي کار هم، او د نوم یادولو اړتیا نشته.",
+      },
     ],
     ctaTitle: "خپله ویډیو ایډیټ کولو ته چمتو یاست؟",
     ctaBody: "AngCut پرانیزئ، فایلونه ورزیات کړئ او پاک MP4 ایکسپورټ کړئ. وړیا دی او هېڅ شی له کمپیوټر نه نه وځي.",
@@ -282,7 +300,7 @@ export const HOME: Record<Locale, HomeCopy> = {
       {
         icon: "music",
         title: "موسیقی و صدا",
-        body: "فایل‌های MP3، WAV یا M4A خود را در چند تراک صدا بگذارید. صدا را از 0 تا 400% تنظیم کنید، آرام شروع و آرام تمام کنید.",
+        body: "فایل‌های MP3، WAV یا M4A خود را بگذارید، یا از موسیقی و افکت‌های صوتی رایگان AngCut یکی را انتخاب کنید. صدا را تا 400% تنظیم کنید، آرام شروع و تمام کنید، و متن انگلیسی تایپ‌شده را به گفتار تبدیل کنید.",
       },
       {
         icon: "palette",
@@ -298,6 +316,11 @@ export const HOME: Record<Locale, HomeCopy> = {
         icon: "file-down",
         title: "خروجی به هر شکلی که لازم است",
         body: "ویدیوی MP4 یا WebM، GIF، فقط صدا به شکل MP3، WAV، M4A یا OGG، یا عکس PNG و JPG از یک فریم. برای فشرده‌سازی اندازه فایل را تعیین کنید.",
+      },
+      {
+        icon: "sparkles",
+        title: "ابزارهای هوشمند روی دستگاه شما",
+        body: "ویدیوی لرزان گوشی را ثابت کنید، تاری، متن یا استیکر را دنبال یک چیز متحرک بفرستید، زیرنویس خودکار بسازید و چهره‌ها را تار کنید. مدل‌ها در مرورگر شما اجرا می‌شوند.",
       },
       {
         icon: "shield",
@@ -367,6 +390,10 @@ export const HOME: Record<Locale, HomeCopy> = {
       {
         q: "آیا می‌توانم AngCut را به پشتو یا دری استفاده کنم؟",
         a: "بله. ویرایشگر و این صفحه‌ها به انگلیسی، پشتو و دری هستند. زبان را هر وقت از منو عوض کنید.",
+      },
+      {
+        q: "آیا AngCut موسیقی و افکت صوتی رایگان دارد؟",
+        a: "بله. پنل صدا ۶ موسیقی کوتاه و ۱۲ افکت صوتی ساخته AngCut دارد. در هر ویدیویی رایگان قابل استفاده‌اند، حتی کار تجاری، و نیازی به ذکر نام نیست.",
       },
     ],
     ctaTitle: "آماده ویرایش ویدیوی خود هستید؟",

@@ -44,5 +44,17 @@ cached).
 - When a browser can't keep copies of files (some private windows), AngCut says so once: the project works until the
   tab closes.
 
+## Task pages (en / ps / fa, each opens the editor ready for the job)
+| Page | Opens | Main keyword |
+| --- | --- | --- |
+| `/stabilize-video` | Smart tools, scrolled to Stabilize, first clip selected | stabilize video |
+| `/text-to-speech-video` | Audio panel with Voice from text on top | text to speech video |
+| `/motion-tracking-video` | Smart tools, scrolled to Follow motion, first clip selected | motion tracking video |
+| `/free-music-for-videos` | Audio panel, Free music and sounds on Music | free music for videos |
+| `/sound-effects-for-video` | Audio panel, Free music and sounds on Sound effects | sound effects for video |
+
+These pages carry a longer "guide" (2-4 sections of plain how-to text) under the features, and their JSON-LD lists
+the features as `featureList`. Any task page can have a guide (`guide` in `TaskCopy`, checked by `check:content`).
+
 ## Still coming later (do not claim yet)
 Caption translation, voices in Pashto and Dari, a large music library, sharing media through the cloud.

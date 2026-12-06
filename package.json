@@ -16,7 +16,8 @@
     "check:content": "node --no-warnings scripts/check-content.mjs",
     "test": "node --no-warnings --experimental-strip-types --test tests/*.test.ts",
     "check": "npm run typecheck && npm run lint && npm run check:brand && npm run check:content && npm run test",
-    "brand:sync": "node --no-warnings scripts/brand-sync.mjs"
+    "brand:sync": "node --no-warnings scripts/brand-sync.mjs",
+    "indexnow": "node --no-warnings scripts/indexnow.mjs"
   },
   "dependencies": {
     "@fontsource/anton": "^5.3.0",

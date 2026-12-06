@@ -5,7 +5,7 @@ import { TEMPLATE_PAGES } from "@/content/templates";
 import { LOCALES } from "@/content/types";
 import { hreflang, localePath } from "@/lib/structured-data";
 
-const HOME_UPDATED = "2026-12-05";
+const HOME_UPDATED = "2026-12-06";
 
 function alternates(path: string) {
   return { languages: Object.fromEntries(Object.entries(hreflang(path)).map(([code, p]) => [code, absoluteUrl(p)])) };

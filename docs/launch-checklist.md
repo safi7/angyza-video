@@ -19,7 +19,7 @@ longer say beta. These steps need the owner, in this order.
 ## 2. Deploy
 
 1. Deploy **angyza-video** (video.angyza.com) first, so every link from the hub works.
-2. Check https://video.angyza.com/sitemap.xml loads and lists 159 URLs, and that `/editor` opens.
+2. Check https://video.angyza.com/sitemap.xml loads and lists 174 URLs, and that `/editor` opens.
 3. In the editor, make one voice (checks that the Hugging Face and jsDelivr downloads pass the CSP in production), add
    one music track, and export.
 4. Deploy **angyza** (the hub).
@@ -33,9 +33,15 @@ longer say beta. These steps need the owner, in this order.
   3. `https://video.angyza.com/video-maker`, `/trim-video`, `/add-music-to-video`, `/auto-subtitle-generator`,
      `/tiktok-video-editor`, `/compress-video`, `/video-to-gif`
   4. `https://video.angyza.com/templates`
+  5. The new pages: `/stabilize-video`, `/text-to-speech-video`, `/motion-tracking-video`,
+     `/free-music-for-videos`, `/sound-effects-for-video`
 - [ ] Property `https://angyza.com`: request indexing for `/tools/angcut`, `/docs/angcut/stabilize`,
       `/docs/angcut/motion-tracking`, `/docs/angcut/voice-from-text`, `/docs/angcut/music-and-sounds`,
       `/tutorials/steady-a-shaky-phone-video` and `/tutorials/product-video-with-a-voice-from-text`.
+- [ ] Bing (also feeds ChatGPT and Copilot search): in a terminal in angyza-video, run `npm run indexnow` once after
+      each production deploy. It checks the key file is live, then sends every sitemap URL. To send only changed
+      pages: `npm run indexnow -- /stabilize-video /ps/stabilize-video`. Once, in Bing Webmaster Tools, add the site
+      (it can import it from Search Console) and submit the sitemap.
 - [ ] A week later: Indexing → Pages, filtered by the video.angyza.com sitemap. The PRD 12 goal is 100% indexed.
       For any "Discovered, not indexed" page, request it again.
 

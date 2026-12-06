@@ -22,7 +22,7 @@ export const OG_LOCALE: Record<Locale, string> = { en: "en_US", ps: "ps_AF", fa:
 
 const ORG_ID = `https://${brand.parentDomain}/#organization`;
 
-export function webAppJsonLd({ name, description, path, locale }: { name: string; description: string; path: string; locale: Locale }) {
+export function webAppJsonLd({ name, description, path, locale, features }: { name: string; description: string; path: string; locale: Locale; features?: string[] }) {
   return {
     "@context": "https://schema.org",
     "@type": "WebApplication",
@@ -36,6 +36,7 @@ export function webAppJsonLd({ name, description, path, locale }: { name: string
     inLanguage: locale === "fa" ? "fa-AF" : locale,
     isAccessibleForFree: true,
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    ...(features?.length ? { featureList: features } : {}),
     publisher: { "@id": ORG_ID },
   };
 }

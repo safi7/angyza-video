@@ -1,6 +1,7 @@
 import { PHASE2_PAGES_A } from "./tasks-2a.ts";
 import { PHASE2_PAGES_B } from "./tasks-2b.ts";
 import { PHASE3_PAGES } from "./tasks-3.ts";
+import { PHASE4_PAGES } from "./tasks-4.ts";
 import type { TaskPage } from "./types.ts";
 
 /**
@@ -288,7 +289,7 @@ const PHASE1_PAGES: TaskPage[] = [
     slug: "compress-video",
     tool: "compress",
     icon: "file-down",
-    updated: "2026-12-05",
+    updated: "2026-12-06",
     related: ["video-converter", "trim-video", "resize-video", "video-to-gif", "cut-video"],
     copy: {
       en: {
@@ -335,6 +336,22 @@ const PHASE1_PAGES: TaskPage[] = [
             icon: "lock",
             title: "Stays on your device",
             body: "Compression runs in your browser. Your video is not sent to any server, so private clips stay private.",
+          },
+        ],
+        guide: [
+          {
+            title: "How target size compression works",
+            paragraphs: [
+              "A video file's size is roughly its bitrate times its length. When you type a target such as 25 MB, AngCut divides that by the length of your video and sets the bitrate for you, so a 30 second clip gets far more data per second than a 5 minute one.",
+              "That is why the length matters more than anything else. Trim the slow start and the end first, or export only an in and out range: every second you remove leaves more data for the part you keep, and the picture looks cleaner at the same size.",
+            ],
+          },
+          {
+            title: "Keeping the picture clean at a small size",
+            paragraphs: [
+              "When the target is small for the length, lower the resolution from 1080p to 720p or 480p. A clean 720p video looks better than a blocky 1080p one, especially on a phone screen. Going from 60 to 30 frames per second also saves a lot on most clips.",
+              "Set the target a little under the limit you need to meet, for example 9 MB for a 10 MB limit, because sites count file sizes slightly differently. Check the size estimate before you export, and if the result is still too big, lower the target or the resolution and export again.",
+            ],
           },
         ],
         tips: [
@@ -421,6 +438,22 @@ const PHASE1_PAGES: TaskPage[] = [
             body: "کمپرس ستاسو په براوزر کې کېږي. ویډیو هېڅ سرور ته نه لېږل کېږي، نو شخصي کلیپونه مو شخصي پاتې کېږي.",
           },
         ],
+        guide: [
+          {
+            title: "د هدف اندازې فشرده کول څنګه کار کوي",
+            paragraphs: [
+              "د ویډیو فایل اندازه نږدې د هغې bitrate ضرب د هغې اوږدوالی ده. کله چې یو هدف لکه 25 MB ټایپ کړئ، AngCut هغه د ویډیو پر اوږدوالي وېشي او bitrate درته ټاکي، نو یو ۳۰ ثانیه‌یي کلیپ په هره ثانیه کې تر ۵ دقیقه‌یي کلیپ ډېر معلومات اخلي.",
+              "له همدې امله اوږدوالی تر هر څه مهم دی. لومړی ورو پیل او پای لنډ کړئ، یا یوازې د پیل او پای ټکو ترمنځ برخه ایکسپورټ کړئ: هره لرې شوې ثانیه پاتې برخې ته ډېر معلومات پرېږدي، او انځور په همغه اندازه کې پاک ښکاري.",
+            ],
+          },
+          {
+            title: "په کوچنۍ اندازه کې پاک انځور",
+            paragraphs: [
+              "کله چې هدف د اوږدوالي لپاره کوچنی وي، ریزولوشن له 1080p څخه 720p یا 480p ته راټیټ کړئ. یوه پاکه 720p ویډیو تر ټوټې ټوټې 1080p ښه ښکاري، په ځانګړي ډول د موبایل په پرده. له 60 څخه 30 فریمه په ثانیه کې هم په ډېرو کلیپونو کې ډېره اندازه سپموي.",
+              "هدف د اړین حد څخه یو څه ټیټ وټاکئ، د بېلګې په توګه د 10 MB حد لپاره 9 MB، ځکه سایټونه د فایل اندازه یو څه بېل حسابوي. مخکې له ایکسپورټ اټکلي اندازه وګورئ، او که پایله لا هم لویه وه، هدف یا ریزولوشن ټیټ کړئ او بیا ایکسپورټ وکړئ.",
+            ],
+          },
+        ],
         tips: [
           "اندازه له حد څخه لږ ټیټه وټاکئ، د بېلګې په توګه د 10 MB حد لپاره 9 MB، ځکه ویب‌پاڼې اندازه یو څه بېل حسابوي.",
           "د Discord وړیا حد کوچنی دی (د لیکلو پر مهال 10 MB)، او WhatsApp او برېښنالیک هم خپل حدونه لري. اوسنی حد وګورئ او اندازه ترې لږ ټیټه ولیکئ.",
@@ -503,6 +536,22 @@ const PHASE1_PAGES: TaskPage[] = [
             icon: "lock",
             title: "روی دستگاه شما می‌ماند",
             body: "فشرده‌سازی در براوزر شما انجام می‌شود. ویدیو به هیچ سروری فرستاده نمی‌شود و کلیپ‌های شخصی شما شخصی می‌مانند.",
+          },
+        ],
+        guide: [
+          {
+            title: "فشرده‌سازی با اندازه هدف چطور کار می‌کند",
+            paragraphs: [
+              "اندازه فایل ویدیو تقریباً bitrate ضرب در طول آن است. وقتی هدفی مثل 25 MB تایپ می‌کنید، AngCut آن را بر طول ویدیو تقسیم می‌کند و bitrate را برایتان تنظیم می‌کند، پس یک کلیپ ۳۰ ثانیه‌ای در هر ثانیه داده بسیار بیشتری از یک کلیپ ۵ دقیقه‌ای می‌گیرد.",
+              "به همین دلیل طول ویدیو از هر چیزی مهم‌تر است. اول شروع کند و انتها را کوتاه کنید، یا فقط بازه میان نقطه شروع و پایان را خروجی بگیرید: هر ثانیه‌ای که حذف می‌کنید داده بیشتری برای بخش باقی‌مانده می‌گذارد و تصویر در همان اندازه تمیزتر است.",
+            ],
+          },
+          {
+            title: "تصویر تمیز در اندازه کوچک",
+            paragraphs: [
+              "وقتی هدف برای طول ویدیو کوچک است، رزولوشن را از 1080p به 720p یا 480p پایین بیاورید. یک ویدیوی تمیز 720p از یک 1080p شطرنجی بهتر دیده می‌شود، به‌خصوص روی صفحه گوشی. رفتن از 60 به 30 فریم در ثانیه هم در بیشتر کلیپ‌ها حجم زیادی کم می‌کند.",
+              "هدف را کمی پایین‌تر از محدودیت لازم بگذارید، مثلاً 9 MB برای محدودیت 10 MB، چون سایت‌ها اندازه فایل را کمی متفاوت حساب می‌کنند. پیش از خروجی، تخمین اندازه را ببینید و اگر نتیجه هنوز بزرگ بود، هدف یا رزولوشن را پایین بیاورید و دوباره خروجی بگیرید.",
+            ],
           },
         ],
         tips: [
@@ -846,6 +895,22 @@ const PHASE1_PAGES: TaskPage[] = [
           { icon: "crop", title: "Crop to the action", body: "Cut away the edges and keep the part that matters. Square and vertical canvas sizes work too." },
           { icon: "lock", title: "No upload", body: "The GIF is made in your browser. Your video is never sent to a server." },
         ],
+        guide: [
+          {
+            title: "Why GIFs get big, and how to keep them small",
+            paragraphs: [
+              "GIF is an old format that stores every frame as a full picture with a limited set of colours, so it is much less efficient than MP4. Three things decide the size: how long the clip is, how wide it is and how many frames per second it plays.",
+              "Keep the clip under 10 seconds, set the width to 480 px for chats and forums, and use 10 to 15 frames per second. Together these usually turn a huge GIF into one small enough to post anywhere. Check the size estimate in the export window before you save.",
+            ],
+          },
+          {
+            title: "Make the GIF say what you mean",
+            paragraphs: [
+              "A GIF has no sound, so if the audio carried the joke or the message, add a short caption with one of the 16 free fonts, using an outline or shadow so it stays readable on any background. Crop away the edges to keep the eye on the action.",
+              "If you need sound or the GIF is still too large, export an MP4 instead: most chat apps play short videos on a loop, and an MP4 is many times smaller than a GIF of the same clip. Already have a GIF? The GIF to MP4 page turns it into a video.",
+            ],
+          },
+        ],
         tips: [
           "Keep GIFs under 10 seconds. Every extra second adds a lot to the file size.",
           "A width of 480 px is enough for chats and forums and keeps the file small.",
@@ -883,6 +948,22 @@ const PHASE1_PAGES: TaskPage[] = [
           { icon: "crop", title: "یوازې اصلي برخه وساتئ", body: "اضافي څنډې پرې کړئ او هغه برخه وساتئ چې مهمه ده. مربع او عمودي اندازې هم کار کوي." },
           { icon: "lock", title: "هېڅ اپلوډ نشته", body: "GIF ستاسو په براوزر کې جوړېږي. ستاسو ویډیو هېڅکله سرور ته نه لېږل کېږي." },
         ],
+        guide: [
+          {
+            title: "ولې GIF لوی کېږي، او څنګه یې کوچنی وساتو",
+            paragraphs: [
+              "GIF یوه زړه بڼه ده چې هر فریم د یو بشپړ انځور په توګه له محدودو رنګونو سره ساتي، نو تر MP4 ډېره کمزورې ده. درې شیان یې اندازه ټاکي: د کلیپ اوږدوالی، د هغه پلنوالی او دا چې په یوه ثانیه کې څو فریمه لوبوي.",
+              "کلیپ تر ۱۰ ثانیو لنډ وساتئ، د چټ او فورمونو لپاره پلنوالی 480 px کړئ، او په ثانیه کې ۱۰ تر ۱۵ فریمه وکاروئ. دا درې ګډ معمولاً یو ډېر لوی GIF داسې کوچنی کوي چې هر چېرې یې شریک کړای شئ. مخکې له خوندي کولو د ایکسپورټ په کړکۍ کې اټکلي اندازه وګورئ.",
+            ],
+          },
+          {
+            title: "GIF دې ستاسو خبره ووایي",
+            paragraphs: [
+              "GIF غږ نه لري، نو که ټوکه یا پیغام په غږ کې و، د ۱۶ وړیا فونټونو له یوه سره لنډ کپشن ورزیات کړئ، له څنډې یا سیوري سره څو په هر شالید کې ولوستل شي. څنډې یې کراپ کړئ څو سترګه په اصلي پېښه پاتې شي.",
+              "که غږ مو پکار وي یا GIF لا هم لوی وي، پر ځای یې MP4 ایکسپورټ کړئ: ډېری چټ اپونه لنډې ویډیوګانې تکراري لوبوي، او MP4 د همغه کلیپ له GIF څخه څو ځله کوچنی دی. GIF لرئ؟ د GIF to MP4 پاڼه یې په ویډیو بدلوي.",
+            ],
+          },
+        ],
         tips: [
           "GIF تر 10 ثانیو لنډ وساتئ. هره اضافي ثانیه د فایل اندازه ډېره لویوي.",
           "د چټ او فورمونو لپاره 480 px پلنوالی بس دی او فایل کوچنی ساتي.",
@@ -919,6 +1000,22 @@ const PHASE1_PAGES: TaskPage[] = [
           { icon: "type", title: "اول نوشته بیفزایید", body: "با 16 فونت رایگان، حاشیه و سایه روی کلیپ متن بنویسید تا GIF منظور شما را برساند." },
           { icon: "crop", title: "فقط بخش اصلی را نگه دارید", body: "لبه‌های اضافی را ببرید و بخش مهم را نگه دارید. اندازه مربع و عمودی هم کار می‌کند." },
           { icon: "lock", title: "بدون آپلود", body: "GIF در مرورگر شما ساخته می‌شود. ویدیوی شما هرگز به سرور فرستاده نمی‌شود." },
+        ],
+        guide: [
+          {
+            title: "چرا GIF بزرگ می‌شود و چطور کوچک نگهش داریم",
+            paragraphs: [
+              "GIF قالبی قدیمی است که هر فریم را به شکل یک تصویر کامل با تعداد محدودی رنگ نگه می‌دارد، پس بسیار کم‌بازده‌تر از MP4 است. سه چیز اندازه را تعیین می‌کند: طول کلیپ، عرض آن و این‌که در هر ثانیه چند فریم پخش می‌کند.",
+              "کلیپ را زیر ۱۰ ثانیه نگه دارید، برای چت و انجمن‌ها عرض را 480 px بگذارید و ۱۰ تا ۱۵ فریم در ثانیه استفاده کنید. این سه با هم معمولاً یک GIF خیلی بزرگ را آن‌قدر کوچک می‌کنند که هر جا بشود فرستاد. پیش از ذخیره، تخمین اندازه را در پنجره خروجی ببینید.",
+            ],
+          },
+          {
+            title: "GIF حرف شما را بزند",
+            paragraphs: [
+              "GIF صدا ندارد، پس اگر شوخی یا پیام در صدا بود، با یکی از ۱۶ فونت رایگان یک زیرنویس کوتاه بگذارید، با خط دور یا سایه تا روی هر پس‌زمینه‌ای خوانا بماند. لبه‌ها را برش دهید تا چشم روی اصل ماجرا بماند.",
+              "اگر صدا لازم دارید یا GIF هنوز بزرگ است، به جایش MP4 خروجی بگیرید: بیشتر برنامه‌های چت ویدیوهای کوتاه را تکراری پخش می‌کنند و MP4 چندین برابر از GIF همان کلیپ کوچک‌تر است. GIF دارید؟ صفحه GIF to MP4 آن را به ویدیو تبدیل می‌کند.",
+            ],
+          },
         ],
         tips: [
           "GIF را کمتر از 10 ثانیه نگه دارید. هر ثانیه اضافی اندازه فایل را خیلی بالا می‌برد.",
@@ -1084,6 +1181,22 @@ const PHASE1_PAGES: TaskPage[] = [
           { icon: "file-down", title: "Export just a range", body: "Set in and out points and export only that part, without touching the rest of the project." },
           { icon: "shield", title: "No watermark, no account", body: "Your trimmed video is clean. You don't need to sign up to edit or export." },
         ],
+        guide: [
+          {
+            title: "Trimming versus cutting out the middle",
+            paragraphs: [
+              "Trimming means shortening a clip from its start or its end: drag the left edge to the moment the video should begin and the right edge to where it should stop. Nothing is deleted from your file, so if you drag too far you can drag the edge back and the frames return.",
+              "To remove a part from the middle, move the playhead to where the unwanted part starts and press S, move to where it ends and press S again, then select the piece in between and delete it. Ripple delete closes the gap so the next part starts right away.",
+            ],
+          },
+          {
+            title: "Getting the cut exactly right",
+            paragraphs: [
+              "Zoom in on the timeline before you trim, so a small drag moves only a few frames, and step one frame at a time to find the exact moment. Turn snapping off if the edge keeps jumping to a nearby clip or the playhead.",
+              "When the timeline looks right, export at the original resolution to keep the quality. If you only need one part of a longer project, set in and out points and export just that range. Ctrl+Z (Cmd+Z on Mac) undoes any step, up to 200 of them.",
+            ],
+          },
+        ],
         tips: [
           "Zoom in on the timeline before you trim so a small drag moves only a few frames.",
           "Use ripple delete after a split to close the gap, so the next part starts right away.",
@@ -1121,6 +1234,22 @@ const PHASE1_PAGES: TaskPage[] = [
           { icon: "file-down", title: "یوازې یوه برخه ایکسپورټ کړئ", body: "د پیل او پای ټکي وټاکئ او یوازې همغه برخه ایکسپورټ کړئ، پرته له دې چې پاتې پروژې ته لاس ور وړئ." },
           { icon: "shield", title: "نه واټرمارک، نه حساب", body: "ستاسو لنډه شوې ویډیو پاکه ده. د ایډیټ یا ایکسپورټ لپاره نوم لیکنې ته اړتیا نشته." },
         ],
+        guide: [
+          {
+            title: "لنډول او له منځه د یوې برخې لرې کول",
+            paragraphs: [
+              "لنډول یعنې کلیپ له پیل یا پای څخه لنډول: کیڼه څنډه هغه شېبې ته کش کړئ چې ویډیو باید پرې پیل شي، او ښۍ څنډه هغه ځای ته چې باید ودرېږي. ستاسو له فایل څخه هېڅ نه ړنګېږي، که مو ډېر کش کړل، څنډه بېرته کش کړئ او فریمونه بېرته راځي.",
+              "د منځنۍ برخې د لرې کولو لپاره، د لوبولو کرښه د ناغوښتې برخې پیل ته یوسئ او S ووهئ، بیا یې پای ته یوسئ او بیا S ووهئ، وروسته منځنۍ ټوټه وټاکئ او ړنګه یې کړئ. Ripple delete تشه تړي څو بله برخه سمدستي پیل شي.",
+            ],
+          },
+          {
+            title: "د دقیق پرې کولو لارې",
+            paragraphs: [
+              "مخکې له لنډولو تایم‌لاین لوی کړئ، څو یو کوچنی کش یوازې څو فریمونه وخوځوي، او د سمې شېبې د موندلو لپاره فریم په فریم مخکې لاړ شئ. که څنډه د نږدې کلیپ یا د لوبولو کرښې خوا ته ټوپ وهي، snapping بند کړئ.",
+              "کله چې تایم‌لاین سم ښکاره شو، په اصلي ریزولوشن ایکسپورټ وکړئ څو کیفیت وساتل شي. که د اوږدې پروژې یوازې یوه برخه غواړئ، د پیل او پای ټکي وټاکئ او یوازې همغه برخه ایکسپورټ کړئ. Ctrl+Z (په Mac کې Cmd+Z) هر ګام بېرته اخلي، تر ۲۰۰ ګامونو پورې.",
+            ],
+          },
+        ],
         tips: [
           "له لنډولو مخکې تایم‌لاین لوی (زوم) کړئ، څو یو کوچنی کش یوازې څو فریمه وښوروي.",
           "له وېشلو وروسته «ripple delete» وکاروئ څو تش ځای وتړل شي او بله برخه سمدستي پیل شي.",
@@ -1157,6 +1286,22 @@ const PHASE1_PAGES: TaskPage[] = [
           { icon: "timer", title: "رفتن فریم به فریم", body: "یکی‌یکی فریم‌ها را جلو بروید تا لحظه دقیق بریدن را پیدا کنید؛ چسبیدن (snapping) را روشن یا خاموش کنید." },
           { icon: "file-down", title: "خروجی فقط یک بخش", body: "نقطه شروع و پایان بگذارید و فقط همان بخش را خروجی بگیرید، بی‌آنکه به باقی پروژه دست بزنید." },
           { icon: "shield", title: "بدون واترمارک، بدون حساب", body: "ویدیوی کوتاه‌شده شما پاک است. برای ویرایش یا خروجی گرفتن ثبت‌نام لازم نیست." },
+        ],
+        guide: [
+          {
+            title: "کوتاه کردن یا برداشتن بخشی از وسط",
+            paragraphs: [
+              "کوتاه کردن یعنی کم کردن کلیپ از ابتدا یا انتهای آن: لبه چپ را تا لحظه‌ای که ویدیو باید شروع شود و لبه راست را تا جایی که باید تمام شود بکشید. چیزی از فایل شما پاک نمی‌شود، پس اگر زیاد کشیدید، لبه را برگردانید و فریم‌ها برمی‌گردند.",
+              "برای برداشتن بخشی از وسط، نشانگر پخش را به شروع بخش ناخواسته ببرید و S را بزنید، به پایان آن ببرید و دوباره S بزنید، سپس تکه وسط را انتخاب و حذف کنید. Ripple delete جای خالی را می‌بندد تا بخش بعدی فوراً شروع شود.",
+            ],
+          },
+          {
+            title: "برش دقیق",
+            paragraphs: [
+              "پیش از کوتاه کردن، تایم‌لاین را بزرگ کنید تا یک کشیدن کوچک فقط چند فریم جابه‌جا کند، و برای پیدا کردن لحظه دقیق فریم به فریم جلو بروید. اگر لبه مدام به کلیپ نزدیک یا نشانگر پخش می‌پرد، snapping را خاموش کنید.",
+              "وقتی تایم‌لاین درست شد، با رزولوشن اصلی خروجی بگیرید تا کیفیت حفظ شود. اگر فقط یک بخش از پروژه بلند را لازم دارید، نقطه شروع و پایان بگذارید و فقط همان بخش را خروجی بگیرید. Ctrl+Z (در Mac کلید Cmd+Z) هر قدم را برمی‌گرداند، تا ۲۰۰ قدم.",
+            ],
+          },
         ],
         tips: [
           "پیش از کوتاه کردن، تایم‌لاین را بزرگ (زوم) کنید تا یک کشیدن کوچک فقط چند فریم را جابه‌جا کند.",
@@ -1656,8 +1801,8 @@ const PHASE1_PAGES: TaskPage[] = [
     slug: "add-music-to-video",
     tool: "add-music",
     icon: "music",
-    updated: "2026-12-05",
-    related: ["mute-video", "video-to-mp3", "video-maker", "trim-video", "merge-videos"],
+    updated: "2026-12-06",
+    related: ["free-music-for-videos", "sound-effects-for-video", "text-to-speech-video", "mute-video", "video-to-mp3", "video-maker"],
     copy: {
       en: {
         navTitle: "Add music to video",
@@ -1665,7 +1810,7 @@ const PHASE1_PAGES: TaskPage[] = [
         description: "Add music to video online for free. Import your MP3 or WAV, set the volume, fade it in and out, and lower the original sound. No watermark, no upload.",
         eyebrow: "Free music to video tool",
         h1: "Add music to your video",
-        intro: "Bring your own song or sound, drop it under your video and set how loud it plays. AngCut mixes it in your browser and exports one file.",
+        intro: "Add your own song, or pick one of AngCut's free tracks, drop it under your video and set how loud it plays. AngCut mixes it in your browser and exports one file.",
         cta: "Add music",
         steps: [
           { title: "Add the video and the song", body: "Drag your video and your audio file into AngCut. MP3, WAV, M4A, AAC, OGG and FLAC all work." },
@@ -1687,7 +1832,7 @@ const PHASE1_PAGES: TaskPage[] = [
         ],
         faqs: [
           { q: "Which audio formats can I use to add music to a video?", a: "MP3, WAV, M4A, AAC, OGG and FLAC. If a song plays in your browser, it should import." },
-          { q: "Does AngCut have a music library for adding songs to videos?", a: "Not yet. For now you add your own audio files. Use music you made, bought with a licence, or that is free to use." },
+          { q: "Does AngCut have free music I can add to my video?", a: "Yes. The Audio panel has 6 free tracks (upbeat, lo-fi, calm, cinematic, bright and hip-hop) and 12 sound effects, made by AngCut and free to use in any video without credit. You can also add your own audio files." },
           { q: "How do I keep the original sound when I add music to a video?", a: "Leave the video's sound on and lower the music's volume. Or detach the audio to its own track and set both volumes separately." },
           { q: "Can I add more than one song to a video?", a: "Yes. Place songs one after another on the same track, or use several audio tracks to layer music and sound effects." },
           { q: "What if the song is longer than my video?", a: "Drag the right edge of the music clip to where the video ends, then add a fade out so it doesn't stop suddenly." },
@@ -1702,7 +1847,7 @@ const PHASE1_PAGES: TaskPage[] = [
         description: "ویډیو ته په وړیا ډول موسیقي ورزیاته کړئ. خپل MP3 یا WAV راوړئ، غږ یې برابر کړئ، fade ورکړئ او اصلي غږ ټیټ کړئ. پرته له واټرمارک او اپلوډ.",
         eyebrow: "وړیا د موسیقۍ ورزیاتولو وسیله",
         h1: "خپلې ویډیو ته موسیقي ورزیاته کړئ",
-        intro: "خپل سندره یا غږ راوړئ، د ویډیو لاندې یې کېږدئ او وټاکئ چې څومره لوړ واورېدل شي. AngCut یې په براوزر کې ګډوي او یو فایل ایکسپورټ کوي.",
+        intro: "خپله سندره راوړئ، یا د AngCut له وړیا ټریکونو یو وټاکئ، د ویډیو لاندې یې کېږدئ او وټاکئ چې څومره لوړ واورېدل شي. AngCut یې په براوزر کې ګډوي او یو فایل ایکسپورټ کوي.",
         cta: "موسیقي ورزیاته کړئ",
         steps: [
           { title: "ویډیو او سندره راوړئ", body: "خپله ویډیو او غږیز فایل AngCut ته کش کړئ. MP3، WAV، M4A، AAC، OGG او FLAC ټول کار کوي." },
@@ -1724,7 +1869,7 @@ const PHASE1_PAGES: TaskPage[] = [
         ],
         faqs: [
           { q: "ویډیو ته د موسیقۍ ورزیاتولو لپاره کوم غږیز فارمټونه کارولی شم؟", a: "MP3، WAV، M4A، AAC، OGG او FLAC. که یوه سندره ستاسو په براوزر کې غږېږي، باید راوړل یې هم وشي." },
-          { q: "ایا AngCut ویډیو ته د سندرو ورزیاتولو لپاره د موسیقۍ کتابتون لري؟", a: "تر اوسه نه. اوس مهال خپل غږیز فایلونه راوړئ. هغه موسیقي وکاروئ چې پخپله مو جوړه کړې، په جواز مو اخیستې، یا یې کارول وړیا دي." },
+          { q: "ایا AngCut وړیا موسیقي لري چې ویډیو ته یې ورزیاته کړم؟", a: "هو. د غږ پینل ۶ وړیا ټریکونه (خوشاله، لو-فای، آرام، سینمايي، روښانه او هیپ-هاپ) او ۱۲ غږیزې اغېزې لري، د AngCut جوړې او په هر ویډیو کې پرته له نوم یادولو وړیا. خپل غږیز فایلونه هم ورزیاتولای شئ." },
           { q: "ویډیو ته د موسیقۍ ورزیاتولو پر مهال اصلي غږ څنګه وساتم؟", a: "د ویډیو غږ روښانه پرېږدئ او د موسیقۍ غږ ټیټ کړئ. یا یې غږ جلا پټې ته جدا کړئ او د دواړو غږ بېل بېل وټاکئ." },
           { q: "ایا یوې ویډیو ته له یوې ډېرې سندرې ورزیاتولی شم؟", a: "هو. سندرې په یوه پټه کې یو د بل پسې کېږدئ، یا موسیقي او غږیز اغېزې په څو پټو کې سره یوځای کړئ." },
           { q: "که سندره زما تر ویډیو اوږده وي، څه وکړم؟", a: "د موسیقۍ کلیپ ښۍ غاړه تر هغه ځایه کش کړئ چې ویډیو پکې پای ته رسېږي، بیا fade out ورکړئ څو ناڅاپه ونه درېږي." },
@@ -1739,7 +1884,7 @@ const PHASE1_PAGES: TaskPage[] = [
         description: "به‌طور رایگان به ویدیو موسیقی اضافه کنید. MP3 یا WAV خود را بیاورید، صدا را تنظیم کنید، fade بدهید و صدای اصلی را کم کنید. بدون واترمارک و آپلود.",
         eyebrow: "ابزار رایگان افزودن موسیقی",
         h1: "به ویدیوی خود موسیقی اضافه کنید",
-        intro: "آهنگ یا صدای خود را بیاورید، زیر ویدیو بگذارید و تعیین کنید چقدر بلند شنیده شود. AngCut آن را در مرورگر ترکیب می‌کند و یک فایل خروجی می‌دهد.",
+        intro: "آهنگ خود را بیاورید یا یکی از قطعه‌های رایگان AngCut را انتخاب کنید، زیر ویدیو بگذارید و تعیین کنید چقدر بلند شنیده شود. AngCut آن را در مرورگر ترکیب می‌کند و یک فایل خروجی می‌دهد.",
         cta: "موسیقی اضافه کنید",
         steps: [
           { title: "ویدیو و آهنگ را بیاورید", body: "ویدیو و فایل صوتی خود را به AngCut بکشید. MP3، WAV، M4A، AAC، OGG و FLAC همه کار می‌کند." },
@@ -1761,7 +1906,7 @@ const PHASE1_PAGES: TaskPage[] = [
         ],
         faqs: [
           { q: "برای افزودن موسیقی به ویدیو کدام فارمت‌های صوتی را به کار برده می‌توانم؟", a: "MP3، WAV، M4A، AAC، OGG و FLAC. اگر آهنگی در مرورگر شما پخش شود، باید وارد هم شود." },
-          { q: "آیا AngCut برای افزودن آهنگ به ویدیو کتابخانه موسیقی دارد؟", a: "هنوز نه. فعلاً فایل‌های صوتی خود را اضافه می‌کنید. موسیقی‌ای را به کار ببرید که خودتان ساخته‌اید، با جواز خریده‌اید یا استفاده‌اش رایگان است." },
+          { q: "آیا AngCut موسیقی رایگان برای افزودن به ویدیو دارد؟", a: "بله. پنل صدا ۶ قطعه‌ی رایگان (شاد، لو-فای، آرام، سینمایی، روشن و هیپ‌هاپ) و ۱۲ افکت صوتی دارد که ساخته‌ی AngCut هستند و در هر ویدیو بدون ذکر نام رایگان‌اند. فایل‌های صوتی خودتان را هم می‌توانید اضافه کنید." },
           { q: "هنگام افزودن موسیقی به ویدیو صدای اصلی را چطور نگه دارم؟", a: "صدای ویدیو را روشن بگذارید و صدای موسیقی را کم کنید. یا صدا را به ترک جدا ببرید و صدای هر دو را جدا تنظیم کنید." },
           { q: "آیا به یک ویدیو بیشتر از یک آهنگ اضافه کرده می‌توانم؟", a: "بله. آهنگ‌ها را پشت هم روی یک ترک بگذارید، یا موسیقی و صداهای دیگر را روی چند ترک با هم ترکیب کنید." },
           { q: "اگر آهنگ از ویدیوی من درازتر باشد چه کنم؟", a: "کناره راست کلیپ موسیقی را تا جایی بکشید که ویدیو تمام می‌شود، بعد fade out بدهید تا ناگهان قطع نشود." },
@@ -2349,7 +2494,7 @@ const PHASE1_PAGES: TaskPage[] = [
 ];
 
 /** Phase 1 pages first (by search volume), then Phase 2, then Phase 3. */
-export const TASK_PAGES: TaskPage[] = [...PHASE1_PAGES, ...PHASE2_PAGES_A, ...PHASE2_PAGES_B, ...PHASE3_PAGES];
+export const TASK_PAGES: TaskPage[] = [...PHASE1_PAGES, ...PHASE2_PAGES_A, ...PHASE2_PAGES_B, ...PHASE3_PAGES, ...PHASE4_PAGES];
 export const TASK_SLUGS: string[] = TASK_PAGES.map((p) => p.slug);
 
 export function getTaskPage(slug: string): TaskPage | undefined {

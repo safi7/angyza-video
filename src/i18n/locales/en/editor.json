@@ -661,6 +661,26 @@
     "templates": {
       "title": "Start from a template",
       "body": "Pick a template on the left. It is added at the playhead; change the words on the right."
+    },
+    "stabilize": {
+      "title": "Stabilize a shaky video",
+      "body": "Your clip is selected. In Smart tools on the right, under Stabilize, pick Light, Medium or Strong and press Stabilize. Then play it."
+    },
+    "motion-track": {
+      "title": "Follow a moving object",
+      "body": "Your clip is selected. Put the pink line where the object is clear. Under Follow motion, pick Blur, Text or Sticker, press Draw a box to follow and drag a box around it."
+    },
+    "text-to-speech": {
+      "title": "Make a voice from text",
+      "body": "Type your words in English under Voice from text, pick a voice and press Make voice. The speech lands at the playhead. Add a video or photos to go with it."
+    },
+    "free-music": {
+      "title": "Add free music",
+      "body": "Under Free music and sounds, press play to hear a track and + to add it at the playhead. Free to use in any video, no credit needed."
+    },
+    "sound-effects": {
+      "title": "Add sound effects",
+      "body": "Under Free music and sounds, the sound effects are open. Put the playhead where the sound should go, press play to hear one, and + to add it."
     }
   },
   "import": {

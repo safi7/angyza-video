@@ -142,6 +142,9 @@ export function Editor() {
         "webcam-recorder": "record",
         "voice-over": "record",
         templates: "templates",
+        "text-to-speech": "audio",
+        "free-music": "audio",
+        "sound-effects": "audio",
       };
       const panel = PANEL[tool] ?? "media";
       if (tool === "tiktok" || tool === "reels" || tool === "shorts") {
@@ -199,7 +202,7 @@ export function Editor() {
       const after = s.project?.clips.length ?? 0;
       if (before !== 0 || after === 0 || !s.project) return;
       const first = [...s.project.clips].sort((a, b) => a.start - b.start)[0]!;
-      if (["crop", "rotate", "speed", "trim", "cut", "reverse", "loop", "green-screen", "filters", "keyframes", "blur"].includes(s.tool)) useEditor.getState().select([first.id]);
+      if (["crop", "rotate", "speed", "trim", "cut", "reverse", "loop", "green-screen", "filters", "keyframes", "blur", "stabilize", "motion-track"].includes(s.tool)) useEditor.getState().select([first.id]);
       if (s.tool === "mute") {
         useEditor.getState().update((d) => {
           for (const c of d.clips) if (c.type === "media") c.audioMuted = true;

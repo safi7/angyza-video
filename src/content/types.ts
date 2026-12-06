@@ -45,6 +45,12 @@ export const TASK_TOOLS = [
   "transitions",
   "keyframes",
   "templates",
+  // Phase 4
+  "stabilize",
+  "motion-track",
+  "text-to-speech",
+  "free-music",
+  "sound-effects",
 ] as const;
 export type TaskTool = (typeof TASK_TOOLS)[number];
 
@@ -57,6 +63,8 @@ export const PAGE_ICONS = [
   // Phase 2
   "captions", "rewind", "stamp", "droplets", "picture-in-picture", "columns", "mic", "camera", "screen-share", "blend",
   "spline", "layout-template", "images", "eraser", "subtitles", "keyboard",
+  // Phase 4
+  "vibrate", "crosshair", "volume", "move", "bell",
 ] as const;
 export type PageIcon = (typeof PAGE_ICONS)[number];
 
@@ -86,6 +94,11 @@ export type TaskCopy = {
   tips: string[];
   /** 5-8 FAQs, specific to this task (not copied between pages). */
   faqs: Faq[];
+  /**
+   * Optional longer guide under the features: 2-4 sections, each an h2 and 1-3 paragraphs. For pages where a
+   * searcher wants to understand the task (when to use it, what works best), not only the steps.
+   */
+  guide?: { title: string; paragraphs: string[] }[];
 };
 
 export type TaskPage = {

@@ -322,8 +322,8 @@ export const PHASE2_PAGES_B: TaskPage[] = [
     slug: "slideshow-maker",
     tool: "slideshow",
     icon: "images",
-    updated: "2026-12-05",
-    related: ["video-maker", "add-music-to-video", "video-transitions", "instagram-reels-editor", "add-text-to-video"],
+    updated: "2026-12-06",
+    related: ["video-maker", "free-music-for-videos", "text-to-speech-video", "video-transitions", "instagram-reels-editor", "add-text-to-video"],
     copy: {
       en: {
         navTitle: "Slideshow maker",
@@ -637,8 +637,8 @@ export const PHASE2_PAGES_B: TaskPage[] = [
     slug: "voice-over-video",
     tool: "voice-over",
     icon: "mic",
-    updated: "2026-12-05",
-    related: ["add-music-to-video", "add-subtitles-to-video", "screen-recorder", "webcam-recorder", "mute-video"],
+    updated: "2026-12-06",
+    related: ["text-to-speech-video", "add-music-to-video", "add-subtitles-to-video", "screen-recorder", "webcam-recorder", "mute-video"],
     copy: {
       en: {
         navTitle: "Voice over video",
@@ -665,6 +665,7 @@ export const PHASE2_PAGES_B: TaskPage[] = [
           "Record in short parts: stop, move the playhead and record the next part.",
         ],
         faqs: [
+          { q: "Can I make a voice over without recording my voice?", a: "Yes. In the Audio panel, Voice from text turns typed English into speech with one of 4 voices and adds it at the playhead. It runs in your browser." },
           { q: "How do I add a voice over to a video?", a: "Add the video, move the playhead, open Record and pick Voice over. Speak after the countdown and press Stop. Your voice lands at that point on an audio track." },
           { q: "Can I hear the video while I record a voice over?", a: "The video plays without sound so it isn't recorded twice. Use headphones and play it back afterwards to check." },
           { q: "Can I re-record one part of a voice over?", a: "Yes. Delete the part you don't like, move the playhead there and record again." },
@@ -697,6 +698,7 @@ export const PHASE2_PAGES_B: TaskPage[] = [
           "په لنډو برخو کې ثبت کړئ: ودروئ، د پلې نښه یوسئ او راتلونکې برخه ثبت کړئ.",
         ],
         faqs: [
+          { q: "ایا پرته له دې چې خپل غږ ثبت کړم غږ جوړولای شم؟", a: "هو. د غږ په پینل کې «له متن غږ» ټایپ شوی انګلیسي متن له ۴ غږونو څخه په یوه سره په خبرو اړوي او د پلې\u200cهېډ پر ځای یې ورزیاتوي. په براوزر کې چلېږي." },
           { q: "ویډیو ته څنګه غږ ورزیات کړم؟", a: "ویډیو ورزیاته کړئ، د پلې نښه یوسئ، ثبت پرانیزئ او «غږ ورکول» وټاکئ. له شمېرنې وروسته خبرې وکړئ او «ودروئ» کېکاږئ. ستاسو غږ په هماغه ځای کې په غږیز ټریک کېږي." },
           { q: "ایا د غږ ورکولو پر مهال ویډیو اورېدلی شم؟", a: "ویډیو بې غږه چلېږي چې دوه ځله ثبت نه شي. هېډفون وکاروئ او وروسته یې د کتلو لپاره وچلوئ." },
           { q: "ایا د غږ ورکولو یوه برخه بیا ثبتولی شم؟", a: "هو. هغه برخه چې نه مو خوښېږي ړنګه کړئ، د پلې نښه هلته یوسئ او بیا ثبت کړئ." },
@@ -729,6 +731,7 @@ export const PHASE2_PAGES_B: TaskPage[] = [
           "بخش‌بخش ضبط کنید: توقف کنید، نشانگر را ببرید و بخش بعدی را ضبط کنید.",
         ],
         faqs: [
+          { q: "می\u200cتوانم بدون ضبط صدای خودم گویندگی بسازم؟", a: "بله. در پنل صدا، «صدا از متن» متن انگلیسی تایپ\u200cشده را با یکی از ۴ صدا به گفتار تبدیل می\u200cکند و در جای نشانگر پخش می\u200cگذارد. در مرورگر اجرا می\u200cشود." },
           { q: "چطور به ویدیو صداگذاری اضافه کنم؟", a: "ویدیو را اضافه کنید، نشانگر پخش را ببرید، بخش ضبط را باز کنید و «صداگذاری» را بزنید. پس از شمارش صحبت کنید و «پایان ضبط» را بزنید. صدای شما در همان نقطه روی تراک صدا می‌نشیند." },
           { q: "آیا هنگام صداگذاری صدای ویدیو را می‌شنوم؟", a: "ویدیو بی‌صدا پخش می‌شود تا دو بار ضبط نشود. از هدفون استفاده کنید و بعد برای بررسی دوباره پخشش کنید." },
           { q: "آیا می‌توانم یک بخش صداگذاری را دوباره ضبط کنم؟", a: "بله. بخشی را که نمی‌پسندید حذف کنید، نشانگر را آن‌جا ببرید و دوباره ضبط کنید." },
@@ -742,8 +745,8 @@ export const PHASE2_PAGES_B: TaskPage[] = [
     slug: "video-transitions",
     tool: "transitions",
     icon: "blend",
-    updated: "2026-12-05",
-    related: ["merge-videos", "slideshow-maker", "video-filters", "keyframe-animation", "video-maker"],
+    updated: "2026-12-06",
+    related: ["merge-videos", "sound-effects-for-video", "slideshow-maker", "video-filters", "keyframe-animation", "video-maker"],
     copy: {
       en: {
         navTitle: "Video transitions",

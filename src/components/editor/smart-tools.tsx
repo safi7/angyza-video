@@ -58,6 +58,14 @@ export function SmartSection({ clip, project }: { clip: MediaClip; project: Proj
   const [every, setEvery] = useState("1");
   const [sensitivity, setSensitivity] = useState<SceneSensitivity>("normal");
   const [scenes, setScenes] = useState<Us[] | null>(null);
+  // Opened from the stabilize or motion tracking page: bring that tool into view once.
+  const task = useEditor((s) => s.tool);
+  useEffect(() => {
+    const id = task === "stabilize" ? "stabilize" : task === "motion-track" ? "track" : null;
+    if (!id) return;
+    const timer = setTimeout(() => document.querySelector(`[data-smart-tool="${id}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" }), 300);
+    return () => clearTimeout(timer);
+  }, [task, clip.id]);
 
   // The preview belongs to this clip as it is now: drop it when the clip changes or the section goes away.
   useEffect(() => () => {

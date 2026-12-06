@@ -345,7 +345,7 @@ export const PHASE3_PAGES: TaskPage[] = [
     tool: "blur",
     icon: "shield",
     updated: "2026-12-06",
-    related: ["blur-video", "video-background-remover", "auto-reframe-video", "crop-video", "video-filters"],
+    related: ["motion-tracking-video", "blur-video", "video-background-remover", "auto-reframe-video", "crop-video"],
     copy: {
       en: {
         navTitle: "Blur faces",

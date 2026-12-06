@@ -330,7 +330,9 @@ export function TaskCard({ onPickLogo }: { onPickLogo: () => void }) {
   const hasClips = useEditor((s) => (s.project?.clips.length ?? 0) > 0);
   if (tool === "edit" || dismissed) return null;
   const recordTools = tool === "screen-recorder" || tool === "webcam-recorder" || tool === "voice-over";
-  const showBody = hasClips || recordTools || tool === "templates";
+  // Audio tasks need no video first.
+  const audioTools = tool === "text-to-speech" || tool === "free-music" || tool === "sound-effects";
+  const showBody = hasClips || recordTools || audioTools || tool === "templates";
   return (
     <div className="pointer-events-auto absolute end-3 top-3 z-40 w-72 rounded-card border border-sunset-2/40 bg-night-raised/95 p-4 text-surface shadow-float backdrop-blur" role="status">
       <div className="flex items-start gap-2">

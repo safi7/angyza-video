@@ -8,8 +8,8 @@ export const PHASE2_PAGES_A: TaskPage[] = [
     slug: "tiktok-video-editor",
     tool: "tiktok",
     icon: "smartphone",
-    updated: "2026-12-05",
-    related: ["instagram-reels-editor", "youtube-shorts-maker", "auto-reframe-video", "add-subtitles-to-video", "resize-video", "video-transitions"],
+    updated: "2026-12-06",
+    related: ["instagram-reels-editor", "youtube-shorts-maker", "auto-reframe-video", "add-subtitles-to-video", "stabilize-video", "free-music-for-videos"],
     copy: {
       en: {
         navTitle: "TikTok video editor",
@@ -849,7 +849,7 @@ export const PHASE2_PAGES_A: TaskPage[] = [
     tool: "blur",
     icon: "droplets",
     updated: "2026-12-06",
-    related: ["blur-face-in-video", "video-filters", "crop-video", "keyframe-animation", "add-logo-to-video", "picture-in-picture-video"],
+    related: ["motion-tracking-video", "blur-face-in-video", "video-filters", "crop-video", "keyframe-animation", "add-logo-to-video"],
     copy: {
       en: {
         navTitle: "Blur video",
@@ -876,6 +876,7 @@ export const PHASE2_PAGES_A: TaskPage[] = [
           "For a blurred background behind a vertical video, use the Blurred video background in the canvas settings instead.",
         ],
         faqs: [
+          { q: "Can the blur follow something that moves?", a: "Yes. Select the clip and use Follow motion in Smart tools: draw a box around a moving car, plate or person and the blur follows it through the clip." },
           { q: "How do I blur a face in a video?", a: "Add a Blur an area clip, place the box over the face and add keyframes as the face moves. To find and follow faces for you, select the clip and press Blur faces under Smart tools." },
           { q: "Can I pixelate instead of blur?", a: "Yes. Use Pixelate an area, or change the area's effect to Pixelate." },
           { q: "How do I blur the whole video?", a: "Select the clip and add the Blur effect from the Effects panel, or add an adjustment layer with Blur over everything." },
@@ -908,6 +909,7 @@ export const PHASE2_PAGES_A: TaskPage[] = [
           "د عمودي ویډیو شاته د تت شالید لپاره، د کینوس په تنظیماتو کې «تته ویډیو» شالید وکاروئ.",
         ],
         faqs: [
+          { q: "ایا تت د یو خوځنده شي پسې تلای شي؟", a: "هو. کلیپ وټاکئ او په Smart tools کې «د حرکت تعقیب» وکاروئ: د خوځنده موټر، پلېټ یا سړي شاوخوا چوکاټ رسم کړئ او تت یې په ټول کلیپ کې تعقیبوي." },
           { q: "په ویډیو کې څنګه یو مخ تت کړم؟", a: "د «یوه سیمه تته کړئ» کلیپ ورزیات کړئ، بکس پر مخ کېږدئ او د مخ د خوځېدو سره کي‌فرېمونه ورزیات کړئ. د مخونو پخپله موندلو او تعقیبولو لپاره کلیپ وټاکئ او د «هوښيار وسایل» لاندې «مخونه تت کړئ» ووهئ." },
           { q: "ایا د تتولو پر ځای پکسلي کولی شم؟", a: "هو. «یوه سیمه پکسلي کړئ» وکاروئ، یا د سیمې اغېز پکسلي ته بدل کړئ." },
           { q: "ټوله ویډیو څنګه تته کړم؟", a: "کلیپ وټاکئ او د اغېزو له برخې د تتوالي اغېز ورزیات کړئ، یا پر هر څه د تتوالي سره د سمون پوښ ورزیات کړئ." },
@@ -940,6 +942,7 @@ export const PHASE2_PAGES_A: TaskPage[] = [
           "برای پس‌زمینه تار پشت ویدیوی عمودی، به جای آن پس‌زمینه «ویدیوی تار» را در تنظیمات بوم بزنید.",
         ],
         faqs: [
+          { q: "آیا تاری می\u200cتواند چیز متحرک را دنبال کند؟", a: "بله. کلیپ را انتخاب کنید و در Smart tools از «دنبال کردن حرکت» استفاده کنید: دور ماشین، پلاک یا آدم متحرک کادر بکشید و تاری آن را در طول کلیپ دنبال می\u200cکند." },
           { q: "چطور چهره‌ای را در ویدیو تار کنم؟", a: "یک کلیپ «تار کردن یک ناحیه» بگذارید، جعبه را روی چهره ببرید و همراه حرکت چهره کی‌فریم بگذارید. برای پیدا کردن و دنبال کردن خودکار چهره‌ها، کلیپ را انتخاب کنید و زیر «ابزارهای هوشمند» «تار کردن چهره‌ها» را بزنید." },
           { q: "آیا به جای تاری می‌توانم پیکسلی کنم؟", a: "بله. «پیکسلی کردن یک ناحیه» را بزنید، یا افکت ناحیه را به پیکسلی تغییر دهید." },
           { q: "چطور کل ویدیو را تار کنم؟", a: "کلیپ را انتخاب کنید و از بخش افکت‌ها افکت تاری را بگذارید، یا یک لایه تنظیم با تاری روی همه چیز بگذارید." },
