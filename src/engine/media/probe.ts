@@ -4,6 +4,7 @@
  */
 import { ALL_FORMATS, BlobSource, Input } from "mediabunny";
 import { uid } from "../timeline";
+import { gifToVideo, isGif } from "./gif";
 import type { MediaItem } from "../types";
 
 export class ImportError extends Error {
@@ -53,8 +54,12 @@ export async function loadBitmap(file: File): Promise<ImageBitmap> {
   return createImageBitmap(file, { imageOrientation: "from-image" });
 }
 
-export async function probeFile(file: File): Promise<{ item: MediaItem; file: File }> {
-  if (file.size === 0) throw new ImportError("empty");
+export async function probeFile(original: File): Promise<{ item: MediaItem; file: File }> {
+  if (original.size === 0) throw new ImportError("empty");
+  // Animated GIFs are kept as a video (with their see-through parts); still GIFs stay images.
+  const gifVideo = isGif(original) ? await gifToVideo(original) : null;
+  const file = gifVideo ?? original;
+  const displayName = original.name;
   const looksImage = file.type.startsWith("image/") || IMAGE_EXT.test(file.name);
   if (looksImage) {
     let img: File;
@@ -113,7 +118,7 @@ export async function probeFile(file: File): Promise<{ item: MediaItem; file: Fi
     const item: MediaItem = {
       id: uid("m_"),
       kind: isAudio ? "audio" : "video",
-      name: file.name,
+      name: displayName,
       mime: file.type,
       size: file.size,
       duration: Math.round(seconds * 1_000_000),

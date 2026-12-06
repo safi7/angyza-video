@@ -15,6 +15,7 @@ is on this list. Anything else in [PRD.md](PRD.md) is "coming later" and is not 
 ## Editor
 - **Import**: drag and drop or pick files. Video: MP4, MOV, WebM, MKV (when the browser can decode the codec).
   Audio: MP3, WAV, M4A, AAC, OGG, FLAC. Images: PNG, JPG, WebP, GIF (still image), SVG, HEIC.
+  (Phase 3: animated GIFs now import as video clips; see phase-3-features.md.)
 - **Media panel**: thumbnails, duration, search, add to timeline with a click or by dragging.
 - **Projects**: saved in the browser automatically. Projects page with recent projects, rename, duplicate, delete.
 - **Undo and redo** (up to 200 steps).

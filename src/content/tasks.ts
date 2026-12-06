@@ -824,7 +824,7 @@ const PHASE1_PAGES: TaskPage[] = [
     tool: "to-gif",
     icon: "image",
     updated: "2026-12-06",
-    related: ["trim-video", "crop-video", "video-converter", "compress-video", "add-text-to-video", "video-speed-changer"],
+    related: ["gif-to-mp4", "trim-video", "crop-video", "video-converter", "compress-video", "add-text-to-video"],
     copy: {
       en: {
         navTitle: "Video to GIF",
@@ -942,8 +942,8 @@ const PHASE1_PAGES: TaskPage[] = [
     slug: "video-converter",
     tool: "convert",
     icon: "repeat",
-    updated: "2026-12-05",
-    related: ["compress-video", "video-to-mp3", "video-to-gif", "resize-video", "trim-video"],
+    updated: "2026-12-06",
+    related: ["gif-to-mp4", "compress-video", "video-to-mp3", "video-to-gif", "resize-video", "trim-video"],
     copy: {
       en: {
         navTitle: "Video converter",

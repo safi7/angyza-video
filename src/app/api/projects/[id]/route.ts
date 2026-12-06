@@ -46,7 +46,9 @@ export async function DELETE(request: Request, { params }: Ctx) {
   if (!uuid.safeParse(id).success) return fail("not_found");
   const u = await userClient();
   if (!u) return fail("signed_out");
-  const { error } = await u.supabase.from("video_projects").delete().eq("id", id);
+  const { data, error } = await u.supabase.from("video_projects").delete().eq("id", id).select("id");
   if (error) return fail("server");
+  // Row level security hides other people's projects: nothing deleted means not found.
+  if (!data?.length) return fail("not_found");
   return ok({ ok: true });
 }

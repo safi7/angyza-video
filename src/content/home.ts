@@ -114,7 +114,7 @@ export const HOME: Record<Locale, HomeCopy> = {
       },
       {
         q: "Which file formats can I import and export?",
-        a: "Import MP4, MOV, WebM and MKV video, common audio formats and PNG, JPG, WebP, SVG and HEIC images. Export MP4, WebM, GIF, MP3, WAV, M4A, OGG, PNG or JPG.",
+        a: "Import MP4, MOV, WebM and MKV video, animated GIFs (they become video clips), common audio formats and PNG, JPG, WebP, SVG and HEIC images. Export MP4, WebM, GIF, MP3, WAV, M4A, OGG, PNG or JPG.",
       },
       {
         q: "Can I use AngCut in Pashto or Dari?",
@@ -238,7 +238,7 @@ export const HOME: Record<Locale, HomeCopy> = {
       },
       {
         q: "کوم فایلونه راوړلی او ایکسپورټ کولی شم؟",
-        a: "MP4، MOV، WebM او MKV ویډیو، عام غږیز فایلونه او PNG، JPG، WebP، SVG او HEIC انځورونه راوړلی شئ. خروجي یې MP4، WebM، GIF، MP3، WAV، M4A، OGG، PNG یا JPG ده.",
+        a: "MP4، MOV، WebM او MKV ویډیو، متحرک GIF (په ویډیو کلیپ بدلېږي)، عام غږیز فایلونه او PNG، JPG، WebP، SVG او HEIC انځورونه راوړلی شئ. خروجي یې MP4، WebM، GIF، MP3، WAV، M4A، OGG، PNG یا JPG ده.",
       },
       {
         q: "ایا AngCut په پښتو یا دري کارولی شم؟",
@@ -362,7 +362,7 @@ export const HOME: Record<Locale, HomeCopy> = {
       },
       {
         q: "کدام فایل‌ها را می‌توانم وارد کنم و خروجی بگیرم؟",
-        a: "ویدیوی MP4، MOV، WebM و MKV، فایل‌های صوتی معمول و عکس‌های PNG، JPG، WebP، SVG و HEIC را وارد کنید. خروجی MP4، WebM، GIF، MP3، WAV، M4A، OGG، PNG یا JPG است.",
+        a: "ویدیوی MP4، MOV، WebM و MKV، GIF متحرک (کلیپ ویدیویی می‌شود)، فایل‌های صوتی معمول و عکس‌های PNG، JPG، WebP، SVG و HEIC را وارد کنید. خروجی MP4، WebM، GIF، MP3، WAV، M4A، OGG، PNG یا JPG است.",
       },
       {
         q: "آیا می‌توانم AngCut را به پشتو یا دری استفاده کنم؟",

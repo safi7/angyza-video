@@ -120,17 +120,20 @@ export async function relinkFiles(missing: MediaItem[], files: File[]): Promise<
       rejected.push(file.name);
       continue;
     }
+    // Store what import would store (an animated GIF becomes its video copy).
+    let stored: File;
     try {
-      const { item } = await probeFile(file);
-      if (item.kind !== m.kind || !durationMatches(m.duration, item.duration)) {
+      const probed = await probeFile(file);
+      if (probed.item.kind !== m.kind || !durationMatches(m.duration, probed.item.duration)) {
         rejected.push(file.name);
         continue;
       }
+      stored = probed.file;
     } catch {
       rejected.push(file.name);
       continue;
     }
-    await relinkMedia(m, file);
+    await relinkMedia(m, stored);
     linked.push(m.id);
     left = left.filter((x) => x.id !== m.id);
   }

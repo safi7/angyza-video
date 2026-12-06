@@ -59,6 +59,13 @@ Each tool first marks what it found on the timeline, then applies it in one step
 - **Image sequence** (Export > Frame > Image sequence): numbered PNG files in one ZIP at 12, 24, 25 or 30 frames a
   second, optionally see-through. Export > Frame > This frame still saves one PNG or JPG at the canvas size.
 
+## Import
+- **Animated GIFs** become video clips on import (WebCodecs ImageDecoder, stored as VP9 WebM with alpha). They keep
+  the GIF's own frame timings (delays under 20 ms count as 100 ms, as in browsers), its size (at most 1920 px on the
+  long side) and its see-through parts. The media list still shows the `.gif` name. The clip plays once; repeat it
+  with Repeat (2x, 3x, 4x, 6x). A one-frame GIF, or a browser without ImageDecoder / VP9 encoding, gives a still image
+  as before. Export as MP4, WebM, or WebM with See-through background to keep transparency. Converted in the browser.
+
 ## Working with big files
 - **Smooth editing** (Inspector with nothing selected, on by default): videos above 1080p (or very high bitrate) play
   from a 720p light copy made in the background. Export always uses the original at full quality.
@@ -94,10 +101,8 @@ Each tool first marks what it found on the timeline, then applies it in one step
 | `/audio-cutter` | trim | Trim guide card; export as audio |
 | `/video-volume-booster` | edit | Full editor; Audio > Volume up to 400 % |
 | `/video-frame-grabber` | edit | Full editor; Export > Frame |
-
-`/gif-to-mp4` is **not** built: animated GIFs import as a still image (first frame), so the page can't be honest
-until GIF import keeps the animation.
+| `/gif-to-mp4` | convert | Export set to video; the dropped GIF becomes a video clip |
 
 ## Still coming later (do not claim yet)
-Animated GIF import, caption translation, music library, stabilization, motion tracking (other than face blur),
+Caption translation, music library, stabilization, motion tracking (other than face blur),
 text to speech, sharing media through the cloud.

@@ -8,7 +8,7 @@ How to resume: read this file, then the slice's notes. Public copy may only clai
 
 ## Status
 
-**Next up:** apply the angeyzai migration to Supabase (local first: `supabase db reset`, then production) and test cloud projects / Library signed in for real; native review of new ps / fa copy; `/gif-to-mp4` needs animated GIF import first.
+**Next up:** Phase 3 is done. Open: native review of the new ps / fa copy (owner).
 
 | # | Slice | Status |
 | --- | --- | --- |
@@ -19,18 +19,32 @@ How to resume: read this file, then the slice's notes. Public copy may only clai
 | 4 | Vision tools (MediaPipe): background removal, face blur with tracking, smart reframe to 9:16 | Done 2026-12-06 |
 | 5 | Colour and export extras: curves, colour wheels, curve editor for keyframes, compound clips, transparent WebM, PNG sequence | Done 2026-12-06 (tested in Chrome) |
 | 6 | Proxies for 1440p / 4K and heavy files | Done 2026-12-06 (tested in Chrome) |
-| 7 | Cloud projects: angeyzai migration (`video_projects`, `video_library`), `/api/projects`, sync, `/projects` | Done 2026-12-06 (migration not applied to any database; UI tested against a mock API, SQL tested in PGlite) |
-| 8 | Video Library: `/api/library`, Library panel, `?library=<id>`, Angyza AI images (PRD Q7: yes) | Done 2026-12-06 (UI tested against a mock API; needs the migration) |
+| 7 | Cloud projects: angeyzai migration (`video_projects`, `video_library`), `/api/projects`, sync, `/projects` | Done 2026-12-06 (migration live; tested signed in against production with throwaway users) |
+| 8 | Video Library: `/api/library`, Library panel, `?library=<id>`, Angyza AI images (PRD Q7: yes) | Done 2026-12-06 (tested signed in against production) |
 | 9 | Phone and tablet layout | Done 2026-12-06 (tested in Chrome) |
 | 10 | PWA: installable, editor shell and models offline | Done 2026-12-06 (tested in Chrome) |
-| 11 | SEO pages (10), `phase-3-features.md` final, licences | Done 2026-12-06: 9 pages; `/gif-to-mp4` left out (GIFs import as a still image) |
-| 12 | Hub (angyza repo): docs, tutorials, changelog, analytics table, account deletion note | Done 2026-12-06 (publish cloud / Library docs only after the migration is applied) |
+| 11 | SEO pages (10), `phase-3-features.md` final, licences | Done 2026-12-06: 10 pages (`/gif-to-mp4` after animated GIF import) |
+| 12 | Hub (angyza repo): docs, tutorials, changelog, analytics table, account deletion note | Done 2026-12-06 |
 
 Slices 7, 8 and 12 change other repos (angeyzai, angyza) and need Supabase. They come after the in-browser work.
 
 ## Log
 
 Newest first. One entry per slice: what shipped, files, decisions, anything left open.
+
+### After commit: animated GIFs, real cloud test (2026-12-06)
+
+- **Animated GIF import** (`engine/media/gif.ts`): ImageDecoder reads every frame, encoded as VP9 WebM with alpha,
+  the GIF's own frame timings (under 20 ms = 100 ms), long side at most 1920 px; the media list keeps the .gif name.
+  One-frame GIFs (or no ImageDecoder) stay still images. Relink stores the converted copy. Tested: 20-frame GIF is a
+  2.00 s 160x90 clip, the animation plays, MP4 export 2.00 s, see-through WebM keeps the GIF's transparency.
+  `/gif-to-mp4` page added; "GIF = still image" claims fixed here and in the hub.
+- **Cloud projects and Library against production** (migration applied by the owner): two throwaway users made with
+  the secret key, signed in with the real shared cookie, local AngCut pointed at production. Save, row under the
+  right user, second device lists / opens it and asks for the file again, edit there, conflict prompt on the first
+  device, another account gets 404 / empty list / can't delete, Library shows an Angyza AI image from storage and adds
+  it through the signed link, another account's Library empty; users deleted and their rows / assets cascaded away.
+- `DELETE /api/projects/[id]` now answers 404 when nothing was deleted (another account's project).
 
 ### Testing Slices 5 to 10 (2026-12-06)
 

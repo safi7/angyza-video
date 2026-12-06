@@ -428,8 +428,8 @@ export const PHASE2_PAGES_A: TaskPage[] = [
     slug: "loop-video",
     tool: "loop",
     icon: "repeat",
-    updated: "2026-12-05",
-    related: ["reverse-video", "video-to-gif", "trim-video", "video-speed-changer", "add-music-to-video"],
+    updated: "2026-12-06",
+    related: ["reverse-video", "video-to-gif", "gif-to-mp4", "trim-video", "video-speed-changer", "add-music-to-video"],
     copy: {
       en: {
         navTitle: "Loop video",
